@@ -184,7 +184,7 @@
 }
 /* ---------- Limited Edition (Andrew 2026-11-28): its own category under the 152, the animated foil when owned ---------- */
 .r-le{--tc:#ffd98a}
-.qble{margin:4px 14px 18px}
+.qble{margin:10px 14px 0;padding-bottom:14px}   /* padding, not margin: a bottom margin collapsed out of the panel and put the box on its border */
 .qbleh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;padding:6px 14px 12px}
 .qbleh h3{margin:0;font-family:QBGothic;font-weight:400;font-size:32px;line-height:1.05;letter-spacing:.01em;
   background:linear-gradient(100deg,#a87a22 0%,#f9e7a6 30%,#c9952f 50%,#fff3c8 70%,#a87a22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -203,4 +203,4 @@
 .qbzin .qbzim img{width:100%;height:auto;border-radius:0;box-shadow:none}
 .qbzim img.dim{filter:grayscale(1) brightness(.45)}
 .qbzim.foil video{box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 30px rgba(255,217,138,.3)}
-@media (max-width:640px){.qbzim{width:min(260px,70vw)}.qbleh h3{font-size:27px}.qble{margin:4px 8px 12px}}
+@media (max-width:640px){.qbzim{width:min(260px,70vw)}.qbleh h3{font-size:27px}.qble{margin:8px 8px 0;padding-bottom:8px}}

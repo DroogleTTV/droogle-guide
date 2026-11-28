@@ -20,7 +20,8 @@
   /* Limited Edition cards (Andrew 2026-11-28): never in the redemption pool and no Queen's Blood points or rank. Owners come from the
      Quest Engine: qb_top.json "le" (card -> [[login, copies], ...]) and each viewer profile's q.le (card -> copies). Owned cards play
      their animated foil. */
-  var LIMITED = [{ id: '146', name: 'Vivi', vid: 'qb/le/146.mp4', s: 'qb/le/146_s.webp', l: 'qb/le/146_l.webp' }];
+  /* no names here: Limited Edition cards stay secret until someone owns one, and then the card art says who it is (Andrew 2026-11-28 18:33) */
+  var LIMITED = [{ id: '146', vid: 'qb/le/146.mp4', s: 'qb/le/146_s.webp', l: 'qb/le/146_l.webp' }];
   var LEBY = {}; LIMITED.forEach(function (c) { LEBY[c.id] = c; });
   var CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function leOf(u) {                             /* card # -> copies for a collector */
@@ -171,17 +172,17 @@
     if (!leList.length) h += '<div class="qbnone">None yet. Limited Edition cards are only given out as special rewards.</div>';
     leList.forEach(function (c) {
       var n = le[c.id] || 0;
-      h += '<button type="button" class="qbc r-le' + (n ? '' : ' miss') + '" data-le="' + esc(c.id) + '" aria-label="' + esc('#' + c.id + ' ' + c.name + ', Limited Edition, ' + (n ? n + ' owned' : 'not owned')) + '">' +
+      h += '<button type="button" class="qbc r-le' + (n ? '' : ' miss') + '" data-le="' + esc(c.id) + '" aria-label="' + esc('Limited Edition #' + c.id + ', ' + (n ? n + ' owned' : 'not found yet')) + '">' +
         (n > 1 ? '<span class="qbq">&times;' + n + '</span>' : '') +
         '<span class="im' + (n ? ' foil' : '') + '" data-n="#' + esc(c.id) + '">' + (n ? foil(c) : '<img src="qb/s/Card_Back.webp" alt="" loading="lazy">') + '</span>' +
-        '<span class="nm">' + esc(c.name) + '</span><span class="qbtier"><i></i>Limited Edition</span></button>';
+        '<span class="nm">' + (n ? '#' + esc(c.id) : '???') + '</span><span class="qbtier"><i></i>Limited Edition</span></button>';
     });
     M.querySelector('.qbbody').innerHTML = h + '</div></section>';
   }
   function zoomLe(id) {
     var c = LEBY[id]; if (!c) return; var n = leOf(cur)[id] || 0; Z.dataset.k = 'le:' + id;
-    Z.innerHTML = '<div class="qbzin r-le"><button class="qbx2" type="button" aria-label="Close">&#10005;</button><span class="qbzim' + (n ? ' foil' : '') + '">' + (n ? foil(c, true) : '<img src="' + c.l + '" alt="' + esc(c.name) + '" class="dim">') + '</span>' +
-      '<div class="qbzt"><span class="pl"><span>Card #' + esc(c.id) + '</span><span class="qbtier"><i></i>Limited Edition</span></span><h3>' + esc(c.name) + '</h3><dl>' +
+    Z.innerHTML = '<div class="qbzin r-le"><button class="qbx2" type="button" aria-label="Close">&#10005;</button><span class="qbzim' + (n ? ' foil' : '') + '">' + (n ? foil(c, true) : '<img src="qb/l/Card_Back.webp" alt="A Limited Edition card nobody has found" class="dim">') + '</span>' +
+      '<div class="qbzt"><span class="pl"><span>Card #' + esc(c.id) + '</span><span class="qbtier"><i></i>Limited Edition</span></span><h3>' + (n ? 'Limited Edition #' + esc(c.id) : '???') + '</h3><dl>' +
       '<dt>How to get it</dt><dd>Never drawn from Queen&rsquo;s Blood redemptions. Only given out as a special reward.</dd>' +
       '<dt>In ' + esc(cur ? cur.n : '') + '&rsquo;s collection</dt><dd>' + (n ? '&times;' + n : 'Not yet') + '</dd></dl>' +
       owners('le:' + id) +
