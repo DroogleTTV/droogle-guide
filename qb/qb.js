@@ -22,7 +22,8 @@
      their animated foil. */
   /* no names here: Limited Edition cards stay secret until someone owns one, and then the card art says who it is (Andrew 2026-11-28 18:33) */
   var LIMITED = [{ id: '146', vid: 'qb/le/146.mp4', s: 'qb/le/146_s.webp', l: 'qb/le/146_l.webp' },
-                 { id: '147', vid: 'qb/le/147.mp4', s: 'qb/le/147_s.webp', l: 'qb/le/147_l.webp' }];
+                 { id: '147', vid: 'qb/le/147.mp4', s: 'qb/le/147_s.webp', l: 'qb/le/147_l.webp' },
+                 { id: '148', vid: 'qb/le/148.mp4', s: 'qb/le/148_s.webp', l: 'qb/le/148_l.webp' }];
   var LEBY = {}; LIMITED.forEach(function (c) { LEBY[c.id] = c; });
   var CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function leOf(u) {                             /* card # -> copies for a collector */
