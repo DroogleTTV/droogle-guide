@@ -8,6 +8,16 @@
   var LIVE = 'https://drooglettv.github.io/droogle-guide/data/qb_top.json';
   var PROFILES = 'https://drooglettv.github.io/droogle-guide/data/profiles/';   /* every collector's cards (the viewer profiles), for the search */
   var CARDS = null, BYKEY = {}, DATA = null, POOL = 3030;
+  /* Andrew 2026-11-29: a test redemption with no viewer lands in SAMMI as "undefined". Names that aren't viewers never own anything here. */
+  var NOBODY = { 'undefined': 1, 'null': 1, 'nan': 1, '': 1 };
+  function real(n) { return !NOBODY[String(n == null ? '' : n).trim().toLowerCase()]; }
+  function clean(d) {
+    if (!d || typeof d !== 'object') return d; var gone = 0, k;
+    if (Array.isArray(d.top)) { var t = d.top.filter(function (u) { return u && real(u.n); }); gone = d.top.length - t.length; d.top = t; }
+    [d.own, d.le].forEach(function (m) { if (m && typeof m === 'object') for (k in m) if (Array.isArray(m[k])) { var l = m[k].filter(function (x) { return Array.isArray(x) && real(x[0]); }); if (l.length < m[k].length) gone = Math.max(gone, 1); m[k] = l; if (!l.length) delete m[k]; } });
+    if (gone && +d.players > 0) d.players = Math.max(d.top ? d.top.length : 0, +d.players - 1);
+    return d;
+  }
   var TIERS = [['urare', 'Ultra rare', 6], ['vrare', 'Very rare', 11], ['rare', 'Rare', 19], ['uncommon', 'Uncommon', 31], ['common', 'Common', 1e9]];   /* by odds, not the in-game Standard/Legendary label */
   function tier(w) { for (var i = 0; i < TIERS.length; i++) if (w <= TIERS[i][2]) return TIERS[i]; return TIERS[TIERS.length - 1]; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -62,7 +72,7 @@
   /* find any collector by Twitch name: the top ten from the board, everyone else from their viewer profile */
   function find(raw, from) {
     var name = String(raw || '').trim().replace(/^@/, ''), login = name.toLowerCase();
-    if (!/^[a-z0-9_]{2,25}$/.test(login)) { say(name ? 'That doesn\u2019t look like a Twitch name.' : 'Type a Twitch name.'); return Promise.resolve(false); }
+    if (!/^[a-z0-9_]{2,25}$/.test(login) || !real(login)) { say(name ? 'That doesn\u2019t look like a Twitch name.' : 'Type a Twitch name.'); return Promise.resolve(false); }
     if (!CARDS) { say('Still loading. Try again in a moment.'); return Promise.resolve(false); }
     if (DATA && DATA.top) for (var i = 0; i < DATA.top.length; i++) if (String(DATA.top[i].n).toLowerCase() === login) { say(''); document.getElementById('qbtopx').open = true; openDeck(i, from); return Promise.resolve(true); }
     say('Looking for ' + name + '\u2026');
@@ -81,9 +91,9 @@
 
   Promise.all([get('qb/cards.json'), get('qb/top.json').catch(function () { return null; })]).then(function (r) {
     CARDS = r[0].cards; POOL = r[0].pool || POOL; CARDS.forEach(function (c) { BYKEY[c.k] = c; });
-    DATA = r[1]; render(); place();
+    DATA = clean(r[1]); render(); place();
     var m = Math.floor(Date.now() / 60000);
-    get(LIVE + '?t=' + m).then(function (live) { if (live && live.top && live.top.length && (!DATA || new Date(live.t) > new Date(DATA.t))) { DATA = live; render(); if (M && cur && M.classList.contains('on')) paint(); } }).catch(function () {});
+    get(LIVE + '?t=' + m).then(function (live) { if (live && live.top && live.top.length && (!DATA || new Date(live.t) > new Date(DATA.t))) { DATA = clean(live); render(); if (M && cur && M.classList.contains('on')) paint(); } }).catch(function () {});
     openFromHash();
   }).catch(function () { board.innerHTML = '<div class="qbempty">The leaderboard couldn&rsquo;t load right now. Try <span class="cmd">!topqb</span> in chat.</div>'; });
 
