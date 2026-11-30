@@ -116,7 +116,7 @@
 "s"
 ],
 [
-600,
+650,
 "g"
 ],
 [
@@ -528,6 +528,32 @@
 "r":[
 [
 "christening",
+1
+]
+]
+},
+{
+"id":"specialdelivery",
+"c":"choco",
+"t":"b",
+"n":"Special Delivery",
+"d":"Gift a chocobo to another viewer with !chocobo gift",
+"r":[
+[
+"choco_gift",
+1
+]
+]
+},
+{
+"id":"bundlekweh",
+"c":"choco",
+"t":"b",
+"n":"Bundle of Kweh",
+"d":"Breed a chocobo and keep the newborn",
+"r":[
+[
+"choco_born",
 1
 ]
 ]
@@ -2321,6 +2347,20 @@
 "paid":1
 },
 {
+"id":"faith",
+"c":"quests",
+"t":"s",
+"n":"Unwavering Faith",
+"d":"Say the most prayers to Holy on a stream where the city’s shield is completed",
+"r":[
+[
+"holy_faith",
+1
+]
+],
+"paid":1
+},
+{
 "id":"thunder10",
 "c":"quests",
 "t":"s",
@@ -3640,6 +3680,19 @@
 ]
 },
 {
+"id":"runningempty",
+"c":"riddle",
+"t":"b",
+"n":"Running on Empty",
+"d":"Out of juice, not out of ideas",
+"r":[
+[
+"empty_tank",
+1
+]
+]
+},
+{
 "id":"palindrome",
 "c":"riddle",
 "t":"s",
@@ -3809,6 +3862,19 @@
 ]
 },
 {
+"id":"buzzerbeater",
+"c":"riddle",
+"t":"s",
+"n":"Buzzer Beater",
+"d":"Just under the wire",
+"r":[
+[
+"buzzer",
+1
+]
+]
+},
+{
 "id":"thread",
 "c":"riddle",
 "t":"g",
@@ -3866,5 +3932,5 @@
 "ann":"🎅 HO HO HO! Santa just flew past the studio window! The {n} viewers who were here earned the seasonal PLATINUM Moogle Medal: {name}!"
 }
 ],
-"max":1778
+"max":1787
 }
