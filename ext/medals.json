@@ -823,10 +823,10 @@
 "c":"items",
 "t":"b",
 "n":"Gil-ty Pleasure",
-"d":"Have 10,000 Gil",
+"d":"Spend 10,000 Gil in the Item Shop",
 "r":[
 [
-"gil",
+"gil_spent",
 10000
 ]
 ]
@@ -862,10 +862,10 @@
 "c":"items",
 "t":"s",
 "n":"Gil-ded Age",
-"d":"Have 100,000 Gil",
+"d":"Spend 100,000 Gil in the Item Shop",
 "r":[
 [
-"gil",
+"gil_spent",
 100000
 ]
 ]
@@ -888,10 +888,10 @@
 "c":"items",
 "t":"g",
 "n":"Gil-gamesh",
-"d":"Have 250,000 Gil",
+"d":"Spend 250,000 Gil in the Item Shop",
 "r":[
 [
-"gil",
+"gil_spent",
 250000
 ]
 ]
@@ -940,10 +940,10 @@
 "c":"items",
 "t":"p",
 "n":"Gillionaire",
-"d":"Have 1,000,000 Gil",
+"d":"Spend 1,000,000 Gil in the Item Shop",
 "r":[
 [
-"gil",
+"gil_spent",
 1000000
 ]
 ]
