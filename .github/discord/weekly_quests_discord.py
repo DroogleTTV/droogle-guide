@@ -25,6 +25,25 @@ WEEK = '%s – %s' % (fmt(mon), fmt(nxt))
 T = {'main': ('Main quest', 0x8BE04E, '❗'), 'side': ('Side quest', 0x4FB3FF, '❔'), 'hunt_c': ('Hunt', 0xFF5A6E, '💀'), 'hunt_b': ('Boss hunt', 0xFF2D4A, '👹'),
      'gold': ('Gold Saucer', 0xB583FF, '⭐'), 'chocobo': ('Chocobo', 0xFFD23F, '🪶'), 'treasure': ('Treasure', 0xFF9A3D, '🧰')}
 ORDER = ['main', 'hunt_c', 'hunt_b', 'side', 'gold', 'chocobo', 'treasure']
+# the Gold Saucer type is named after the casino on whichever world map the quests page shows this week (Andrew 2026-11-30 12:49);
+# the map choice is the page's own mapFor(), ported here, reading LAUNCH / MAP_PIN / GOLD from the live page so they never drift apart
+import re
+PAGE = urllib.request.urlopen(SITE + 'quests/?x=%d' % datetime.datetime.now().timestamp()).read().decode('utf-8')
+def _h(s):
+    h = 2166136261
+    for ch in s: h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+    return h
+def map_for(week):
+    launch = datetime.date.fromisoformat(re.search(r"var LAUNCH='([0-9-]+)'", PAGE).group(1))
+    pins = dict(re.findall(r"'(\d{4}-\d\d-\d\d)':'([abc])'", (re.search(r"var MAP_PIN=\{([^}]*)\}", PAGE) or re.search('()', '')).group(1)))
+    n = max(0, round((datetime.date.fromisoformat(week) - launch).days / 7))
+    pin = lambda i, idx: 'abc'.index(pins[(launch + datetime.timedelta(days=7 * i)).isoformat()]) if (launch + datetime.timedelta(days=7 * i)).isoformat() in pins else idx
+    idx = pin(0, _h('droogle-map-0') % 3)
+    for i in range(1, n + 1): idx = pin(i, (idx + 1 + (_h('droogle-map-%d' % i) & 1)) % 3)
+    return 'abc'[idx]
+MAPK = map_for(mon.isoformat())
+_g = dict(re.findall(r"([abc]):'([^']+)'", re.search(r"var GOLD=\{([^}]*)\}", PAGE).group(1)))
+T['gold'] = (_g.get(MAPK, 'Gold Saucer'), T['gold'][1], T['gold'][2])
 qs = sorted([q for q in d['quests'] if q.get('type') in T], key=lambda q: ORDER.index(q['type']))
 def cap(s): s = s.strip(); return (s[0].upper() + s[1:]).rstrip('.') + '.'
 def when(q):
@@ -47,7 +66,8 @@ def desc(q):
 embeds = []
 for q in qs:
     lab, col, em = T[q['type']]; lv = max(1, min(5, int(q.get('lvl') or 3)))
-    embeds.append({'color': col, 'author': {'name': '%s  %s · %s' % (em, lab.upper(), q['loc'])},
+    author = '%s  %s' % (em, lab.upper()) if q['type'] == 'gold' else '%s  %s · %s' % (em, lab.upper(), q['loc'])   # the casino is the place
+    embeds.append({'color': col, 'author': {'name': author},
                    'title': 'Mark Unknown' if q['type'].startswith('hunt') else q['name'], 'description': desc(q),
                    'fields': [{'name': '🥜 Reward', 'value': reward(q), 'inline': True},
                               {'name': '⭐ Difficulty', 'value': '★' * lv + '☆' * (5 - lv), 'inline': True},
