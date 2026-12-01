@@ -9,7 +9,7 @@
   var CATN = {}; CATS.forEach(function (c) { CATN[c[0]] = c[1]; });
   var ELS = [['fire', 'Fire'], ['water', 'Water'], ['thunder', 'Lightning'], ['ice', 'Ice'], ['wind', 'Wind']];
   var ELN = {}; ELS.forEach(function (e) { ELN[e[0]] = e[1]; });
-  var OVERKILL = 2.5;   // Andrew 2026-12-01: an Overkill is damage >= 2.5x the HP he had left (summons: only below 1,000 HP)
+  var OVERKILL = 2.5;   // Andrew 2026-12-01: an Overkill is damage >= 2.5x the HP he had left (summons too)
   function h(t, a, c) { var e = document.createElement(t); if (a) for (var k in a) { if (k === 'class') e.className = a[k]; else if (k === 'text') e.textContent = a[k]; else e.setAttribute(k, a[k]); } (c || []).forEach(function (x) { if (x) e.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); return e; }
   function n(x) { return Number(x).toLocaleString('en-US'); }
   function ico(e, cls) { return e.icon ? h('img', { class: cls || 'i', src: e.icon, alt: '', loading: 'lazy' }) : h('span', { class: 'cxmono', text: e.name.charAt(0) }); }
@@ -41,7 +41,7 @@
   root.appendChild(det);
   search.addEventListener('input', function () { q = search.value.trim().toLowerCase(); render(); });
 
-  fetch('codex/codex.json?v=m1').then(function (r) { return r.json(); }).then(function (j) {
+  fetch('codex/codex.json?v=m2').then(function (r) { return r.json(); }).then(function (j) {
     D = j.entries; D.forEach(function (e) { BY[e.id] = e; });
     sub.textContent = D.length + ' spells, items, statuses and summons: what each one costs, what it does and what counters it.';
     render(); show(BY.bomb_core, true); fromHash();
