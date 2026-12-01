@@ -4,7 +4,30 @@
 (function () {
   'use strict';
   var root = document.getElementById('ffroster'); if (!root) return;
+  pinHash();
   var BASE = 'fighters/';
+
+  /* A link to a spot on the Dashboard (#ffroster, #qbtop, …) must land there on phones too. The phone jumps to it as soon as the page
+     arrives, then images, the Queen's Blood board and other sections above finish loading and push it down; iPhone Safari doesn't keep
+     its place when that happens (Andrew 2026-12-01: "brings me all the way down to the updates area"). So for the first 10 s, while the
+     page is still settling, the target is put back in view whenever it moves; any touch, wheel, key or click hands control back.
+     It pins the same spot the browser itself jumps to, so the two never fight. */
+  function pinHash() {
+    var h = location.hash; if (!h || h.length < 2 || /^#ff-/.test(h)) return;
+    var t = document.getElementById(decodeURIComponent(h.slice(1))); if (!t) return;
+    var done = false, end = Date.now() + 10000, top0 = null, ro = null;
+    function stop() { done = true; if (ro) ro.disconnect(); }
+    ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, stop, { once: true, passive: true }); });
+    function go() {
+      if (done) return; if (Date.now() > end) { stop(); return; }
+      var r = t.getBoundingClientRect().top;
+      if (top0 === null || Math.abs(r - top0) > 3) { t.scrollIntoView({ block: 'start' }); top0 = t.getBoundingClientRect().top; }
+    }
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+    go();
+    if (window.ResizeObserver) { ro = new ResizeObserver(go); ro.observe(document.body); }
+    window.addEventListener('load', go); setTimeout(go, 400); setTimeout(go, 1500); setTimeout(go, 4000); setTimeout(stop, 10000);
+  }
   var D = null, F = [], BY = {}, MAXS = {}, ORDER = [], cur = null, curLook = 0, curMove = 'idle', bg = 0, dlg = null;
   var MOVES = [['idle', 'Idle'], ['attack', 'Attack'], ['magic', 'Magic'], ['limit', 'Limit Break'], ['win', 'Victory']];
   var JOBS = { 'Knight': 'Knights take a beating: the most HP, strong attacks, little magic.', 'Warrior': 'Warriors, samurai and dragoons hit the hardest with their weapons.',
