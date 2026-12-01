@@ -41,7 +41,7 @@
   root.appendChild(det);
   search.addEventListener('input', function () { q = search.value.trim().toLowerCase(); render(); });
 
-  fetch('codex/codex.json?v=m2').then(function (r) { return r.json(); }).then(function (j) {
+  fetch('codex/codex.json?v=m3').then(function (r) { return r.json(); }).then(function (j) {
     D = j.entries; D.forEach(function (e) { BY[e.id] = e; });
     sub.textContent = D.length + ' spells, items, statuses and summons: what each one costs, what it does and what counters it.';
     render(); show(BY.bomb_core, true); fromHash();
@@ -123,12 +123,12 @@
     box.appendChild(h('div', { class: 'cxres' }, [h('div', null, [h('span', { text: 'Hits for' }), r1]), d2, d3]));
     box.appendChild(hint);
     /* SAMMI's math. Attack / Meteor / attack items: /4 under the shield, then /2 through a Ward or x1.5 into a weakness.
-       Summons: base roll + boosts; the element and the shield only change the boost part. Graviball: half (a quarter) of his HP. */
+       Summons: base roll + boosts (the element only changes the boost part), then the shield cuts the whole hit /4. Graviball: half (a quarter) of his HP. */
     function f(x) {
       if (C.grav) return Math.ceil(hp / (shield ? 4 : 2));
       if (C.boost) {
-        var per = mode === 'weak' ? C.boost[1] : C.boost[0], div = (mode === 'ward' ? 2 : 1) * (shield ? 4 : 1);
-        return Math.ceil(x + boosts * per / div);
+        var per = mode === 'weak' ? C.boost[1] : C.boost[0], div = mode === 'ward' ? 2 : 1;
+        return Math.ceil((x + boosts * per / div) / (shield ? 4 : 1));
       }
       var a = shield ? Math.ceil(x / 4) : x;
       return mode === 'ward' ? Math.ceil(a / 2) : mode === 'weak' ? Math.ceil(a * 1.5) : a;
