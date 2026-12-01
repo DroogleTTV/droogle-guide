@@ -5,7 +5,7 @@
   var root = document.getElementById('codex'); if (!root) return;
   var D = [], BY = {}, cat = 'all', els = {}, q = '', cur = null, dlg = null;
   var CATS = [['all', 'All'], ['spell', 'Spells'], ['heal', 'Healing'], ['cure', 'Status Cures'], ['ward', 'Wards & Buffs'], ['attack', 'Attack Items'],
-              ['status', 'Status Effects'], ['summon', 'Summons'], ['event', 'Big Events'], ['choco', 'Chocobo']];
+              ['status', 'Status Ailments'], ['summon', 'Summons'], ['event', 'Big Events'], ['choco', 'Chocobo']];
   var CATN = {}; CATS.forEach(function (c) { CATN[c[0]] = c[1]; });
   var ELS = [['fire', 'Fire'], ['water', 'Water'], ['thunder', 'Lightning'], ['ice', 'Ice'], ['wind', 'Wind']];
   var ELN = {}; ELS.forEach(function (e) { ELN[e[0]] = e[1]; });
@@ -75,7 +75,7 @@
   function link(id) { var e = BY[id]; if (!e) return null; var b = h('button', { class: 'cxlink', type: 'button' }, [ico(e, ''), e.name]); b.onclick = function () { show(e); }; return b; }
   function rel(title, ids) { if (!ids || !ids.length) return null; return h('div', { class: 'cxrel' }, [h('h5', { text: title }), h('div', { class: 'cxlinks' }, ids.map(link))]); }
   function costLine(e) {
-    var c = e.cost; if (!c) return h('p', { class: 'cxcost', text: 'A status effect. See what causes it and what cures it below.' });
+    var c = e.cost; if (!c) return h('p', { class: 'cxcost', text: 'A status ailment. See what causes it and what cures it below.' });
     if (c.k === 'pp') return h('p', { class: 'cxcost' }, [h('b', { text: n(c.n) }), ' Pom Poms · redeem ', h('span', { class: 'cp', text: e.name }), e.mp ? ' · uses ' + e.mp + ' MP' : '']);
     if (c.k === 'gil') return h('p', { class: 'cxcost' }, [h('b', { text: n(c.n) }), ' Gil · buy it in the Item Shop, then redeem ', h('span', { class: 'cp', text: e.cat === 'attack' ? 'Use Attack Item' : 'Use Healing Item' })]);
     if (c.k === 'tip') return h('p', { class: 'cxcost' }, ['Tip ', h('b', { text: '$' + c.usd }), ' or cheer ', h('b', { text: n(c.bits) }), ' bits']);
