@@ -14,7 +14,7 @@
 @font-face{font-family:Pixel;src:url(../jersey-15-latin-400-normal.woff2);size-adjust:122%}
 :root{--bg:#0b1322;--panel:#121d33;--line:#24345a;--text:#e9eef8;--muted:#9aa8c4;--teal:#25d6c8;--gold:#f9c74f;--pink:#ee4f9e;
   /* the classic Final Fantasy menu window */
-  --win1:#2b3f8c;--win2:#101a46;--winedge:#d7e2fb;--winedge2:#6f84c4}
+  --ts:1.5;--win1:#2b3f8c;--win2:#101a46;--winedge:#d7e2fb;--winedge2:#6f84c4}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg) url(../img/pagebg.jpg) center top/cover fixed;color:var(--text);font:15px/1.45 Outfit,system-ui,sans-serif}
@@ -40,7 +40,7 @@ h1{font-family:Anton;font-weight:400;font-size:clamp(40px,7vw,64px);line-height:
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#7f93b8}
 select{font:inherit;font-size:14px;color:var(--text);background:#0a1426;border:1px solid #2f4a78;border-radius:10px;padding:9px 10px}
 .count{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:auto}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:thin}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 2px}
 .chip{flex:none;font:600 13px Outfit,sans-serif;color:#c7d2e8;background:#0e1a33;border:1px solid #2a4170;border-radius:99px;padding:5px 11px;cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:var(--teal)}
 .chip[aria-pressed=true]{background:var(--teal);color:#071422;border-color:var(--teal)}
@@ -48,7 +48,7 @@ select{font:inherit;font-size:14px;color:var(--text);background:#0a1426;border:1
 .win:focus{outline:none}
 button:focus-visible,select:focus-visible,a:focus-visible,.tile:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* game sections */
-section.game{margin:22px 0 8px;scroll-margin-top:130px}
+section.game{margin:22px 0 8px;scroll-margin-top:84px}
 section.game[hidden]{display:none}
 .gh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:10px}
 .gh h2{font-family:Anton;font-weight:400;font-size:24px;letter-spacing:.02em;margin:0;text-transform:uppercase}
@@ -59,9 +59,10 @@ section.game[hidden]{display:none}
   background:linear-gradient(180deg,var(--win1),var(--win2));border:2px solid var(--winedge);border-radius:7px;
   box-shadow:inset 0 0 0 1px var(--winedge2),0 3px 0 rgba(0,0,0,.35);overflow:hidden}
 .tile:hover{border-color:#fff;box-shadow:inset 0 0 0 1px #9fb3ea,0 0 0 3px rgba(37,214,200,.35)}
-.tile .pic{height:112px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;
+.tile .pic{height:146px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;overflow:hidden;
   background:radial-gradient(60% 14px at 50% calc(100% - 11px),rgba(0,0,0,.45),transparent 70%)}
-.tile .pic img{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.tile .pic img,.lkb img{image-rendering:pixelated;image-rendering:crisp-edges;display:block;flex:none;width:calc(var(--w) * var(--ts) * 1px);height:calc(var(--h) * var(--ts) * 1px)}
+.lkb img{--ts:1}
 .tile .nm{font-family:Pixel;font-size:19px;line-height:1.02;padding:5px 8px 2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .tile .jb{margin-top:auto}
 .tile .jb{font-size:11.5px;color:#b9c7ea;padding:0 8px 7px;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
@@ -88,9 +89,8 @@ dialog::backdrop{background:rgba(4,8,18,.78)}
 .mv:hover{border-color:rgba(215,226,251,.45)}
 .mv[aria-pressed=true]{color:#fff}
 .looks{display:flex;gap:6px;padding:8px;overflow-x:auto;border-top:1px solid rgba(215,226,251,.25)}
-.lkb{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(5,10,30,.35);border:1px solid rgba(215,226,251,.28);border-radius:7px;padding:5px 4px 4px;cursor:pointer;color:#c9d5f2;font:11px/1.15 Outfit,sans-serif;text-align:center}
-.lkb .t{height:52px;display:flex;align-items:flex-end;justify-content:center}
-.lkb img{image-rendering:pixelated;image-rendering:crisp-edges;max-height:52px}
+.lkb{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(5,10,30,.35);border:1px solid rgba(215,226,251,.28);border-radius:7px;padding:5px 4px 4px;cursor:pointer;color:#c9d5f2;font:11px/1.15 Outfit,sans-serif;text-align:center}
+.lkb .t{height:72px;width:100%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .lkb[aria-pressed=true]{border-color:var(--gold);color:#fff;background:rgba(249,199,79,.12)}
 .info{padding:16px 18px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-width:0}
 .top{display:flex;align-items:flex-start;gap:8px}
@@ -124,7 +124,7 @@ dialog::backdrop{background:rgba(4,8,18,.78)}
   dialog{max-width:100vw;max-height:100vh;margin:0;height:100%}
   .win{max-height:100vh;height:100%;border-radius:0}
 }
-@media (max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.tile .pic{height:92px}.tile .nm{font-size:17px}.count{margin-left:0;width:100%}h1{margin-top:8px}}
+@media (max-width:560px){:root{--ts:1}section.game{scroll-margin-top:170px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.tile .pic{height:104px}.tile .nm{font-size:17px}.count{margin-left:0;width:100%}h1{margin-top:8px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -140,8 +140,8 @@ dialog::backdrop{background:rgba(4,8,18,.78)}
   <label><span class="sr">Job</span><select id="job"><option value="">All jobs</option></select></label>
   <label><span class="sr">Sort</span><select id="sort"><option value="game">By game</option><option value="az">A to Z</option><option value="hp">Most HP</option><option value="str">Most Strength</option><option value="mag">Most Magic</option><option value="looks">Most looks</option></select></label>
   <span class="count" id="count" aria-live="polite"></span>
-</div>
-<div class="chips" id="games" role="group" aria-label="Jump to a game"></div></div>
+</div></div>
+<div class="chips" id="games" role="group" aria-label="Jump to a game"></div>
 <main id="list"></main>
 <p class="empty" id="empty" hidden>No fighter matches that. Try a game (like &ldquo;ff9&rdquo;) or a job (like &ldquo;black mage&rdquo;).</p>
 <footer>Sprites are the ones FF Battle uses on stream. <a href="../#ffbattle">Back to the Droogle Dashboard</a></footer>
@@ -177,7 +177,6 @@ dialog::backdrop{background:rgba(4,8,18,.78)}
   var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); };
   var h = function (t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
   function sprSrc(dir, what) { return 's/' + dir + '/' + what + '.webp'; }
-  function thumbScale(w, hh, boxW, boxH) { var s = Math.min(2, boxW / w, boxH / hh); return s >= 1 ? Math.floor(s * 2) / 2 : s; }
 
   fetch('fighters.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { D = d; init(); })
     .catch(function () { $('list').textContent = 'The roster could not be loaded. Refresh the page to try again.'; });
@@ -203,7 +202,7 @@ dialog::backdrop{background:rgba(4,8,18,.78)}
     var b = h('button', 'tile'); b.type = 'button'; b.setAttribute('aria-label', f.name + ', ' + f.gname + ', ' + f.role + (f.looks.length ? ', ' + (f.looks.length + 1) + ' looks' : ''));
     var pic = h('span', 'pic'), im = new Image(), t = (D.spr[f.dir] || {}).thumb;
     im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = sprSrc(f.dir, 'thumb');
-    if (t) { var s = thumbScale(t.w, t.h, 120, 96); im.width = Math.round(t.w * s); im.height = Math.round(t.h * s); }
+    if (t) { im.style.setProperty('--w', t.w); im.style.setProperty('--h', t.h); }   /* every fighter at the same pixel scale (Andrew 2026-12-01) */
     pic.appendChild(im); b.appendChild(pic);
     b.appendChild(h('span', 'nm', f.name));
     var jb = h('span', 'jb', f.role); if (f.looks.length) jb.appendChild(h('span', 'lk', '+' + f.looks.length));
@@ -287,7 +286,7 @@ dialog::backdrop{background:rgba(4,8,18,.78)}
     all.forEach(function (l, i) {
       var b = h('button', 'lkb'); b.type = 'button'; b.setAttribute('aria-pressed', i === 0);
       var tw = h('span', 't'), im = new Image(), t = (D.spr[l.dir] || {}).thumb; im.alt = ''; im.src = sprSrc(l.dir, 'thumb');
-      if (t) { var s = thumbScale(t.w, t.h, 64, 52); im.width = Math.round(t.w * s); im.height = Math.round(t.h * s); }
+      if (t) { im.style.setProperty('--w', t.w); im.style.setProperty('--h', t.h); }
       tw.appendChild(im); b.appendChild(tw); b.appendChild(h('span', null, i === 0 ? 'Original' : l.name.replace(new RegExp('\\s*' + f.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'i'), ' ').trim() || l.name));
       b.title = l.name; b.addEventListener('click', function () { curLook = i; show(); });
       lk.appendChild(b);
@@ -312,16 +311,19 @@ dialog::backdrop{background:rgba(4,8,18,.78)}
     im.onload = place; st.appendChild(im); place();
   }
 
-  /* the group box is shared by all of a look's moves; stand the idle pose's feet on the battlefield's ground line */
+  /* every fighter at the same pixel scale (FFBE sprites share one native scale), the idle pose centred vertically and a little right of
+     centre (they face left); every move shares the idle's group box, so attacks, spells and limits all start from the same spot.
+     Big moves may run past the edge of the battlefield. (Andrew 2026-12-01) */
   function place() {
     var st = $('stage'), im = st.querySelector('.spr'); if (!im) return;
     var sp = D.spr[im.dataset.dir] || {}, a = (sp.anims || {}).idle || { w: 100, h: 100 }, ib = sp.idleBox || [0, 0, a.w, a.h];
-    var W = st.clientWidth, H = st.clientHeight, ground = H * 0.86, idleH = ib[3] - ib[1];
-    var s = Math.min(3, (H * 0.62) / idleH, (W * 0.95) / a.w); s = s >= 1 ? Math.floor(s * 2) / 2 : s;
-    var cx = W * 0.5 - ((ib[0] + ib[2]) / 2) * s, top = ground - ib[3] * s;
+    var W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
+    var s = Math.max(1, Math.round(H / 125 * 2) / 2);
+    var ax = W * 0.62, ay = H * 0.52;
+    var left = ax - ((ib[0] + ib[2]) / 2) * s, top = ay - ((ib[1] + ib[3]) / 2) * s;
     im.style.width = Math.round(a.w * s) + 'px'; im.style.height = Math.round(a.h * s) + 'px';
-    im.style.left = Math.round(cx) + 'px'; im.style.top = Math.round(top) + 'px';
-    var sh = $('shadow'), sw = (ib[2] - ib[0]) * s * 0.9; sh.style.width = Math.round(sw) + 'px'; sh.style.left = Math.round(W * 0.5 - sw / 2) + 'px'; sh.style.top = Math.round(ground - 7) + 'px';
+    im.style.left = Math.round(left) + 'px'; im.style.top = Math.round(top) + 'px';
+    var sh = $('shadow'), sw = (ib[2] - ib[0]) * s * 0.9; sh.style.width = Math.round(sw) + 'px'; sh.style.left = Math.round(ax - sw / 2) + 'px'; sh.style.top = Math.round(top + ib[3] * s - 7) + 'px';
   }
 
   function stats() {
