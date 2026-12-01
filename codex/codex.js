@@ -4,8 +4,8 @@
   'use strict';
   var root = document.getElementById('codex'); if (!root) return;
   var D = [], BY = {}, cat = 'all', els = {}, q = '', cur = null, dlg = null;
-  var CATS = [['all', 'All'], ['spell', 'Spells'], ['heal', 'Healing'], ['cure', 'Cures'], ['ward', 'Wards & buffs'], ['attack', 'Attack items'],
-              ['status', 'Status effects'], ['summon', 'Summons'], ['event', 'Big events'], ['choco', 'Chocobo']];
+  var CATS = [['all', 'All'], ['spell', 'Spells'], ['heal', 'Healing'], ['cure', 'Status Cures'], ['ward', 'Wards & Buffs'], ['attack', 'Attack Items'],
+              ['status', 'Status Effects'], ['summon', 'Summons'], ['event', 'Big Events'], ['choco', 'Chocobo']];
   var CATN = {}; CATS.forEach(function (c) { CATN[c[0]] = c[1]; });
   var ELS = [['fire', 'Fire'], ['water', 'Water'], ['thunder', 'Lightning'], ['ice', 'Ice'], ['wind', 'Wind']];
   var ELN = {}; ELS.forEach(function (e) { ELN[e[0]] = e[1]; });
