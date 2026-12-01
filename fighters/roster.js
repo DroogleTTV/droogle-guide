@@ -30,7 +30,7 @@
     '<span class="ffcount" aria-live="polite"></span></div><div class="ffchips" role="group" aria-label="Jump to a game"></div><div class="fflist"><div class="ffempty">Loading the roster&hellip;</div></div>' +
     '<p class="ffempty ffnone" hidden>No fighter matches that. Try a game (like &ldquo;ff9&rdquo;) or a job (like &ldquo;black mage&rdquo;).</p></div></details>';
 
-  fetch(BASE + 'fighters.json?v=s3', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { D = d; init(); })
+  fetch(BASE + 'fighters.json?v=s4', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { D = d; init(); })
     .catch(function () { q('.fflist').textContent = 'The roster could not be loaded. Refresh the page to try again.'; });
 
   function init() {
@@ -179,15 +179,15 @@
     im.src = src(dir, mv); im.dataset.dir = dir; im.dataset.m = mv; im.onload = place; st.appendChild(im); place();
   }
 
-  /* every fighter at the same pixel scale. Each move's anchor is the bottom-centre of its ground shadow, lined up with the idle's (the
-     FF Battle layout rule; a move with no shadow uses its FF Battle position). The idle pose sits centred vertically and a little right
-     of centre (they face left); every move starts from the same anchor, and big moves may run past the edge. */
+  /* every fighter at the same pixel scale. The idle pose sits centred vertically with the middle of its feet 62% across (they face left,
+     like Cloud's spot). Each move's anchor is that same point found in the move by matching the fighter's body to the idle pose, so every
+     move starts exactly where the idle stands; big moves may run past the edge. */
   function place() {
     var st = dq('.ffstage'), im = st.querySelector('.ffspr'); if (!im) return;
     var A = (D.spr[im.dataset.dir] || {}).anims || {}, ai = A.idle, a = A[im.dataset.m] || ai; if (!ai || !a) return;
     var W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
     var s = Math.max(0.75, Math.round(H / 155 * 8) / 8);
-    var ax = W * 0.62, ay = H * 0.52 + (ai.ay - ai.h / 2) * s;
+    var ax = W * 0.62, ay = H * 0.5 + (ai.ay - ai.h / 2) * s;
     im.style.width = Math.round(a.w * s) + 'px'; im.style.height = Math.round(a.h * s) + 'px';
     im.style.left = Math.round(ax - a.ax * s) + 'px'; im.style.top = Math.round(ay - a.ay * s) + 'px';
   }
