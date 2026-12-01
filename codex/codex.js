@@ -3,10 +3,17 @@
 (function () {
   'use strict';
   var root = document.getElementById('codex'); if (!root) return;
-  var D = [], BY = {}, cat = 'all', els = {}, q = '', cur = null, dlg = null;
-  var CATS = [['all', 'All'], ['spell', 'Spells'], ['heal', 'Healing'], ['cure', 'Status Cures'], ['ward', 'Wards & Buffs'], ['attack', 'Attack Items'],
-              ['status', 'Status Ailments'], ['summon', 'Summons'], ['event', 'Big Events'], ['choco', 'Chocobo']];
+  var D = [], BY = {}, cat = 'all', sb = '', els = {}, q = '', cur = null, dlg = null;
+  /* Category tree (Andrew 2026-12-01): main categories, each with subcategories. e.cat / e.sub, plus e.also = [[cat, sub]] extra homes. */
+  var CATS = [['all', 'All'], ['spell', 'Spells'], ['item', 'Items'], ['summon', 'Summons'], ['choco', 'Chocobo'], ['battle', 'Battle']];
+  var SUBS = { spell: [['heal', 'Healing'], ['attack', 'Attack'], ['status', 'Status']],
+    item: [['heal', 'Healing'], ['cure', 'Status Cures'], ['ward', 'Wards & Buffs'], ['attack', 'Attack'], ['status', 'Status']],
+    summon: [['attack', 'Attack'], ['support', 'Support']], choco: [['greens', 'Greens'], ['nuts', 'Nuts']],
+    battle: [['status', 'Status Ailments'], ['event', 'Big Events']] };
   var CATN = {}; CATS.forEach(function (c) { CATN[c[0]] = c[1]; });
+  function subName(c, s) { var f = (SUBS[c] || []).filter(function (x) { return x[0] === s; })[0]; return f ? f[1] : ''; }
+  function homes(e) { return [[e.cat, e.sub]].concat(e.also || []); }
+  function inCat(e, c, s) { return homes(e).some(function (x) { return x[0] === c && (!s || x[1] === s); }); }
   var ELS = [['fire', 'Fire'], ['water', 'Water'], ['thunder', 'Lightning'], ['ice', 'Ice'], ['wind', 'Wind']];
   var ELN = {}; ELS.forEach(function (e) { ELN[e[0]] = e[1]; });
   var OVERKILL = 2.5;   // Andrew 2026-12-01: an Overkill is damage >= 2.5x the HP he had left (summons too)
@@ -33,15 +40,15 @@
   var elbar = h('div', { class: 'cxels', role: 'group', 'aria-label': 'Element' });
   ELS.forEach(function (e) { var b = h('button', { class: 'cxel', type: 'button', 'aria-pressed': 'false', title: e[1], 'aria-label': e[1] }, [h('img', { src: 'img/el_' + e[0] + '.png', alt: '' })]);
     b.onclick = function () { els[e[0]] = !els[e[0]]; b.setAttribute('aria-pressed', els[e[0]] ? 'true' : 'false'); render(); }; elbar.appendChild(b); });
-  var chips = h('div', { class: 'cxchips' });
+  var chips = h('div', { class: 'cxchips' }), subchips = h('div', { class: 'cxsubs' });
   var list = h('div', { class: 'cxlist', role: 'listbox', 'aria-label': 'Codex entries' });
   var desc = h('div', { class: 'cxdesc', 'aria-live': 'polite' });
-  var body = h('div', { class: 'cxbody' }, [h('div', { class: 'cxtools' }, [h('label', { class: 'cxsearch' }, [sIco.firstChild, search]), elbar]), chips, h('div', { class: 'cxpane' }, [list, desc])]);
+  var body = h('div', { class: 'cxbody' }, [h('div', { class: 'cxtools' }, [h('label', { class: 'cxsearch' }, [sIco.firstChild, search]), elbar]), chips, subchips, h('div', { class: 'cxpane' }, [list, desc])]);
   var det = h('details', { class: 'cxx', id: 'cxx' }, [sum, body]);
   root.appendChild(det);
   search.addEventListener('input', function () { q = search.value.trim().toLowerCase(); render(); });
 
-  fetch('codex/codex.json?v=m4').then(function (r) { return r.json(); }).then(function (j) {
+  fetch('codex/codex.json?v=m5').then(function (r) { return r.json(); }).then(function (j) {
     D = j.entries; D.forEach(function (e) { BY[e.id] = e; });
     sub.textContent = D.length + ' spells, items, statuses and summons: what each one costs, what it does and what counters it.';
     render(); show(BY.bomb_core, true); fromHash();
@@ -50,23 +57,33 @@
   function fromHash() { var m = /^#cx-(.+)$/.exec(location.hash); if (location.hash === '#codex' || m) det.open = true; if (m && BY[m[1]]) show(BY[m[1]]); }
 
   function match(e) {
-    if (cat !== 'all' && e.cat !== cat) return false;
+    if (cat !== 'all' && !inCat(e, cat, sb)) return false;
     var on = Object.keys(els).filter(function (k) { return els[k]; });
     if (on.length && !(e.els || []).some(function (x) { return on.indexOf(x) >= 0; })) return false;
-    if (q) { var s = (e.name + ' ' + e.short + ' ' + (e.note || '') + ' ' + CATN[e.cat] + ' ' + (e.els || []).map(function (x) { return ELN[x]; }).join(' ')).toLowerCase(); if (s.indexOf(q) < 0) return false; }
+    if (q) { var s = (e.name + ' ' + e.short + ' ' + (e.note || '') + ' ' + homes(e).map(function (x) { return CATN[x[0]] + ' ' + subName(x[0], x[1]); }).join(' ') + ' ' + (e.els || []).map(function (x) { return ELN[x]; }).join(' ')).toLowerCase(); if (s.indexOf(q) < 0) return false; }
     return true;
   }
   function render() {
     chips.innerHTML = '';
     CATS.forEach(function (c) {
-      var cnt = D.filter(function (e) { return c[0] === 'all' || e.cat === c[0]; }).length;
+      var cnt = D.filter(function (e) { return c[0] === 'all' || inCat(e, c[0]); }).length;
       var b = h('button', { class: 'cxchip', type: 'button', 'aria-pressed': cat === c[0] ? 'true' : 'false' }, [c[1], h('b', { text: String(cnt) })]);
-      b.onclick = function () { cat = c[0]; render(); }; chips.appendChild(b);
+      b.onclick = function () { cat = c[0]; sb = ''; render(); }; chips.appendChild(b);
     });
-    list.innerHTML = ''; var shown = D.filter(match), last = null;
+    subchips.innerHTML = ''; subchips.hidden = cat === 'all';
+    if (cat !== 'all') [['', 'All ' + CATN[cat]]].concat(SUBS[cat]).forEach(function (s) {
+      var cnt = D.filter(function (e) { return inCat(e, cat, s[0]); }).length;
+      var b = h('button', { class: 'cxsub', type: 'button', 'aria-pressed': sb === s[0] ? 'true' : 'false' }, [s[1], h('b', { text: String(cnt) })]);
+      b.onclick = function () { sb = s[0]; render(); }; subchips.appendChild(b);
+    });
+    list.innerHTML = ''; var shown = [], last = null;
+    // All: grouped by main category. A main category: grouped by subcategory (an entry can sit in two homes).
+    if (cat === 'all') D.filter(match).forEach(function (e) { shown.push([e, CATN[e.cat]]); });
+    else SUBS[cat].forEach(function (s) { if (!sb || sb === s[0]) D.forEach(function (e) { if (inCat(e, cat, s[0]) && match(e)) shown.push([e, sb ? null : s[1]]); }); });
     if (!shown.length) list.appendChild(h('div', { class: 'cxempty', text: 'Nothing matches. Try another word or clear the element filter.' }));
-    shown.forEach(function (e) {
-      if (cat === 'all' && e.cat !== last) { list.appendChild(h('div', { class: 'cxgrp', text: CATN[e.cat] })); last = e.cat; }
+    shown.forEach(function (x) {
+      var e = x[0];
+      if (x[1] && x[1] !== last) { list.appendChild(h('div', { class: 'cxgrp', text: x[1] })); last = x[1]; }
       var r = h('button', { class: 'cxrow', type: 'button', role: 'option', 'aria-current': cur === e ? 'true' : 'false', 'data-id': e.id }, [ico(e), h('span', { class: 'n', text: e.name }), costShort(e)]);
       r.onclick = function () { show(e); if (matchMedia('(max-width:860px)').matches) openSheet(); };
       list.appendChild(r);
@@ -77,7 +94,7 @@
   function costLine(e) {
     var c = e.cost; if (!c) return h('p', { class: 'cxcost', text: 'A status ailment. See what causes it and what cures it below.' });
     if (c.k === 'pp') return h('p', { class: 'cxcost' }, [h('b', { text: n(c.n) }), ' Pom Poms · redeem ', h('span', { class: 'cp', text: e.name }), e.mp ? ' · uses ' + e.mp + ' MP' : '']);
-    if (c.k === 'gil') return h('p', { class: 'cxcost' }, [h('b', { text: n(c.n) }), ' Gil · buy it in the Item Shop, then redeem ', h('span', { class: 'cp', text: e.cat === 'attack' ? 'Use Attack Item' : 'Use Healing Item' })]);
+    if (c.k === 'gil') return h('p', { class: 'cxcost' }, [h('b', { text: n(c.n) }), ' Gil · buy it in the Item Shop, then redeem ', h('span', { class: 'cp', text: e.cat === 'item' && (e.sub === 'attack' || e.sub === 'status') ? 'Use Attack Item' : 'Use Healing Item' })]);
     if (c.k === 'tip') return h('p', { class: 'cxcost' }, ['Tip ', h('b', { text: '$' + c.usd }), ' or cheer ', h('b', { text: n(c.bits) }), ' bits']);
     if (c.k === 'limit') return h('p', { class: 'cxcost', text: 'Fills from damage: 15,000 fills the Limit gauge.' });
     if (c.k === 'free') return h('p', { class: 'cxcost', text: 'Happens on its own when a hit is big enough.' });
@@ -149,7 +166,7 @@
   }
   function fill(box, e) {
     box.innerHTML = '';
-    var tags = h('div', { class: 'cxtags' }, [h('span', { class: 'cxtag ' + e.tag, text: e.tag }), h('span', { style: 'font-size:12.5px;color:#9fb3e6', text: CATN[e.cat] })]);
+    var tags = h('div', { class: 'cxtags' }, [h('span', { class: 'cxtag ' + e.tag, text: e.tag }), h('span', { style: 'font-size:12.5px;color:#9fb3e6', text: CATN[e.cat] + ' · ' + subName(e.cat, e.sub) })]);
     (e.els || []).forEach(function (x) { tags.appendChild(h('img', { src: 'img/el_' + x + '.png', alt: ELN[x], title: ELN[x] })); });
     box.appendChild(h('div', { class: 'cxhd' }, [ico(e, 'big'), h('div', null, [h('h4', { text: e.name }), tags])]));
     box.appendChild(costLine(e) || h('span'));
