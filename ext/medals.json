@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1600,
+1620,
 "Moogle Monarch"
 ]
 ],
@@ -120,7 +120,7 @@
 "g"
 ],
 [
-1050,
+1100,
 "p"
 ]
 ],
@@ -2268,6 +2268,19 @@
 ]
 },
 {
+"id":"loanstar",
+"c":"quests",
+"t":"s",
+"n":"Loan Star",
+"d":"Lend O’aka the full 1,000 Gil at all three streams of a week",
+"r":[
+[
+"loan_star",
+1
+]
+]
+},
+{
 "id":"thunder3",
 "c":"quests",
 "t":"b",
@@ -3693,6 +3706,19 @@
 ]
 },
 {
+"id":"doubletrouble",
+"c":"riddle",
+"t":"b",
+"n":"Double Trouble",
+"d":"Two crews, one minute",
+"r":[
+[
+"double_raid",
+1
+]
+]
+},
+{
 "id":"palindrome",
 "c":"riddle",
 "t":"s",
@@ -3915,6 +3941,19 @@
 "paid":1
 },
 {
+"id":"midasdrop",
+"c":"riddle",
+"t":"g",
+"n":"Midas Drop",
+"d":"When it rains, it pours gold",
+"r":[
+[
+"midas_drop",
+1
+]
+]
+},
+{
 "id":"santa",
 "c":"season",
 "t":"p",
@@ -3932,5 +3971,5 @@
 "ann":"🎅 HO HO HO! Santa just flew past the studio window! The {n} viewers who were here earned the seasonal PLATINUM Moogle Medal: {name}!"
 }
 ],
-"max":1787
+"max":1801
 }
