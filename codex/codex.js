@@ -41,7 +41,7 @@
   root.appendChild(det);
   search.addEventListener('input', function () { q = search.value.trim().toLowerCase(); render(); });
 
-  fetch('codex/codex.json?v=m3').then(function (r) { return r.json(); }).then(function (j) {
+  fetch('codex/codex.json?v=m4').then(function (r) { return r.json(); }).then(function (j) {
     D = j.entries; D.forEach(function (e) { BY[e.id] = e; });
     sub.textContent = D.length + ' spells, items, statuses and summons: what each one costs, what it does and what counters it.';
     render(); show(BY.bomb_core, true); fromHash();
@@ -101,7 +101,7 @@
       box.appendChild(h('div', null, [h('span', { style: 'font-size:13.5px;color:#c7d2e8;margin-right:8px',
         text: el === 'random' ? 'Droogle’s defense against the element it rolls' : 'Droogle’s ' + ELN[el] + ' defense' })]));
       var seg = h('div', { class: 'cxseg', role: 'group', 'aria-label': 'Elemental defense' });
-      var lab = C.boost ? [['weak', 'Weak'], ['normal', 'Normal'], ['ward', 'Ward Potion']] : [['weak', 'Weak ×1.5'], ['normal', 'Normal'], ['ward', 'Ward Potion ×½']];
+      var lab = [['weak', 'Weak ×1.5'], ['normal', 'Normal'], ['ward', 'Ward Potion ×½']];
       lab.forEach(function (m) {
         var b = h('button', { type: 'button', 'aria-pressed': m[0] === mode ? 'true' : 'false', text: m[1] });
         b.onclick = function () { mode = m[0]; [].forEach.call(seg.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); upd(); };
@@ -123,12 +123,12 @@
     box.appendChild(h('div', { class: 'cxres' }, [h('div', null, [h('span', { text: 'Hits for' }), r1]), d2, d3]));
     box.appendChild(hint);
     /* SAMMI's math. Attack / Meteor / attack items: /4 under the shield, then /2 through a Ward or x1.5 into a weakness.
-       Summons: base roll + boosts (the element only changes the boost part), then the shield cuts the whole hit /4. Graviball: half (a quarter) of his HP. */
+       Summons: (base roll + boosts), then the same /4 shield, /2 Ward or x1.5 weakness on the whole hit. Graviball: half (a quarter) of his HP. */
     function f(x) {
       if (C.grav) return Math.ceil(hp / (shield ? 4 : 2));
       if (C.boost) {
-        var per = mode === 'weak' ? C.boost[1] : C.boost[0], div = mode === 'ward' ? 2 : 1;
-        return Math.ceil((x + boosts * per / div) / (shield ? 4 : 1));
+        var m = mode === 'ward' ? 0.5 : mode === 'weak' ? 1.5 : 1;
+        return Math.ceil((x + boosts * C.boost[0]) * m / (shield ? 4 : 1));
       }
       var a = shield ? Math.ceil(x / 4) : x;
       return mode === 'ward' ? Math.ceil(a / 2) : mode === 'weak' ? Math.ceil(a * 1.5) : a;
