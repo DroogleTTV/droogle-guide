@@ -44,14 +44,33 @@
   function adTime() { var t = Date.now(); return (t >= OPEN && t < CLOSE) || sget('dgWrapPrev') === '1'; }
 
   /* ---------- seeded pixel snow (the same flakes as the design) ---------- */
-  function snow(count, seed, w, h, big, lo, span) {
+  /* fall = the flakes drift down and loop (Andrew 2026-12-02): each flake starts above the slide, falls h + a bit, and its
+     negative delay puts it exactly where the design drew it at the first frame, so the still picture is unchanged.
+     Big flakes are nearer, so they fall faster. The same seed still gives the same flakes (no extra random numbers). */
+  function snow(count, seed, w, h, big, lo, span, fall) {
     var s = seed, out = '';
     function r() { s = (s * 9301 + 49297) % 233280; return s / 233280; }
     for (var i = 0; i < count; i++) {
       var z = r() < 0.25 ? big : big / 2, x = Math.round(r() * w), y = Math.round(r() * h), o = (lo + r() * span).toFixed(2);
-      out += '<i class="wr-fl" style="left:' + x + 'px;top:' + y + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + o + '"></i>';
+      if (!fall) { out += '<i class="wr-fl" style="left:' + x + 'px;top:' + y + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + o + '"></i>'; continue; }
+      var dist = h + 2 * z + 8, dur = (z === big ? 11 : 17) * h / 800 + (x * 7 + i * 13) % 50 / 10, at = (y + z + 4) / dist;
+      var sway = ((x + i) % 3 - 1) * (z === big ? 6 : 3);
+      out += '<i class="wr-fl fall" style="left:' + x + 'px;top:' + (-z - 4) + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + o +
+        ';--fy:' + dist + 'px;--y0:' + (y + z + 4) + 'px;--sx:' + sway + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + (at * dur).toFixed(2) + 's"></i>';
     }
     return out;
+  }
+  /* slide 1's string of lights twinkles (Andrew 2026-12-02): each bulb dims and its soft glow fades on its own beat */
+  function lights() {
+    var B = [[30, 24, '#ff4fa6'], [72, 34, '#ffcf5a'], [114, 34, '#2fe0d2'], [156, 24, '#ff4fa6'], [198, 13, '#ffcf5a'], [240, 7, '#2fe0d2'], [282, 8, '#ff4fa6'], [324, 14, '#ffcf5a'], [366, 23, '#2fe0d2']];
+    var o = '<defs><filter id="wrGlow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3.5"/></filter></defs>';
+    B.forEach(function (b, i) {
+      var st = 'animation-duration:' + (1.5 + (i * 5 % 4) * 0.35).toFixed(2) + 's;animation-delay:-' + ((i * 0.83) % 2.2).toFixed(2) + 's';
+      o += '<circle class="wr-halo" cx="' + b[0] + '" cy="' + b[1] + '" r="11" fill="' + b[2] + '" filter="url(#wrGlow)" style="' + st + '"/>' +
+        '<circle class="wr-bulb" cx="' + b[0] + '" cy="' + b[1] + '" r="6" fill="' + b[2] + '" style="' + st + '"/>' +
+        '<circle cx="' + (b[0] - 2) + '" cy="' + (b[1] - 2) + '" r="1.6" fill="#fff" opacity=".55" class="wr-bulb" style="' + st + '"/>';
+    });
+    return o;
   }
   function flakes(count, seed, w, h, big, lo, span) {
     var s = seed, out = [];
@@ -277,9 +296,9 @@
     NPAGES = (d.x || []).filter(function (t) { return t && TILE[t[0]]; }).length >= 9 ? 6 : 5;
     /* 1. Unwrap */
     out.push('<div class="wr-slide" style="' + BG55 + '">' + glow('left:-80px;top:-60px;width:360px;height:240px', '#2fe0d2', 0.22, 60) + glow('right:-90px;top:10px;width:340px;height:220px', '#ff4fa6', 0.22, 60) +
-      snow(52, 7, 384, 800, 4, 0.35, 0.6) +
+      snow(52, 7, 384, 800, 4, 0.35, 0.6, 1) +
       '<svg aria-hidden="true" width="390" height="70" viewBox="0 0 390 70" style="position:absolute;left:0;top:38px"><path d="M-10 8 Q 97 52 195 14 Q 293 -18 400 30" fill="none" stroke="#33415f" stroke-width="2"/>' +
-      '<circle cx="30" cy="24" r="6" fill="#ff4fa6"/><circle cx="72" cy="34" r="6" fill="#ffcf5a"/><circle cx="114" cy="34" r="6" fill="#2fe0d2"/><circle cx="156" cy="24" r="6" fill="#ff4fa6"/><circle cx="198" cy="13" r="6" fill="#ffcf5a"/><circle cx="240" cy="7" r="6" fill="#2fe0d2"/><circle cx="282" cy="8" r="6" fill="#ff4fa6"/><circle cx="324" cy="14" r="6" fill="#ffcf5a"/><circle cx="366" cy="23" r="6" fill="#2fe0d2"/></svg>' +
+      lights() + '</svg>' +
       bars(0) +
       '<div style="position:absolute;left:0;right:0;top:108px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 28px;text-align:center">' +
       '<img src="' + LOGO + '" alt="Droogle" style="height:80px;width:auto"><div style="font:26px \'Jersey 15\',monospace;letter-spacing:.12em;color:#ffcf5a">WRAPPED</div>' +
@@ -303,7 +322,7 @@
     else if (pc >= 0.25) { badge = 'A real regular'; sub = 'out of ' + fmt(ns) + ' streams this year.'; }
     else if (a >= 5) { badge = 'Part of the party'; sub = 'out of ' + fmt(ns) + ' streams this year.'; }
     else { badge = ''; sub = a === 1 ? 'out of ' + fmt(ns) + '. Thanks for stopping by!' : 'out of ' + fmt(ns) + ' streams this year.'; }
-    out.push('<div class="wr-slide" style="' + BG + '">' + glow('right:-120px;top:120px;width:360px;height:300px', '#2fe0d2', 0.16, 70) + snow(52, 21, 384, 800, 4, 0.3, 0.5) + bars(1) +
+    out.push('<div class="wr-slide" style="' + BG + '">' + glow('right:-120px;top:120px;width:360px;height:300px', '#2fe0d2', 0.16, 70) + snow(52, 21, 384, 800, 4, 0.3, 0.5, 1) + bars(1) +
       head('GIFT 1 OF 5', 'You showed up') +
       '<div style="position:absolute;left:28px;right:28px;top:176px;display:flex;flex-direction:column;align-items:flex-start"><div style="font:190px/0.8 \'Jersey 15\',monospace;color:#2fe0d2">' + fmt(a) + '</div>' +
       '<div style="font-size:22px;font-weight:600;margin-top:10px">' + (a === 1 ? 'stream' : 'streams') + ' this year</div>' +
@@ -326,7 +345,7 @@
       });
     }
     var gn = n(d.gn), gline = gn > 1 ? 'You were there for ' + fmt(gn) + ' different games this year.' : gn === 1 ? 'Every stream you caught this year was ' + esc(top[0]) + '.' : '';
-    out.push('<div class="wr-slide" style="' + BG + '">' + glow('left:-110px;top:260px;width:340px;height:300px', '#ff4fa6', 0.16, 70) + snow(52, 33, 384, 800, 4, 0.3, 0.5) + bars(2) +
+    out.push('<div class="wr-slide" style="' + BG + '">' + glow('left:-110px;top:260px;width:340px;height:300px', '#ff4fa6', 0.16, 70) + snow(52, 33, 384, 800, 4, 0.3, 0.5, 1) + bars(2) +
       head('GIFT 2 OF 5', 'Your game of the year') +
       '<svg aria-hidden="true" width="2" height="60" viewBox="0 0 2 60" style="position:absolute;left:194px;top:150px"><rect width="2" height="60" fill="#ffcf5a"/></svg>' +
       '<div style="position:absolute;left:40px;right:40px;top:206px;padding:30px 22px 24px;border-radius:18px;background:#f2f6ff;color:#0a1634;text-align:center;transform:rotate(2deg);box-shadow:0 18px 40px rgba(0,0,0,0.45)">' +
@@ -342,7 +361,7 @@
     var first = xs.slice(0, 6), more = two ? xs.slice(6, 12) : [];
     if (!xs.length) first = [['rank', n(d.lv) || 1]];
     var title = ROLES[r][0].toUpperCase();
-    out.push('<div class="wr-slide" style="' + BG + '">' + glow('left:40px;top:140px;width:320px;height:260px', '#2fe0d2', 0.14, 70) + snow(52, 45, 384, 800, 4, 0.3, 0.5) + bars(3) +
+    out.push('<div class="wr-slide" style="' + BG + '">' + glow('left:40px;top:140px;width:320px;height:260px', '#2fe0d2', 0.14, 70) + snow(52, 45, 384, 800, 4, 0.3, 0.5, 1) + bars(3) +
       head('GIFT 3 OF 5', 'Your party role') +
       '<div style="position:absolute;left:28px;right:28px;top:164px;bottom:104px;display:flex;flex-direction:column;gap:14px">' +
       '<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:16px;color:#b9c5e3">This year you played</div>' +
@@ -350,14 +369,14 @@
       '<div style="font-size:15px;line-height:1.4;color:#dfe6f7;margin-top:6px">' + roleLine(r, d.s, d) + '</div></div>' +
       grid(first, d) + '</div>' +
       btn('line', 'next', more.length ? 'More of your year' : 'Last gift', 34) + '</div>');
-    if (more.length) out.push('<div class="wr-slide" style="' + BG + '">' + glow('right:-100px;top:200px;width:340px;height:300px', '#ff4fa6', 0.14, 70) + snow(52, 69, 384, 800, 4, 0.3, 0.5) + bars(4) +
+    if (more.length) out.push('<div class="wr-slide" style="' + BG + '">' + glow('right:-100px;top:200px;width:340px;height:300px', '#ff4fa6', 0.14, 70) + snow(52, 69, 384, 800, 4, 0.3, 0.5, 1) + bars(4) +
       head('GIFT 3 OF 5', 'More of your year') +
       '<div style="position:absolute;left:28px;right:28px;top:172px;display:flex;flex-direction:column;gap:30px">' + grid(more, d) + wrapTag(d, t) + '</div>' +
       btn('line', 'next', 'Last gift', 34) + '</div>');
     /* 5. Together */
     function stat(v, c, l) { return '<div><div style="font:62px/0.9 \'Jersey 15\',monospace;color:' + c + '">' + fmt(v) + '</div><div style="font-size:15px;color:#dfe6f7">' + l + '</div></div>'; }
     out.push('<div class="wr-slide" style="' + BG55 + '">' + glow('left:-80px;top:-40px;width:360px;height:240px', '#2fe0d2', 0.2, 60) + glow('right:-90px;top:20px;width:340px;height:220px', '#ff4fa6', 0.2, 60) +
-      snow(52, 57, 384, 800, 4, 0.3, 0.55) + bars(NPAGES - 1) +
+      snow(52, 57, 384, 800, 4, 0.3, 0.55, 1) + bars(NPAGES - 1) +
       head('GIFT 4 OF 5', 'What we did together') +
       '<div style="position:absolute;left:28px;right:28px;top:192px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px">' +
       stat(t.ns, '#2fe0d2', 'streams') + stat(t.ng, '#ff4fa6', 'games') + stat(t.nv, '#ffcf5a', 'of you stopped by') + stat(t.nm, '#6ff0b0', 'Moogle Medals earned') + '</div>' +
@@ -368,7 +387,7 @@
   }
   function msgSlide(title, text, act, label) {
     return '<div class="wr-slide" style="' + BG55 + ';cursor:default">' + glow('left:-80px;top:-60px;width:360px;height:240px', '#2fe0d2', 0.22, 60) + glow('right:-90px;top:10px;width:340px;height:220px', '#ff4fa6', 0.22, 60) +
-      snow(52, 7, 384, 800, 4, 0.35, 0.6) +
+      snow(52, 7, 384, 800, 4, 0.35, 0.6, 1) +
       '<div style="position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 32px;text-align:center">' +
       '<img src="' + LOGO + '" alt="Droogle" style="height:40px;width:auto"><div style="font:26px \'Jersey 15\',monospace;letter-spacing:.12em;color:#ffcf5a">WRAPPED</div>' +
       '<div style="font:110px/0.85 \'Jersey 15\',monospace;background:linear-gradient(90deg,#2fe0d2,#ff4fa6);-webkit-background-clip:text;background-clip:text;color:transparent">' + YEAR + '</div>' +
@@ -392,7 +411,7 @@
     document.body.appendChild(M); document.body.classList.add('wr-open');
     if (isPhone()) {   /* snow in the strips beside the slide too */
       var sn = document.createElement('div'); sn.setAttribute('aria-hidden', 'true'); sn.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none';
-      sn.innerHTML = snow(60, 99, window.innerWidth, window.innerHeight, 4, 0.25, 0.5).replace(/class="wr-fl"/g, 'class="wr-fl" ');
+      sn.innerHTML = snow(60, 99, window.innerWidth, window.innerHeight, 4, 0.25, 0.5, 1).replace(/class="wr-fl"/g, 'class="wr-fl" ');
       M.insertBefore(sn, M.firstChild);
     }
     STAGE = $('.wr-stage', M);

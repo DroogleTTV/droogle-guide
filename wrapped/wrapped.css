@@ -10,6 +10,13 @@
 .wr-band{display:none;position:relative;width:100%;max-width:440px;height:76px;margin:0 auto 22px;border-radius:16px;padding:0}
 @media (max-width:1099px){.wr-ad{display:none}.wr-band{display:block}}
 .wr-fl{position:absolute;background:#f2f6ff;pointer-events:none}
+.wr-fl.fall{animation:wrFall linear infinite;will-change:transform}
+@keyframes wrFall{0%{transform:translate(0,0)}50%{transform:translate(var(--sx,0px),calc(var(--fy) * .5))}100%{transform:translate(0,var(--fy))}}
+.wr-bulb{animation:wrTwinkle ease-in-out infinite}
+.wr-halo{animation:wrHalo ease-in-out infinite}
+@keyframes wrTwinkle{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes wrHalo{0%,100%{opacity:.85}50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.wr-fl.fall,.wr-bulb,.wr-halo{animation:none}.wr-fl.fall{transform:translateY(var(--y0))}}
 .wr-gift{position:absolute;pointer-events:none}
 .wr-adt{position:absolute;display:flex;flex-direction:column;gap:3px;pointer-events:none}
 .wr-adt .k{font:19px/1 "Jersey 15",monospace;letter-spacing:.08em;color:#2fe0d2}
