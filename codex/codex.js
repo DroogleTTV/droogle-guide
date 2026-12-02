@@ -6,8 +6,8 @@
   var D = [], BY = {}, cat = 'all', sb = '', els = {}, q = '', cur = null, dlg = null;
   /* Category tree (Andrew 2026-12-01): main categories, each with subcategories. e.cat / e.sub, plus e.also = [[cat, sub]] extra homes. */
   var CATS = [['all', 'All'], ['spell', 'Spells'], ['item', 'Items'], ['summon', 'Summons'], ['choco', 'Chocobo'], ['battle', 'Battle']];
-  var SUBS = { spell: [['heal', 'Healing'], ['attack', 'Attack'], ['status', 'Status Ailments']],
-    item: [['heal', 'Healing'], ['cure', 'Status Cures'], ['ward', 'Wards & Buffs'], ['attack', 'Attack'], ['status', 'Status Ailments']],
+  var SUBS = { spell: [['heal', 'Healing'], ['attack', 'Attack'], ['status', 'Status']],
+    item: [['heal', 'Healing'], ['cure', 'Status Cures'], ['ward', 'Wards & Buffs'], ['attack', 'Attack'], ['status', 'Status Ailment']],
     summon: [['attack', 'Attack'], ['support', 'Support']], choco: [['greens', 'Greens'], ['nuts', 'Nuts']],
     battle: [['status', 'Status Ailments'], ['event', 'Big Events']] };
   var CATN = {}; CATS.forEach(function (c) { CATN[c[0]] = c[1]; });
