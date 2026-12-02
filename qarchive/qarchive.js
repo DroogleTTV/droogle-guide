@@ -1,6 +1,7 @@
 /* Quest Archive (Andrew 2026-12-01: "4. Quest Archive"). Every week of Droo's Weekly Quests: the 9 quests, their level and
    EXP, and whether chat cleared them. Data: data/quest_archive.json, rebuilt by the Publish Dashboard workflow from the
-   history of quest_state.json on the quest-data branch (.github/archive/quest_archive.py). Deep link: #questarchive. */
+   history of quest_state.json on the quest-data branch (.github/archive/quest_archive.py). Deep link: #questarchive.
+   Also on the quests page (quests/index.html), under the map and quest log (Andrew 2026-12-01 19:37). */
 (function () {
   'use strict';
   var root = document.getElementById('questarchive'); if (!root) return;
@@ -54,7 +55,8 @@
   function fromHash() { if (location.hash === '#questarchive') det.open = true; }
   window.addEventListener('hashchange', fromHash); fromHash();
 
-  fetch('data/quest_archive.json?x=' + Math.floor(Date.now() / 300000)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+  // the Dashboard loads data/…, the quests page (quests/) passes data-src="../data/quest_archive.json"
+  fetch((root.getAttribute('data-src') || 'data/quest_archive.json') + '?x=' + Math.floor(Date.now() / 300000)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
     W = (j.weeks || []).filter(function (w) { return w.quests && w.quests.length; });
     var past = W.filter(function (w) { return !w.current; }), fin = 0, done = 0, perfect = 0;
     past.forEach(function (w) { var c = 0; w.quests.forEach(function (q) { fin++; if (q.status === 'done') { done++; c++; } }); if (c === w.quests.length) perfect++; });
