@@ -38,6 +38,15 @@
   var det = h('details', { class: 'qax', id: 'qax' }, [sum, h('div', { class: 'qabody' }, [stats, tabs, pane])]);
   root.appendChild(det);
   var W = [], view = 'week', all = false;
+  // Weeks and quest categories fold open/closed (Andrew 2026-12-01 19:33). This week starts open, everything else closed;
+  // what the viewer opens or closes is remembered while they switch tabs.
+  var OPEN = {};
+  function fold(k, def, cls, head, body) {
+    var chev = h('span', { class: 'qafch', 'aria-hidden': 'true' }); chev.innerHTML = '<svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+    head.appendChild(chev);
+    var d = h('details', { class: cls }, [h('summary', null, [head]), body]);
+    d.open = k in OPEN ? OPEN[k] : def; d.addEventListener('toggle', function () { OPEN[k] = d.open; }); return d;
+  }
   [['week', 'By Week'], ['quest', 'By Quest']].forEach(function (t) {
     var b = h('button', { class: 'qatab', type: 'button', role: 'tab', 'data-v': t[0] }, [t[1]]);
     b.onclick = function () { view = t[0]; draw(); }; tabs.appendChild(b);
@@ -79,7 +88,7 @@
       : h('span', { class: 'qawtag' + (c === w.quests.length ? ' gold' : ''), text: c === w.quests.length ? 'Perfect week! ' + c + '/' + c : c + ' of ' + w.quests.length + ' cleared' });
     var head = h('div', { class: 'qawh' }, [h('div', null, [h('h4', { text: title }), h('small', { text: day(w.week) + ' – ' + day(w.week, 7) })]), pips, tag]);
     var list = h('div', { class: 'qarows' }); sorted(w.quests).forEach(function (q) { list.appendChild(row(q, w)); });
-    return h('section', { class: 'qaweek' + (w.current ? ' cur' : '') }, [head, list]);
+    return fold('w:' + w.week, !!w.current, 'qaweek' + (w.current ? ' cur' : ''), head, list);
   }
   function byQuest() {
     var M = {}, L = [];
@@ -88,16 +97,22 @@
       r.q = q; r.runs.push({ w: w.week, s: q.status, lvl: q.lvl });
     }); });
     L.sort(function (a, b) { return ORDER.indexOf(a.q.type) - ORDER.indexOf(b.q.type) || b.runs.length - a.runs.length || a.q.name.localeCompare(b.q.name); });
-    var box = h('div', { class: 'qarows qabook' }), lastT = null;
+    var box = h('div', { class: 'qabooks' }), G = {}, GO = [];
     L.forEach(function (r) {
       var q = r.q, cl = r.runs.filter(function (x) { return x.s === 'done'; }), best = 0;
       cl.forEach(function (x) { if (x.lvl > best) best = x.lvl; });
-      if (q.type !== lastT) { box.appendChild(h('div', { class: 'qagrp', text: GRP[q.type] || T(q)[0] })); lastT = q.type; }
+      var g = G[q.type]; if (!g) { g = G[q.type] = { q: q, rows: h('div', { class: 'qarows' }), n: 0, runs: 0, ok: 0 }; GO.push(g); }
+      g.n++; g.ok += cl.length; r.runs.forEach(function (x) { if (x.s === 'done' || x.s === 'fail') g.runs++; });   // finished tries only
       var pips = h('span', { class: 'qapips sm' });
       r.runs.forEach(function (x) { pips.appendChild(h('i', { class: x.s === 'done' ? 'ok' : x.s === 'fail' ? 'no' : 'on', title: 'Week of ' + day(x.w) + ': Lv ' + x.lvl + ', ' + (x.s === 'done' ? 'cleared' : x.s === 'fail' ? 'failed' : 'this week') })); });
       var now = r.runs.some(function (x) { return x.s !== 'done' && x.s !== 'fail'; });
       var line = 'Drawn ' + r.runs.length + '× · Cleared ' + cl.length + '×' + (best ? ' · Best Lv ' + best : '') + (now ? ' · On the board now' : '');
-      box.appendChild(h('div', { class: 'qarow' }, [ico(q), h('span', { class: 'qamid' }, [h('b', { text: q.name }), h('small', { text: line })]), pips]));
+      g.rows.appendChild(h('div', { class: 'qarow' }, [ico(q), h('span', { class: 'qamid' }, [h('b', { text: q.name }), h('small', { text: line })]), pips]));
+    });
+    GO.forEach(function (g) {
+      var lab = GRP[g.q.type] || T(g.q)[0], what = /^hunt/.test(g.q.type) ? (g.n === 1 ? ' monster' : ' monsters') : (g.n === 1 ? ' quest' : ' quests');
+      var head = h('div', { class: 'qach' }, [ico(g.q), h('span', { class: 'qamid' }, [h('b', { text: lab }), h('small', { text: g.n + what + (g.runs ? ' · cleared ' + g.ok + ' of ' + g.runs + (g.runs === 1 ? ' try' : ' tries') : ' · first one on the board now') })])]);
+      box.appendChild(fold('c:' + g.q.type, false, 'qacat', head, g.rows));
     });
     return box;
   }
