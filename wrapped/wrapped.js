@@ -297,7 +297,7 @@
     /* 1. Unwrap */
     out.push('<div class="wr-slide" style="' + BG55 + '">' + glow('left:-80px;top:-60px;width:360px;height:240px', '#2fe0d2', 0.22, 60) + glow('right:-90px;top:10px;width:340px;height:220px', '#ff4fa6', 0.22, 60) +
       snow(52, 7, 384, 800, 4, 0.35, 0.6, 1) +
-      '<svg aria-hidden="true" width="390" height="70" viewBox="0 0 390 70" style="position:absolute;left:0;top:38px"><path d="M-10 8 Q 97 52 195 14 Q 293 -18 400 30" fill="none" stroke="#33415f" stroke-width="2"/>' +
+      '<svg aria-hidden="true" width="390" height="70" viewBox="0 0 390 70" style="position:absolute;left:0;top:38px;overflow:visible"><path d="M-10 8 Q 97 52 195 14 Q 293 -18 400 30" fill="none" stroke="#33415f" stroke-width="2"/>' +
       lights() + '</svg>' +
       bars(0) +
       '<div style="position:absolute;left:0;right:0;top:108px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 28px;text-align:center">' +
