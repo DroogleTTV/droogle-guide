@@ -149,8 +149,10 @@
       '</div><h2 style="margin:0;font:400 40px/1 Anton,Impact,sans-serif;text-transform:uppercase">' + t + '</h2></div>';
   }
   function btn(cls, act, label, bottom, top) { return '<button type="button" class="wr-go ' + cls + '" data-act="' + act + '" style="' + (top != null ? 'top:' + top + 'px' : 'bottom:' + bottom + 'px') + '">' + label + '</button>'; }
+  /* stat labels: bold, near-white, every word capitalized (Andrew 2026-12-02); !commands stay lowercase */
+  function tc(s) { return String(s).replace(/(^|[\s\u201c"(])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
   function box(label, value, color, sub, size) {
-    return '<div style="padding:16px;border-radius:14px;background:rgba(18,32,74,0.85);border:1px solid #2a3b6b;min-width:0"><div style="font-size:13px;color:#b9c5e3">' + label +
+    return '<div style="padding:16px;border-radius:14px;background:rgba(18,32,74,0.85);border:1px solid #2a3b6b;min-width:0"><div style="font-size:13px;font-weight:700;color:#f2f6ff">' + tc(label) +
       '</div><div style="font:' + (size || 40) + 'px/1.08 \'Jersey 15\',monospace;color:' + color + ';overflow-wrap:anywhere">' + value + '</div>' + (sub ? '<div style="font-size:13px;color:#dfe6f7">' + sub + '</div>' : '') + '</div>';
   }
   /* Gift 3's tiles (Andrew 2026-11-27): the engine sends up to 12, best first: [id, value, extra numbers...] */
@@ -208,7 +210,7 @@
     hugs: ['!hugs given', '#ff4fa6', null, function () { return 'nuts shared'; }],
     clips: ['Clips made', '#2fe0d2', null, function () { return 'of the stream'; }],
     gifts: ['Subs gifted', '#ffcf5a', null, function () { return 'to the community'; }],
-    marathon: ['Start-to-finish marathons', '#6ff0b0', null, function () { return '4+ hour streams'; }],
+    marathon: ['Marathons finished', '#6ff0b0', null, function () { return '4+ hour streams'; }],
     games: ['Games watched', '#ff4fa6', null, function () { return 'this year'; }],
     follow: ['Following since', '#2fe0d2', function (t) { return [String(new Date(n(t[1]) * 864e5).getUTCFullYear()), 0]; }, function (t) { return day(t[1]); }],
     night: ['Your stream night', '#c9a8ff', function (t) { return [DAYS[n(t[1]) % 7], 1]; }, function (t) { return pl(t[2], 'stream', 'streams'); }],
@@ -221,7 +223,7 @@
     var v = c[2] ? c[2](t, d) : [fmt(t[1]), 0], txt = v[1], sub = c[3] ? c[3](t, d) : '';
     var size = txt ? (v[0].length > 16 ? 20 : v[0].length > 10 ? 24 : 28) : (v[0].length > 8 ? 28 : 34);
     return '<div style="padding:12px 14px;border-radius:14px;background:rgba(18,32,74,0.85);border:1px solid #2a3b6b;min-width:0' + (span ? ';grid-column:span 2' : '') + '">' +
-      '<div style="font-size:12.5px;color:#b9c5e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + c[0] + '</div>' +
+      '<div style="font-size:12px;font-weight:700;letter-spacing:-.01em;color:#f2f6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + tc(c[0]) + '</div>' +
       '<div style="font:' + size + 'px/1.08 ' + (txt ? 'Anton,Impact,sans-serif;text-transform:uppercase;margin:3px 0 2px' : '\'Jersey 15\',monospace') + ';color:' + c[1] + ';overflow-wrap:anywhere">' + v[0] + '</div>' +
       (sub ? '<div style="font-size:12px;color:#dfe6f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + sub + '</div>' : '') + '</div>';
   }
@@ -330,12 +332,12 @@
       (badge ? '<div style="position:absolute;left:28px;top:428px;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:12px;background:#ffcf5a;color:#1a1205;transform:rotate(-3deg)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="none" stroke="#1a1205" stroke-width="2"/><path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#1a1205" stroke-width="2.4"/></svg><span style="font-weight:700;font-size:17px">' + badge + '</span></div>' : '') +
       '<div style="position:absolute;left:28px;right:28px;top:508px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">' +
       box('First stream you caught', day(d.f), '#ff4fa6', '', 38) + box('Longest streak', n(d.b) === 1 ? '1 stream' : fmt(d.b) + ' in a row', '#ff4fa6', '', 38) +
-      '<div style="grid-column:span 2;padding:16px;border-radius:14px;background:rgba(18,32,74,0.85);border:1px solid #2a3b6b;display:flex;align-items:baseline;justify-content:space-between;gap:12px"><div style="font-size:13px;color:#b9c5e3">Hours watched, all-time</div><div style="font:38px/1.05 \'Jersey 15\',monospace;color:#ffcf5a">' + (n(d.h) ? fmt(d.h) : 'Under 1') + '</div></div></div>' +
+      '<div style="grid-column:span 2;padding:16px;border-radius:14px;background:rgba(18,32,74,0.85);border:1px solid #2a3b6b;display:flex;align-items:baseline;justify-content:space-between;gap:12px"><div style="font-size:13px;font-weight:700;color:#f2f6ff">Hours Watched, All-Time</div><div style="font:38px/1.05 \'Jersey 15\',monospace;color:#ffcf5a">' + (n(d.h) ? fmt(d.h) : 'Under 1') + '</div></div></div>' +
       btn('line', 'next', 'Next gift', 34) + '</div>');
     /* 3. Game of the year */
     var top = g[0] || ['Just hanging out', a], list = '';
     if (g.length >= 2) {
-      list = '<div style="font-size:14px;color:#b9c5e3">Your top ' + (g.length === 2 ? 'two' : 'three') + '</div>';
+      list = '<div style="font-size:14px;font-weight:700;color:#f2f6ff">Your Top ' + (g.length === 2 ? 'Two' : 'Three') + '</div>';
       g.forEach(function (x) {
         /* Twitch box art beside each game (Andrew 2026-11-27 11:38); a game without art yet gets a plain card */
         list += '<div style="display:flex;align-items:center;gap:12px">' +
@@ -374,7 +376,7 @@
       '<div style="position:absolute;left:28px;right:28px;top:172px;display:flex;flex-direction:column;gap:30px">' + grid(more, d) + wrapTag(d, t) + '</div>' +
       btn('line', 'next', 'Last gift', 34) + '</div>');
     /* 5. Together */
-    function stat(v, c, l) { return '<div><div style="font:62px/0.9 \'Jersey 15\',monospace;color:' + c + '">' + fmt(v) + '</div><div style="font-size:15px;color:#dfe6f7">' + l + '</div></div>'; }
+    function stat(v, c, l) { return '<div><div style="font:62px/0.9 \'Jersey 15\',monospace;color:' + c + '">' + fmt(v) + '</div><div style="font-size:15px;font-weight:700;color:#f2f6ff">' + tc(l) + '</div></div>'; }
     out.push('<div class="wr-slide" style="' + BG55 + '">' + glow('left:-80px;top:-40px;width:360px;height:240px', '#2fe0d2', 0.2, 60) + glow('right:-90px;top:20px;width:340px;height:220px', '#ff4fa6', 0.2, 60) +
       snow(52, 57, 384, 800, 4, 0.3, 0.55, 1) + bars(NPAGES - 1) +
       head('GIFT 4 OF 5', 'What we did together') +
@@ -505,7 +507,7 @@
   function saveCard(b) {
     if (!DATAV) return; var d = DATAV.d, t = DATAV.t, r = ROLES[d.r] ? d.r : 'ninja';
     var old = b.textContent; b.disabled = true; b.textContent = 'Making your card…';
-    var fonts = document.fonts && document.fonts.load ? Promise.all(['46px "Jersey 15"', '132px Anton', '400 30px Outfit'].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    var fonts = document.fonts && document.fonts.load ? Promise.all(['46px "Jersey 15"', '132px Anton', '400 30px Outfit', '700 26px Outfit'].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
     Promise.all([fonts, img(LOGO_BIG), img(BOW)]).then(function (res) {
       var logo = res[1], bow = res[2], c = document.createElement('canvas'); c.width = 1080; c.height = 1350; var x = c.getContext('2d');
       x.fillStyle = '#e0265f'; x.fillRect(0, 0, 1080, 1350);
@@ -531,7 +533,7 @@
       bx.forEach(function (o, i) {
         var bxX = L + 72 + (i % 2) * (421 + 22), bxY = T + 560 + Math.floor(i / 2) * (196 + 22);
         rr(x, bxX, bxY, 421, 196, 22); x.fillStyle = 'rgba(18,32,74,0.88)'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#2a3b6b'; x.stroke();
-        x.fillStyle = '#b9c5e3'; x.font = '400 26px Outfit'; x.fillText(o[0], bxX + 30, bxY + 58);
+        x.fillStyle = '#f2f6ff'; x.font = '700 26px Outfit'; x.fillText(tc(o[0]), bxX + 30, bxY + 58);
         x.fillStyle = o[2];
         if (o[3]) { x.font = '44px Anton'; var ls = wrapLines(x, String(o[1]).toUpperCase(), 361).slice(0, 2); ls.forEach(function (l, j) { x.fillText(l, bxX + 30, bxY + 118 + j * 46); }); }
         else { fitFont(x, o[1], '#px "Jersey 15"', 96, 361); x.fillText(o[1], bxX + 30, bxY + 160); }
