@@ -28,10 +28,12 @@ jobs:
         with:
           ref: quest-data
           path: live
+          fetch-depth: 0     # the Quest Archive reads every week's last quest_state.json from this branch's history
       - name: Put the live data under /data/
         run: |
-          rm -rf site/.git site/.github live/.git live/.github
           mkdir -p site/data
+          python3 site/.github/archive/quest_archive.py live site/data/quest_archive.json || echo "quest archive skipped"
+          rm -rf site/.git site/.github live/.git live/.github
           cp -r live/. site/data/
           touch site/.nojekyll
           ls -la site/data | head -20

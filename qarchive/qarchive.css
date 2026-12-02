@@ -1,0 +1,62 @@
+/* Quest Archive (2026-12-01): an FF menu window like the Codex. Scoped under .qar. */
+.qar{--win1:#2b3f8c;--win2:#101a46;--winedge:#d7e2fb;--winedge2:#6f84c4;--teal:#25d6c8;--gold:#f9c74f;--ok:#5ee39a;--no:#ff6b7a;--on:#5fd6ff;margin:18px 0 6px}
+.qar *{box-sizing:border-box}
+.qax{border-radius:12px;background:linear-gradient(180deg,var(--win1),var(--win2));border:2px solid var(--winedge);box-shadow:inset 0 0 0 1px var(--winedge2),0 4px 0 rgba(0,0,0,.35);overflow:hidden}
+.qax>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:12px 18px 12px 14px}
+.qax>summary::-webkit-details-marker{display:none}
+.qax>summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.qabadge{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#10210a;background:radial-gradient(circle at 35% 30%,#c6ff8c,#8fe04a 55%,#4d9a1c);box-shadow:0 0 0 3px rgba(143,224,74,.25),0 3px 0 rgba(0,0,0,.35)}
+.qabadge svg{width:36px;height:36px}
+.qast{flex:1;min-width:0;color:#e9eef8}
+.qast h3{margin:0;font-family:Pixel,monospace;font-weight:400;font-size:40px;line-height:.95;color:#fff}
+.qast p{margin:5px 0 0;font-size:13px;color:#c9d5f2}
+.qachev{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid rgba(215,226,251,.5);display:grid;place-items:center;color:#fff;transition:transform .2s}
+.qachev svg{width:14px;height:14px}
+.qax[open] .qachev{transform:rotate(180deg)}
+.qabody{padding:14px 16px 18px;border-top:1px solid rgba(215,226,251,.3);background:rgba(6,11,30,.35)}
+.qastats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qastat{background:rgba(0,0,0,.28);border:1px solid rgba(215,226,251,.22);border-radius:9px;padding:8px 12px}
+.qastat span{display:block;font:600 10.5px Outfit,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9fb3e6}
+.qastat b{font:24px Pixel,monospace;color:#fff}
+.qatabs{display:inline-flex;margin:14px 0 12px;border:1px solid #2f4a78;border-radius:10px;overflow:hidden}
+.qatab{font:14px Outfit,system-ui,sans-serif;color:#c7d2e8;background:#0a1426;border:0;padding:7px 16px;cursor:pointer}
+.qatab+.qatab{border-left:1px solid #2f4a78}
+.qatab[aria-selected=true]{background:var(--teal);color:#062a2a;font-weight:600}
+.qatab:focus-visible,.qamore:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.qaweek{border-radius:10px;border:2px solid var(--winedge);box-shadow:inset 0 0 0 1px var(--winedge2);background:linear-gradient(180deg,#24367c,#0f1844);padding:10px 12px 8px;margin-bottom:12px;color:#eef3ff}
+.qaweek.cur{border-color:var(--gold);box-shadow:inset 0 0 0 1px #a8842a,0 0 0 3px rgba(249,199,79,.15)}
+.qawh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:2px 2px 8px;border-bottom:1px solid rgba(215,226,251,.18);margin-bottom:4px}
+.qawh>div{flex:1;min-width:140px}
+.qawh h4{margin:0;font:400 26px/1 Pixel,monospace;color:#fff;text-shadow:2px 2px 0 #000}
+.qawh small{font-size:12.5px;color:#9fb3e6}
+.qawtag{font:600 12.5px Outfit,system-ui,sans-serif;color:#dfe7ff;background:rgba(0,0,0,.3);border:1px solid rgba(215,226,251,.3);border-radius:99px;padding:3px 11px;white-space:nowrap}
+.qawtag.on{color:#3a2a00;background:var(--gold);border-color:var(--gold)}
+.qawtag.gold{color:#062a14;background:var(--ok);border-color:var(--ok)}
+.qapips{display:inline-flex;gap:4px}
+.qapips i{width:11px;height:11px;border-radius:3px;background:var(--on);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.qapips i.ok{background:var(--ok)}.qapips i.no{background:var(--no)}.qapips i.on{background:transparent;border:2px solid var(--on)}
+.qapips.sm i{width:10px;height:10px}
+.qarows{display:flex;flex-direction:column}
+.qarow{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:8px 4px;border-radius:7px}
+.qarow+.qarow{border-top:1px solid rgba(215,226,251,.08)}
+.qabook .qarow{grid-template-columns:34px minmax(0,1fr) auto}
+.qai{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#0b1430;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.qai svg{width:20px;height:20px}
+.qamid{min-width:0;display:flex;flex-direction:column;gap:1px}
+.qamid b{font:600 15.5px Outfit,system-ui,sans-serif;color:#fff;text-shadow:1px 1px 0 #000}
+.qamid small{font-size:12.5px;color:#a9badf}
+.qaprog{display:flex;align-items:center;gap:8px;margin-top:3px}
+.qabar{flex:none;width:90px;height:6px;border-radius:99px;background:rgba(0,0,0,.4);overflow:hidden}
+.qabar i{display:block;height:100%;border-radius:99px;background:var(--on)}
+.qaprog em{font-style:normal;font-size:12.5px;color:#c9d5f2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qaexp{font:16px Pixel,monospace;color:#fff;white-space:nowrap;text-align:right}
+.qaexp small{font:11px Outfit,system-ui,sans-serif;color:#9fb3e6}
+.qachip{font:700 11px Outfit,system-ui,sans-serif;letter-spacing:.06em;border-radius:5px;padding:3px 8px;min-width:86px;text-align:center;white-space:nowrap}
+.qachip.ok{background:var(--ok);color:#062a14}.qachip.no{background:var(--no);color:#2a0710}.qachip.on{background:transparent;border:1px solid var(--on);color:var(--on)}
+.qagrp{font:600 11px Outfit,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9fb3e6;padding:12px 4px 4px}
+.qabook{border-radius:10px;border:2px solid var(--winedge);box-shadow:inset 0 0 0 1px var(--winedge2);background:linear-gradient(180deg,#24367c,#0f1844);padding:2px 12px 8px;color:#eef3ff}
+.qanote{margin:0 0 10px;font-size:13.5px;color:#c9d5f2}
+.qaempty{color:#c9d5f2;text-align:center;padding:18px 0}
+.qamore{display:block;margin:4px auto 0;font:600 14px Outfit,system-ui,sans-serif;color:#eef3ff;background:rgba(0,0,0,.3);border:1px solid rgba(215,226,251,.4);border-radius:99px;padding:7px 18px;cursor:pointer}
+@media (max-width:640px){.qastats{grid-template-columns:repeat(2,minmax(0,1fr))}.qarow{grid-template-columns:30px minmax(0,1fr) auto;row-gap:4px}.qai{width:30px;height:30px}.qachip{grid-column:2/4;justify-self:start;min-width:0}.qast h3{font-size:32px}.qabadge{width:52px;height:52px}.qabadge svg{width:30px;height:30px}.qawh{gap:8px}.qaprog{align-items:flex-start}.qabar{width:48px;margin-top:6px}.qaprog em{white-space:normal}}
+@media print{.qar{display:none}}
