@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1620,
+1640,
 "Moogle Monarch"
 ]
 ],
@@ -214,7 +214,8 @@
 "hold_potion",
 1
 ]
-]
+],
+"h":"OgoIARUCVAhPBg0OAEQHBx0FCk4sHQMLFwMRSQYdSA4AFhUOEBBPDxxPChEcA1QhP05AVkBdSVZdRw=="
 },
 {
 "id":"atk10",
@@ -348,7 +349,8 @@
 "already_dead",
 1
 ]
-]
+],
+"h":"MwkWAAQJWQULQQUVGBMGCkQODAwNAUEoAAoOAxUBRQgXQQ0GRVFEMTRL"
 },
 {
 "id":"credits10",
@@ -387,7 +389,8 @@
 "lucky7",
 1
 ]
-]
+],
+"h":"LhBDAhcXDx0CH1kfAwdDAhcXGB0GSw9eCQIGGVlbBQYXQllABBANSz1FAxoEBxwQH1UrO1lbDRsHGFlYAlUGExhUGBkaS04bW0JURVl2TCYXCh5QCQdDDxZSHxtEH1lUAwANH1c="
 },
 {
 "id":"kweh",
@@ -780,6 +783,19 @@
 ]
 },
 {
+"id":"secretkeeper",
+"c":"qb",
+"t":"g",
+"n":"Secret Keeper",
+"d":"Own 3 Limited Edition cards",
+"r":[
+[
+"le_count",
+3
+]
+]
+},
+{
 "id":"qbking",
 "c":"qb",
 "t":"p",
@@ -1102,7 +1118,8 @@
 "post_credits",
 1
 ]
-]
+],
+"h":"IwodEEMLChEbVBUZHQAAQxENBR1UHxkBFlQMFEUQARFTAxsBEQIfRRMAABsZAVNHU1IIDQcBBxUcUxUFBgAWSQAbFU8WGgdSBhYMEBoEHFMGDB4JSg=="
 },
 {
 "id":"brb",
@@ -1115,7 +1132,8 @@
 "brb_streams",
 3
 ]
-]
+],
+"h":"IRoDFlIGFwALDBVCAxxCAxZCAAAHAxlCDQBCA1IgMDBCSgYKB1IyEBcRCh0VQgEBBxwHQhMEFhcQQgYKB1IRFgAHAx9CChMRQgEWAwAWBxZLQh0MQkFCBhsEBBcQBxwWQgEWEBcDDwFM"
 },
 {
 "id":"lurkfail",
@@ -1128,7 +1146,8 @@
 "lurk_fail",
 1
 ]
-]
+],
+"h":"OAwCDkZABRkeHl5LEgkMAkwGFwUCQQhMHhAVHgoAG0wPHRMfRg0AAglVBQISCQACTENCSxUECgMCEQFF"
 },
 {
 "id":"streakparty",
@@ -1193,6 +1212,19 @@
 "r":[
 [
 "lurk_1h",
+1
+]
+]
+},
+{
+"id":"lanternlighter",
+"c":"loyal",
+"t":"b",
+"n":"Lantern Lighter",
+"d":"Welcome a first-time chatter within a minute of their first message",
+"r":[
+[
+"lantern",
 1
 ]
 ]
@@ -1300,7 +1332,8 @@
 "last_words",
 1
 ]
-]
+],
+"h":"PwQdEFcbGgFTAAAAAFcMGgUHTA0aGhJPEAEVAxMWVAMHF0QWAgVTFwUKFg0HH0EBGxsDXA=="
 },
 {
 "id":"substreak12",
@@ -1897,7 +1930,8 @@
 "phantom_nut",
 1
 ]
-]
+],
+"h":"NB0TBxoITQ9VPwUYDk46GhlOEQYfGE1OABYdC1VVGx0RAVQYBBodVBFIDxsZDQgcVQAYCRVOHRwDSQFUHwYEThsJTRodEVAGFBoHTwQAVQAYCRVOEB0CHls="
 },
 {
 "id":"rudewake",
@@ -1910,7 +1944,8 @@
 "rude_wake",
 1
 ]
-]
+],
+"h":"JRQPAFcASxYeEAEVHg8MRTYHCwoQDQ5FBRwQDVcABUUTARAEFApLERoUEEUTDg4WUhEFCBYGDks="
 },
 {
 "id":"sleepga",
@@ -1923,7 +1958,8 @@
 "sleepga",
 1
 ]
-]
+],
+"h":"IQkBABUKQSAAAAAARxYbBQkAUCMTHAMCCRVHCABMBAkCAgAXFUUEAwsEFhxL"
 },
 {
 "id":"kupo25",
@@ -2057,7 +2093,8 @@
 "splash",
 1
 ]
-]
+],
+"h":"JBEHBFMJWhwCABYABQ8USD4dAQoUHAlBBAEOB04tChQeAAcNWw=="
 },
 {
 "id":"pocketaces",
@@ -2426,6 +2463,32 @@
 ]
 },
 {
+"id":"mimicbuster",
+"c":"quests",
+"t":"s",
+"n":"Mimic Buster",
+"d":"Be in the fight that beats a Mimic",
+"r":[
+[
+"mimic_win",
+1
+]
+]
+},
+{
+"id":"crowdhunt",
+"c":"quests",
+"t":"s",
+"n":"Strength in Numbers",
+"d":"Join a hunt with 15 or more hunters",
+"r":[
+[
+"hunt_big",
+1
+]
+]
+},
+{
 "id":"quest100",
 "c":"quests",
 "t":"g",
@@ -2500,6 +2563,19 @@
 "r":[
 [
 "fest_master",
+1
+]
+]
+},
+{
+"id":"nevermiss",
+"c":"quests",
+"t":"g",
+"n":"Never Miss a Hunt",
+"d":"Join every hunt in a stream that has 5 or more",
+"r":[
+[
+"hunt_all",
 1
 ]
 ]
@@ -2658,7 +2734,8 @@
 "story_sass",
 1
 ]
-]
+],
+"h":"IAsMFkUeHQAIAksdBhMLD04KCQgGDwcCFksKHBQMBQlJNREEHBBGKAQKDEYQBRoACkUvHAYJQhhODw8DHwZJTgQFCkkHCwwcAAMWH0dJEQQZAAAIAkU="
 },
 {
 "id":"pressf",
@@ -2671,7 +2748,8 @@
 "press_f",
 1
 ]
-]
+],
+"h":"JAsVFlMgUBsLUxAOEQZFBBoSGBsLU0JWUAEAEBwIFAFFHBVGNAAKHBQKFVUWUzs2UBoMBwcPHhVFQ10="
 },
 {
 "id":"moglove",
@@ -2684,7 +2762,8 @@
 "mog_love",
 1
 ]
-]
+],
+"h":"ORYXCU9XDRgIRyEAETovXzNMAARFTAMIGgpWKAIIOC5fIks="
 },
 {
 "id":"raidin",
@@ -3222,7 +3301,8 @@
 "echo",
 1
 ]
-]
+],
+"h":"NwYYCgQXSBsNBkgDDA0NTxELDU8VEQ0ZDAwdHEUAAA4RFw0dRQkdHBFDGwoLF0RPEgwaC0UFBx1FFAcdAU9IGAwXAAYLQ15fRRANDAoNDBxFS11ERQAADhcCCxsAERtDRQ0HG0UGBQARBhtDRQ0dAgcGGhxFDBpPHAYbQAsMQUE="
 },
 {
 "id":"talkself",
@@ -3235,7 +3315,8 @@
 "talk_self",
 1
 ]
-]
+],
+"h":"JwQCD1NQTAUcABhLHwwCAwdBBQVTBEwUGxZMHBoRBAkBFUwKHRwDCBFBCQcAAEwFHAAYHxoLC0YdD0wJFhEbAxEPQg=="
 },
 {
 "id":"insidevoice",
@@ -3248,7 +3329,8 @@
 "inside_voice",
 1
 ]
-]
+],
+"h":"OgsdDUQEGE8oLylJLTI5N0UaBgcGRQYIU1tRTlYMAQIXCA0HDBYWWk8dCwAHTh4IDwBWFgYWF0kYFhsdRRgKERdFBQcdDEQEGgNJDwoeCwEKBRYTT0FSVUJOEAEFFxcMHQYXGkdTHg0RHgYHQ1BJAxoHERETHEc="
 },
 {
 "id":"midnight",
@@ -3261,7 +3343,8 @@
 "midnight",
 1
 ]
-]
+],
+"h":"PgwKCkkGSBcFCBBOBQ4GEU0IEE4MHwkXGQUdTlhVUkRdSSUjRw=="
 },
 {
 "id":"fashlate",
@@ -3274,7 +3357,8 @@
 "late_entry",
 1
 ]
-]
+],
+"h":"NQQdDEwYGxAUQRUBHhIARQUJEhxMDR0LA0EcDkwVHABGEgcaCQAZRVRKUwADFAYWRgAVHAkTVAwSQQAcDRMAAAJBWxoNCBAAFBJTDAMPUxFGAhwdAhVdSw=="
 },
 {
 "id":"coldopen",
@@ -3287,7 +3371,8 @@
 "cold_open",
 1
 ]
-]
+],
+"h":"IAcNEE8fC04XBwlEAAAAAAoBC0Q/AgAdCwAbSE8SAAgMHQlEGxgAThAHAxNPGREdBgMKRBwEBBwXHEI="
 },
 {
 "id":"longstory",
@@ -3300,7 +3385,8 @@
 "long_story",
 1
 ]
-]
+],
+"h":"PwoAA1MVTwEQAggCAlMXBxMNTAMHCRZUABRZWF9eTFMXBxMLDQwaAgEHQQ=="
 },
 {
 "id":"speechless",
@@ -3313,7 +3399,8 @@
 "speechless",
 1
 ]
-]
+],
+"h":"IBULAUMJTAYbEgdQCQwNDUwRGxIHUAwWQwcCCQpTEh5FAA8EBRUAGgBKRUtNRkwKAVOR8MM="
 },
 {
 "id":"fluentmoogle",
@@ -3326,7 +3413,8 @@
 "kupo5",
 1
 ]
-]
+],
+"h":"NQ0MRQUBHQBPUkwKFEwYChwRTRsGCgkWRgUbRQEaCE8MDw0RRgAcCwta"
 },
 {
 "id":"manners",
@@ -3339,7 +3427,8 @@
 "manners",
 1
 ]
-]
+],
+"h":"OBILTgRSUk0CAQMIEx0JQRkHERpTGQkLThIdAQlBHgIAEwAIQQcARRsHQw=="
 },
 {
 "id":"goodbot",
@@ -3352,7 +3441,8 @@
 "good_bot",
 1
 ]
-]
+],
+"h":"NA4WRAUAGwNPDQsWTx0JTwwMAxta"
 },
 {
 "id":"badbot",
@@ -3365,7 +3455,8 @@
 "bad_bot",
 1
 ]
-]
+],
+"h":"MQAdQg0VBkEGDRtUCw9EAQcVFk8="
 },
 {
 "id":"jumpgun",
@@ -3378,7 +3469,8 @@
 "jump_gun",
 1
 ]
-]
+],
+"h":"PgwdFUdUBR8FAlAQHBoCVQxQCQADCBAfUBAdCwRVGRgCBwtNBk0eCFUlHwUCUCkAGkoRHx8XVQYLBR0VCRwADVs="
 },
 {
 "id":"ettu",
@@ -3391,7 +3483,8 @@
 "et_tu",
 1
 ]
-]
+],
+"h":"NxEQEAAZVBRFHBEUCVQVGwFUFRtFFQABBBcfVQoaVDEXGxsSCRFUAgwAHBwLVEJFRQcRFgoaEAZFGxJVABUXHUUbAB0ABlo="
 },
 {
 "id":"snooze",
@@ -3404,7 +3497,8 @@
 "snooze",
 1
 ]
-]
+],
+"h":"IxsbTz4XHAEIAx9FEQ8MBFoRHE4cAx8AA04YBg4NUz0DCh8VUxkGGxIMHU5cX1oWFg0AAR4WUwEJTxIMHk4YDhEMHQlPGgpL"
 },
 {
 "id":"magicwords",
@@ -3417,7 +3511,8 @@
 "magic_words",
 1
 ]
-]
+],
+"h":"ORgXDEMWT1NEEAIMCggNE08GDBIZQQMGBgQBVRBTCBkOGhdXRxwLUw8OE0kCGRwFAQEeQQ4dSlk="
 },
 {
 "id":"mirror",
@@ -3430,7 +3525,8 @@
 "mirror",
 1
 ]
-]
+],
+"h":"ORACF09TCQgBGg0dDBsWUlpSGQAfFxxSBAdSHQEXTRoGAAoTAEc="
 },
 {
 "id":"wewaiting",
@@ -3443,7 +3539,8 @@
 "were_waiting",
 1
 ]
-]
+],
+"h":"NQBXABsbHAADVxIfBAdUHQYCVxYDEwwVBE4OBEUEFQAYBU4IGUUDCQxUORwCBA0YFklBQk4KHgsCFQwHSQ8BAwAFQR0cDE4pODJWQQobHAATEwoAD0kcABpHDQAFDkc="
 },
 {
 "id":"friendzoned",
@@ -3456,7 +3553,8 @@
 "love0",
 1
 ]
-]
+],
+"h":"IRcdRV5BWgkcCglGUwUKGAFU"
 },
 {
 "id":"butterfingers",
@@ -3469,7 +3567,8 @@
 "butterfingers",
 1
 ]
-]
+],
+"h":"LxwHABwCA0lPDBACHEJdGB0OF0ZIBRIVG1MNB1QfEAIJSV1HEhsHChoBAEUGDgxORkxSFxcHHRoCUgdJJRIVHVMsAABUAQAJGUA="
 },
 {
 "id":"receipts",
@@ -3482,7 +3581,8 @@
 "receipts",
 1
 ]
-]
+],
+"h":"PwQIAEkRVFIRCQoVSQcdBxoMDUVfQFQAFwYMCw0DVBwURQJFMxEaBxcREBACFRpTGQwPCUc="
 },
 {
 "id":"selflove",
@@ -3495,7 +3595,8 @@
 "self_love",
 1
 ]
-]
+],
+"h":"JhYJRk0DGRMWRQMITBYZEAEWCQoKQQ=="
 },
 {
 "id":"backsoon",
@@ -3508,7 +3609,8 @@
 "back_soon",
 1
 ]
-]
+],
+"h":"NhgTDlNOGgAOFBEAUxgGGgoIDUtCX08DCw8WHxYcTwEEQRcSAwYBCUJADx4BBEE="
 },
 {
 "id":"tooslow",
@@ -3521,7 +3623,8 @@
 "too_slow",
 1
 ]
-]
+],
+"h":"JwoBF0wbHxFPHRoLBwNUDgEAGwoFVBsAUw1PEAEKHAAFARBUCA4eCU8AHRsHGgJPRURPHBYPABkQHE8SChsSBk8cHAEKGBoKTxYAHBJUDgMBCQ4TDU8YHAJPHgBB"
 },
 {
 "id":"windowshop",
@@ -3534,7 +3637,8 @@
 "window_shopper",
 1
 ]
-]
+],
+"h":"JQwKAQoaU1tPEx8IAAoKG1MYABkZHU4WCgASGgsDVwAARA5XABwdFRYETgYKERwaClAOBhtDGRJTGwoeA0kPRBweHQ8DFVcKBgUbVx8BARVZ"
 },
 {
 "id":"finderskeep",
@@ -3547,7 +3651,8 @@
 "finders_keepers",
 1
 ]
-]
+],
+"h":"MhAeAUVTGB4VClAABhxEBFIdHhFFBA4IGkQWHR4OCgsVRgwCFwBSEgcXABECEE4HBAcUAxFL"
 },
 {
 "id":"remorse",
@@ -3560,7 +3665,8 @@
 "buyers_remorse",
 1
 ]
-]
+],
+"h":"MBAUTxMdRRsRCAJSGgtSEQUKUjoRFwhNPBocFV5FGQcXHUUHFghPBhsEBkUeDh8WRRsRCAJSBAwGDQQBUkVVUhYIDB0dAQFL"
 },
 {
 "id":"tiptongue",
@@ -3573,7 +3679,8 @@
 "tip_tongue",
 1
 ]
-]
+],
+"h":"NgxQFR0BEhsBVB4YEQFOKRQIEUkkHA4aRyEXFQobVB0bCQZFGxwEVAAIRwEMGQxQAwYaD1ULGwsfEBZOFRwCHB1e"
 },
 {
 "id":"nosaddle",
@@ -3586,7 +3693,8 @@
 "no_saddle",
 1
 ]
-]
+],
+"h":"Oh0KQQVEDw0BDBwDC0QPCgMCEg8ARA4ACAABBEQdAxBOBxIXAUQNRR4dGgwFFhVFDQccAgsGA0s="
 },
 {
 "id":"hypeman",
@@ -3599,7 +3707,8 @@
 "hype_man",
 1
 ]
-]
+],
+"h":"PQoVRRkWAUgdGQMLBBwNFwRFHgkBHQ0fEBlBDQcUHQQDBR1IUVEWBQ4BGFVQRB8OHQ1VUEQeCQ8dF1xFTAIGARwWSU1AChoWHwIBBEJIWBQXAg4JBBxCSU1ACg0aHwYGSE4BF1AKAwROGw0CAAwMQA=="
 },
 {
 "id":"notnow",
@@ -3612,7 +3721,8 @@
 "not_now",
 1
 ]
-]
+],
+"h":"PAoQCwoaTg5UHAoADx0QTg4DTg5UGgYaC08dGk8UDwFTGk8VC08BHQoTTkcABgpXDAAAThwWFxxUBxtXDQ4aTgAZAhZUDApXDwwABxkWGgoQThgfCwFaQEFeQA=="
 },
 {
 "id":"welcomewagon",
@@ -3625,7 +3735,8 @@
 "raid_welcome",
 1
 ]
-]
+],
+"h":"MBcJBhtNBBlBDgENGAgFDQhNFxYIA08HGUUPCw4ZX1cSBhZOHwxAQxgICRQOCgpCVwoeQxsFAFcTBgYKEhdLEE8DBBoESQ=="
 },
 {
 "id":"innsomnia",
@@ -3638,7 +3749,8 @@
 "inn_somnia",
 1
 ]
-]
+],
+"h":"KgYPB08aBgANDE4qAQACCQUESQcdUwALCAUIBwtOWwECGkkWABoGGgFNXVlBBAcABhsIHUkOD04PUxwZHAwABE4LHQsEAA5IRw=="
 },
 {
 "id":"eyesonme",
@@ -3651,7 +3763,8 @@
 "ntt_close",
 1
 ]
-]
+],
+"h":"MhALUyEPAABFLQ0SG045FwQaDlMYBxkNRRgLUw4AHhIAC0UHBw8ZQhZZBh8AHQhFBwwRUwEBGUUREQBTChYMBhFZERobAghL"
 },
 {
 "id":"stopdrop",
@@ -3664,7 +3777,8 @@
 "burn_cure",
 1
 ]
-]
+],
+"h":"MAEdFUQ2HR8cEwMVRAUGBBtUKgMRHA5QHAZPEUQRGgIaGghQDQYKHVNcPRUJFwsJX1QuHhAbCx8HEUNQIREHH1MnDAIBFwFeXVpGUBMaBhwWVAcVQwFPEgYGARkKFUE="
 },
 {
 "id":"raiseads",
@@ -3677,7 +3791,8 @@
 "raise_ads",
 1
 ]
-]
+],
+"h":"IQAQUxIDRBwAQR4WCQILHhdBCxIGCkQEGxUBGgtBV1MfCAcGEQQXUx0HSRILQQUXUgMbFgQKRBYcBQAdAk8="
 },
 {
 "id":"gifrit",
@@ -3690,7 +3805,8 @@
 "gif_post",
 1
 ]
-]
+],
+"h":"NwYVBkkVRy4vNEkdCUkFGggASQ=="
 },
 {
 "id":"runningempty",
@@ -3703,7 +3819,8 @@
 "empty_tank",
 1
 ]
-]
+],
+"h":"MRQdGkkPRyYYAhFZAQULAgVOCBdNNQcMHBROGgEPE0ULGQ4DHhAdTg8BFUUBERcSUhoITiQ+S0UZGBEXUhYPHR1ODhFNERMYGxtOGQAaDwwDUEJJUgYLDQYAAxZNERodUh0PGAxODhFNBxsLGVs="
 },
 {
 "id":"doubletrouble",
@@ -3716,7 +3833,8 @@
 "double_raid",
 1
 ]
-]
+],
+"h":"JgpVAx4KARwLVRUEAApPARUDRQYTBhERTAkFARFCGwwAGgYbQlpVRBwQAQMLEAFPGgRMAAUMHUIDERwXHVs="
 },
 {
 "id":"palindrome",
@@ -3729,7 +3847,8 @@
 "palindrome",
 1
 ]
-]
+],
+"h":"IwQCDU4FUgwFBARBAAAAAVIbBQQEQR4MDwABTxkNFUEfCAMBUg0MBhsWDRsKF1JHWk5QDQkdGgEAHEFFERVMBQsFARtNUVAFBQ8IAQAKAxFQDQkdGgEAHERL"
 },
 {
 "id":"pangram",
@@ -3742,7 +3861,8 @@
 "pangram",
 1
 ]
-]
+],
+"h":"IwQAA1IATRMJDxNSDQQeBE4TGgAZUBQdAgFBCAYEHB5SDQgEFQsVUg4LUBUGAlIAAQAJDwUXFUM="
 },
 {
 "id":"droofacemedal",
@@ -3755,7 +3875,8 @@
 "droo_face",
 1
 ]
-]
+],
+"h":"NxcBC0YAQwYFBBBBAA0cCk8LAAcATQoKDRVEHQlPU0EMF00ICxMJRBYGCQAEEQADEUQFHgsdTwoLDhcAHks="
 },
 {
 "id":"anykupo",
@@ -3768,7 +3889,8 @@
 "kupo_any",
 1
 ]
-]
+],
+"h":"Ig8NCB1QDkElDBsaUCEUGlkHEAMcQRoRChtQXkEdHAgaHgtBDx8fEAJPFQYcSxECABFOCh8UAhsSQA=="
 },
 {
 "id":"groundhog",
@@ -3781,7 +3903,8 @@
 "groundhog",
 5
 ]
-]
+],
+"h":"MgEKVRoMDU8UBh8KVR0LHQEDRxEAGAMFBgtHCBxPQE4AAQkBAgAKGxpEGxsVAhMCBkA="
 },
 {
 "id":"clutchheal",
@@ -3794,7 +3917,8 @@
 "clutch_heal",
 1
 ]
-]
+],
+"h":"KwkUGEMsGgoOCw8JVQMLAQQAQQQGSwZUAQ0cEgQJDUxEVAIGDEVYVUMkJVo="
 },
 {
 "id":"partners",
@@ -3807,7 +3931,8 @@
 "partners",
 1
 ]
-]
+],
+"h":"NQAAGk4RGhZQEhMZC0UfFhQAHlQPFlIcHgRSGxoNFwFQFxsRGQAAUwcIBhwHC1JERUEBEQ0KHBcDQR0STgATEBhBHQAGAABTWAsHBxpFBhsVQQYDAUUdFVAYHQFHSw=="
 },
 {
 "id":"soulmates",
@@ -3820,7 +3945,8 @@
 "love100",
 1
 ]
-]
+],
+"h":"NAoBTFxRREBTFR0aAU1AGAoFFkE="
 },
 {
 "id":"sandhog",
@@ -3833,7 +3959,8 @@
 "qb_sandhog",
 1
 ]
-]
+],
+"h":"IxQCCEgbDxZBPQUGCw8cBk40AQpHEAAcAEgGCVMwGwENAUAAQSwIBwADXQ=="
 },
 {
 "id":"dropsenabled",
@@ -3846,7 +3973,8 @@
 "drops_enabled",
 1
 ]
-]
+],
+"h":"JxMbExtFD0EMGRFEDRxPEVMuGxENTCsREFILAhwVThYKCRcBRBcZFQEcTg8XGEUDAQYcUBAEGwYKGEs="
 },
 {
 "id":"isaidiheal",
@@ -3859,7 +3987,8 @@
 "i_heal",
 1
 ]
-]
+],
+"h":"KgYTDEQISBYVDR0GEkkTABwNQSkaBg8IRAYaRQBMCgYTAAoOSAwVCQRTFgAQAQELQV1cUxIMBwYGARJMBhVBGgsEDQoPCUkDFB0QAAYCQQUdUw4HRC0aCg4LBRZP"
 },
 {
 "id":"sixseven",
@@ -3872,7 +4001,8 @@
 "six_seven",
 1
 ]
-]
+],
+"h":"MQxYEhcZEAAXSQ8bABhFKgEGFxQJE0IdUyQoUw0fER1TDAASBgIJF1NfT10="
 },
 {
 "id":"gambit",
@@ -3885,7 +4015,8 @@
 "gambit",
 1
 ]
-]
+],
+"h":"JAABDkkVRw8YFkkaEgwPBxtUDg9NAQEVE01NFgERCUEFAx8RRxICDwwbCQRNBwUHAkEOAx0XD0EZCggARwQVAwoARw8YFkkDDhUFCwdUVlFNEQwXCA8JEUc="
 },
 {
 "id":"buzzerbeater",
@@ -3898,7 +4029,8 @@
 "buzzer",
 1
 ]
-]
+],
+"h":"IxsJDQAAQgRBMwweDhwVFAQbEABBABcbFBwbWhQHBxYVHQocQgcTHQ0GQhIIAA1SV1UJHwYdDAESVAoAQhkfCRZSDgAHAEs="
 },
 {
 "id":"thread",
@@ -3911,7 +4043,8 @@
 "thread",
 1
 ]
-]
+],
+"h":"Ng1SBBMLAQYWRRYMEQZSIRMLGw8eAEYXVCAiRQUWGxgBRRULVAoXERYBEQZSVEEFGgxSXFhKVClSNhUFEw8XF0EAGw0BC0YQVAsdEA8QWg=="
 },
 {
 "id":"jackpot",
@@ -3924,7 +4057,8 @@
 "jackpot",
 1
 ]
-]
+],
+"h":"OQQND1AbHA9BVFxHGxxKAgsKBE8YAw8GSx8JVB4JBksDGwYPAA5F"
 },
 {
 "id":"pregamehype",
@@ -3938,7 +4072,8 @@
 1
 ]
 ],
-"paid":1
+"paid":1,
+"h":"MxoAAhNBRRsMEklQFQwBFU0ESAoFB1AdF0cVBBVIHQUXGRwCRxUFAEgWAAAeGwsAQT0XDQoYCgdeRRMJCAtIGxVFBBoAFQRNEgAcHkUZBkUUBBkWSBYWA1ATRS8YHQBILQIEGRxFBQQLChocUBEYF0UUCQISSAoEBAIGFkk="
 },
 {
 "id":"midasdrop",
@@ -3951,7 +4086,8 @@
 "midas_drop",
 1
 ]
-]
+],
+"h":"LggQAhtEE08XAgUAQR0RBk8ZA0kFQTgRAgBQIxwQQRcWHR9QGQEFFVMMExxQWUkLE1MJHR0VTQ4LDRdEHBoEHkc="
 },
 {
 "id":"santa",
@@ -3969,7 +4105,23 @@
 "until":"12-25",
 "s":1,
 "ann":"🎅 HO HO HO! Santa just flew past the studio window! The {n} viewers who were here earned the seasonal PLATINUM Moogle Medal: {name}!"
+},
+{
+"id":"giftreceipt",
+"c":"season",
+"t":"b",
+"n":"Gift Receipt",
+"d":"Type !wrapped in chat during December",
+"r":[
+[
+"gift_receipt",
+1
+]
+],
+"from":"12-01",
+"until":"12-31",
+"s":1
 }
 ],
-"max":1801
+"max":1828
 }

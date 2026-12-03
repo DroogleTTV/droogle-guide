@@ -91,11 +91,20 @@
       }
       return o;
     }
+    /* a puzzle medal's real rule (Andrew 2026-12-03): scrambled in medals.json, shown only once the viewer has earned it */
+    function medalHow(m) {
+      if (!m.h) return '';
+      try {
+        var b = atob(m.h), k = unescape(encodeURIComponent(m.id)), o = '';
+        for (var i = 0; i < b.length; i++) o += String.fromCharCode(b.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+        return decodeURIComponent(escape(o)).slice(0, 300);
+      } catch (e) { return ''; }
+    }
     function validMedals(d) {
       if (!d || !Array.isArray(d.medals) || !Array.isArray(d.cats)) return null;
       var cats = d.cats.filter(function (c) { return c && typeof c.id === 'string' && typeof c.n === 'string'; }).map(function (c) { return { id: str(c.id, 20), n: str(c.n, 40) }; });
       var ms = d.medals.filter(function (m) { return m && TIER[m.t] && typeof m.id === 'string' && typeof m.n === 'string' && Array.isArray(m.r) && m.r.length; }).slice(0, 400).map(function (m) {
-        return { id: str(m.id, 30), c: str(m.c, 20), t: m.t, n: str(m.n, 60), d: str(m.d, 120), from: isoDay(m.from), until: isoDay(m.until), s: m.s === 1, paid: m.paid === 1,
+        return { id: str(m.id, 30), c: str(m.c, 20), t: m.t, n: str(m.n, 60), d: str(m.d, 120), h: typeof m.h === 'string' ? m.h.slice(0, 600) : '', from: isoDay(m.from), until: isoDay(m.until), s: m.s === 1, paid: m.paid === 1,
           r: m.r.filter(function (x) { return Array.isArray(x) && typeof x[0] === 'string' && /^[a-z0-9_]{1,30}$/.test(x[0]) && num(x[1]) > 0; }).map(function (x) { return [x[0], num(x[1])]; }) };
       }).filter(function (m) { return m.r.length; });
       var pts = {}; ['b', 's', 'g', 'p'].forEach(function (t) { pts[t] = d.pts && num(d.pts[t]) > 0 ? num(d.pts[t]) : DEF_PTS[t]; });
@@ -546,6 +555,7 @@
         var b = h('div', 'mb'), top = h('div', 'mn'); add(top, h('b', null, m.n), h('span', 'mt', TIER[m.t][1]));
         if (m.paid && cfg.tierFilter) { var pt = h('span', 'mpd', '$'); pt.title = 'Needs a sub, bits or a tip'; top.insertBefore(pt, top.children[1]); }
         add(b, top, h('div', 'md', m.d));
+        var how = s.earned ? medalHow(m) : ''; if (how) add(b, h('div', 'mhow', how));
         if (!s.earned && s.txt) { var bar = h('div', 'mbar'), f = h('i'); f.style.width = (s.p * 100).toFixed(1) + '%'; bar.appendChild(f); add(b, bar, h('div', 'mpt', s.txt)); }
         var meta = h('div', 'mmeta');
         if (s.earned && s.day != null) meta.appendChild(h('span', 'mdate', 'Earned ' + dayText(s.day, new Date(s.day * 864e5).getUTCFullYear() !== new Date().getUTCFullYear())));
@@ -555,7 +565,7 @@
         if (s.lim) meta.appendChild(h('span', 'ltag', s.lim));
         if (meta.firstChild) b.appendChild(meta);
         r.appendChild(b);
-        r.setAttribute('aria-label', m.n + ', ' + TIER[m.t][1] + (m.paid && cfg.tierFilter ? ', needs a sub, bits or a tip' : '') + (s.earned ? ', earned' + (s.day != null ? ' ' + dayText(s.day, true) : '') : ', not earned yet') + '. ' + m.d +
+        r.setAttribute('aria-label', m.n + ', ' + TIER[m.t][1] + (m.paid && cfg.tierFilter ? ', needs a sub, bits or a tip' : '') + (s.earned ? ', earned' + (s.day != null ? ' ' + dayText(s.day, true) : '') : ', not earned yet') + '. ' + (how ? how + ' ' : '') + m.d +
           (s.txt ? '. Progress ' + s.txt : '') + (rr ? '. ' + rr.label + ': ' + rr.text : '') + (s.lim ? '. ' + s.lim : ''));
         return r;
       };
