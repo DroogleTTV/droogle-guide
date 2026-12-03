@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1640,
+1670,
 "Moogle Monarch"
 ]
 ],
@@ -718,6 +718,19 @@
 ]
 },
 {
+"id":"seeingdouble",
+"c":"qb",
+"t":"s",
+"n":"Seeing Double",
+"d":"Own 5 copies of the same Queen’s Blood card",
+"r":[
+[
+"qb_dupe",
+5
+]
+]
+},
+{
 "id":"qb75",
 "c":"qb",
 "t":"g",
@@ -800,7 +813,7 @@
 "c":"qb",
 "t":"p",
 "n":"King of Queens",
-"d":"Reach LVL 13 Blood King",
+"d":"Reach MAX rank in Queen’s Blood (collect every card)",
 "r":[
 [
 "qb_rank",
@@ -818,6 +831,19 @@
 [
 "qb_cards",
 152
+]
+]
+},
+{
+"id":"crowned",
+"c":"qb",
+"t":"p",
+"n":"Crowned",
+"d":"Reach MAX rank and choose your title: Blood King or Blood Queen (!bloodking or !bloodqueen)",
+"r":[
+[
+"qb_crowned",
+1
 ]
 ]
 },
@@ -4033,6 +4059,20 @@
 "h":"IxsJDQAAQgRBMwweDhwVFAQbEABBABcbFBwbWhQHBxYVHQocQgcTHQ0GQhIIAA1SV1UJHwYdDAESVAoAQhkfCRZSDgAHAEs="
 },
 {
+"id":"soclose",
+"c":"riddle",
+"t":"s",
+"n":"So Close, Kupo",
+"d":"It was right there",
+"r":[
+[
+"so_close",
+1
+]
+],
+"h":"MQpDBQFTBFMHFgIbUwoBTyUFARdFKgAWHk8kBApPBQUIGxFTGAsJHRZFBwcGTAIcCwAbBh5PFhYQDhMJHFMSGhsLTAMWFgBPFwQOHUVGSkMDCVMMBxxDJD9TCRYJF0I="
+},
+{
 "id":"thread",
 "c":"riddle",
 "t":"g",
@@ -4123,5 +4163,5 @@
 "s":1
 }
 ],
-"max":1828
+"max":1859
 }
