@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1670,
+1620,
 "Moogle Monarch"
 ]
 ],
@@ -818,32 +818,6 @@
 [
 "qb_rank",
 13
-]
-]
-},
-{
-"id":"qball",
-"c":"qb",
-"t":"p",
-"n":"Playing with a Full Deck",
-"d":"Collect all 152 cards",
-"r":[
-[
-"qb_cards",
-152
-]
-]
-},
-{
-"id":"crowned",
-"c":"qb",
-"t":"p",
-"n":"Crowned",
-"d":"Reach MAX rank and choose your title: Blood King or Blood Queen (!bloodking or !bloodqueen)",
-"r":[
-[
-"qb_crowned",
-1
 ]
 ]
 },
@@ -3863,6 +3837,34 @@
 "h":"JgpVAx4KARwLVRUEAApPARUDRQYTBhERTAkFARFCGwwAGgYbQlpVRBwQAQMLEAFPGgRMAAUMHUIDERwXHVs="
 },
 {
+"id":"partyone",
+"c":"riddle",
+"t":"b",
+"n":"Party of One",
+"d":"Table for one, kupo",
+"r":[
+[
+"party_one",
+1
+]
+],
+"h":"MgRSABEKTgoeDQtUDwYLEhUTUgMRAE4PHwgcB1kOTg0FDwZa"
+},
+{
+"id":"prodigal",
+"c":"riddle",
+"t":"b",
+"n":"The Prodigal Moogle",
+"d":"Look who finally came home",
+"r":[
+[
+"prodigal",
+1
+]
+],
+"h":"MxoOEEkID0wRUhwQGwIAAVATCRAMFUFaQFIAFkkKDh4VUgsFEBRBDQcTFko="
+},
+{
 "id":"palindrome",
 "c":"riddle",
 "t":"s",
@@ -4163,5 +4165,5 @@
 "s":1
 }
 ],
-"max":1859
+"max":1811
 }
