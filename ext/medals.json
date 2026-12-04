@@ -683,11 +683,11 @@
 "c":"qb",
 "t":"s",
 "n":"Good Knight",
-"d":"Reach LVL 5 Blood Knight",
+"d":"Reach LVL 4 Blood Knight",
 "r":[
 [
 "qb_rank",
-5
+4
 ]
 ]
 },
@@ -748,11 +748,11 @@
 "c":"qb",
 "t":"g",
 "n":"Strategy Guide",
-"d":"Reach LVL 8 Blood Tactician",
+"d":"Reach LVL 7 Blood Tactician",
 "r":[
 [
 "qb_rank",
-8
+7
 ]
 ]
 },
