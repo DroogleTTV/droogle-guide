@@ -34,7 +34,8 @@
   var LIMITED = [{ id: '146', vid: 'qb/le/146.mp4', s: 'qb/le/146_s.webp', l: 'qb/le/146_l.webp' },
                  { id: '147', vid: 'qb/le/147.mp4', s: 'qb/le/147_s.webp', l: 'qb/le/147_l.webp' },
                  { id: '148', vid: 'qb/le/148.mp4', s: 'qb/le/148_s.webp', l: 'qb/le/148_l.webp' },
-                 { id: '149', vid: 'qb/le/149.mp4', s: 'qb/le/149_s.webp', l: 'qb/le/149_l.webp' }];
+                 { id: '149', vid: 'qb/le/149.mp4', s: 'qb/le/149_s.webp', l: 'qb/le/149_l.webp' },
+                 { id: '150', vid: 'qb/le/150.mp4', s: 'qb/le/150_s.webp', l: 'qb/le/150_l.webp' }];
   var LEBY = {}; LIMITED.forEach(function (c) { LEBY[c.id] = c; });
   var CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function leOf(u) {                             /* card # -> copies for a collector */
