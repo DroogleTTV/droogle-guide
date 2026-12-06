@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1620,
+1630,
 "Moogle Monarch"
 ]
 ],
@@ -2331,6 +2331,19 @@
 ]
 },
 {
+"id":"bvdig",
+"c":"quests",
+"t":"b",
+"n":"Skeleton Crew",
+"d":"Dig a square in Bone Village",
+"r":[
+[
+"bv_dig",
+1
+]
+]
+},
+{
 "id":"quest25",
 "c":"quests",
 "t":"s",
@@ -2576,6 +2589,19 @@
 "r":[
 [
 "hunt_all",
+1
+]
+]
+},
+{
+"id":"bvtreasure",
+"c":"quests",
+"t":"g",
+"n":"X Marks the Spot",
+"d":"Strike the Bone Village treasure",
+"r":[
+[
+"bv_treasure",
 1
 ]
 ]
@@ -4165,5 +4191,5 @@
 "s":1
 }
 ],
-"max":1811
+"max":1822
 }
