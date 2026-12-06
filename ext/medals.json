@@ -2334,7 +2334,7 @@
 "id":"bvdig",
 "c":"quests",
 "t":"b",
-"n":"Skeleton Crew",
+"n":"Can You Dig It, Kupo?",
 "d":"Dig a square in Bone Village",
 "r":[
 [
@@ -2597,7 +2597,7 @@
 "id":"bvtreasure",
 "c":"quests",
 "t":"g",
-"n":"X Marks the Spot",
+"n":"X-Potion Marks the Spot",
 "d":"Strike the Bone Village treasure",
 "r":[
 [
