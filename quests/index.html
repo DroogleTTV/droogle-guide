@@ -231,8 +231,8 @@ function dayName(week,add){return new Date(Date.parse(week+'T12:00:00Z')+add*864
 /* ---------- map choice + marker spots, the same for everyone all week ---------- */
 function hash(s){var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-// weeks Droo picked the map himself (Andrew 2026-11-30: the FFVIII map for the Find Your Way week); the rotation carries on from it
-var MAP_PIN={'2026-11-30':'c'};
+// weeks Droo picked the map himself (Andrew 2026-11-30: the FFVIII map for the Find Your Way week; 2026-12-07: FFVII for the Bone Village Dig week); the rotation carries on from it
+var MAP_PIN={'2026-11-30':'c','2026-12-07':'b'};
 function mapFor(week){
   var n=Math.max(0,Math.round((Date.parse(week)-Date.parse(LAUNCH))/6048e5));
   function pin(i,idx){var p=MAP_PIN[new Date(Date.parse(LAUNCH)+i*6048e5).toISOString().slice(0,10)];return p?'abc'.indexOf(p):idx}
