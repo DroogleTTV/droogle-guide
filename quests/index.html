@@ -241,7 +241,7 @@ function mapFor(week){
   return 'abc'.charAt(idx);
 }
 // Spots that belong to a real place on the map (Andrew 2026-11-11): the Gold Saucer quest sits on the Gold Saucer on FFVII's map.
-var FIXED={a:{gold:[84.75,74.15]},b:{gold:[38.4,62.2]},c:{gold:[24.75,38.05]}};   // a = Treno on FFIX, c = Deling City on FFVIII (Andrew 2026-11-11 circled)
+var FIXED={a:{gold:[84.75,74.15]},b:{gold:[38.4,62.2],bone_village:[53.1,40.9]},c:{gold:[24.75,38.05]}};   // keyed by type, or by quest id (Andrew 2026-12-07: the Bone Village Dig sits on Bone Village, FFVII's northern continent)   // a = Treno on FFIX, c = Deling City on FFVIII (Andrew 2026-11-11 circled)
 var CANDS={};
 function cands(k){
   if(CANDS[k])return CANDS[k];
@@ -253,7 +253,7 @@ function place(quests,week,k){
   var c=cands(k),r=rng(hash(week+'|'+k)),placed=[],pos={};
   var order=quests.slice().sort(function(a,b){return T(a).o-T(b).o||(a.id<b.id?-1:1)});
   var fx=FIXED[k]||{};
-  order=order.filter(function(q){var f=fx[q.type];if(f){placed.push(f);pos[q.id]=f;return false}return true});
+  order=order.filter(function(q){var f=fx[q.type]||fx[q.id];if(f){placed.push(f);pos[q.id]=f;return false}return true});
   order.forEach(function(q){
     var best=null,bs=-1;
     for(var s=0;s<30;s++){
