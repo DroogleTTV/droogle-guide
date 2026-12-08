@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1630,
+1640,
 "Moogle Monarch"
 ]
 ],
@@ -2503,6 +2503,19 @@
 ]
 },
 {
+"id":"pupupal",
+"c":"quests",
+"t":"s",
+"n":"PuPu Pal",
+"d":"Throw PuPu an Elixir during 3 different flybys",
+"r":[
+[
+"pupu_flybys",
+3
+]
+]
+},
+{
 "id":"quest100",
 "c":"quests",
 "t":"g",
@@ -2831,6 +2844,19 @@
 [
 "sfx_uniq",
 50
+]
+]
+},
+{
+"id":"earlybird",
+"c":"events",
+"t":"b",
+"n":"Early Bird Special",
+"d":"Chat in the first 5 minutes of a stream that goes live before 6 PM ET",
+"r":[
+[
+"early_bird",
+1
 ]
 ]
 },
@@ -3893,6 +3919,35 @@
 "h":"MxoOEEkID0wRUhwQGwIAAVATCRAMFUFaQFIAFkkKDh4VUgsFEBRBDQcTFko="
 },
 {
+"id":"closeencounter",
+"c":"riddle",
+"t":"b",
+"n":"Close Encounter",
+"d":"Watch something leave empty-handed",
+"r":[
+[
+"pupu_miss",
+1
+]
+],
+"h":"IQlPGgtFDQsOAU5cCgBDBQFTEQ0LQxkcCwMAAEMABgARTE4UBxAAVDUHMxlPFQkMCxBPFxdUBBwHTAEcBwoKGk8BBgYKBRBMBxoIRQ8NTzACHR0bEUI="
+},
+{
+"id":"offthemap",
+"c":"riddle",
+"t":"b",
+"n":"Off the Map",
+"d":"Dig where no map can follow",
+"r":[
+[
+"dig_offmap",
+1
+]
+],
+"paid":1,
+"h":"PQMCEQ0ITRUYCkYkGwYATTcZAwoHEw1FKQgXTxEPAABFDEEDHhMHBg1FGQkRG0YPBwZCGUEfAUYSHA1FAAAAT04SHA1FHgkfGQMKVBgMDgoDTwkIEUgDAhNQFgkTXUY="
+},
+{
 "id":"palindrome",
 "c":"riddle",
 "t":"s",
@@ -4193,5 +4248,5 @@
 "s":1
 }
 ],
-"max":1822
+"max":1828
 }
