@@ -48,7 +48,7 @@
   root.appendChild(det);
   search.addEventListener('input', function () { q = search.value.trim().toLowerCase(); render(); });
 
-  fetch('codex/codex.json?v=m5').then(function (r) { return r.json(); }).then(function (j) {
+  fetch('codex/codex.json?v=m6').then(function (r) { return r.json(); }).then(function (j) {
     D = j.entries; D.forEach(function (e) { BY[e.id] = e; });
     sub.textContent = D.length + ' spells, items, statuses and summons: what each one costs, what it does and what counters it.';
     render(); show(BY.bomb_core, true); fromHash();
