@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1640,
+1660,
 "Moogle Monarch"
 ]
 ],
@@ -216,6 +216,32 @@
 ]
 ],
 "h":"OgoIARUCVAhPBg0OAEQHBx0FCk4sHQMLFwMRSQYdSA4AFhUOEBBPDxxPChEcA1QhP05AVkBdSVZdRw=="
+},
+{
+"id":"odinoverslept",
+"c":"rpg",
+"t":"b",
+"n":"Odin Overslept",
+"d":"Have your Zantetsuken miss 5 times",
+"r":[
+[
+"zant_miss",
+5
+]
+]
+},
+{
+"id":"atb10",
+"c":"rpg",
+"t":"b",
+"n":"Active Time Battler",
+"d":"Spend 10 ATB bars",
+"r":[
+[
+"atb_bars",
+10
+]
+]
 },
 {
 "id":"atk10",
@@ -353,6 +379,19 @@
 "h":"MwkWAAQJWQULQQUVGBMGCkQODAwNAUEoAAoOAxUBRQgXQQ0GRVFEMTRL"
 },
 {
+"id":"atb100",
+"c":"rpg",
+"t":"s",
+"n":"Bar Fly",
+"d":"Spend 100 ATB bars",
+"r":[
+[
+"atb_bars",
+100
+]
+]
+},
+{
 "id":"credits10",
 "c":"rpg",
 "t":"g",
@@ -375,6 +414,19 @@
 [
 "triple_triad",
 1
+]
+]
+},
+{
+"id":"atb500",
+"c":"rpg",
+"t":"g",
+"n":"Overdrive",
+"d":"Spend 500 ATB bars",
+"r":[
+[
+"atb_bars",
+500
 ]
 ]
 },
@@ -662,6 +714,19 @@
 [
 "qb_legend",
 1
+]
+]
+},
+{
+"id":"packnight",
+"c":"qb",
+"t":"b",
+"n":"Pack Night",
+"d":"Pull 5 Queen’s Blood cards in one stream",
+"r":[
+[
+"qb_pack_night",
+5
 ]
 ]
 },
@@ -2622,6 +2687,20 @@
 "paid":1
 },
 {
+"id":"shovelknight",
+"c":"quests",
+"t":"g",
+"n":"Shovel Knight",
+"d":"Dig 25 Bone Village squares in one week",
+"r":[
+[
+"bv_dig_week",
+25
+]
+],
+"paid":1
+},
+{
 "id":"boss10",
 "c":"quests",
 "t":"p",
@@ -4248,5 +4327,5 @@
 "s":1
 }
 ],
-"max":1828
+"max":1854
 }
