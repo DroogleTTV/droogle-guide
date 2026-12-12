@@ -132,7 +132,7 @@
     function medalState(m, P) {      // earned?, earned day, progress 0..1, progress text, limited-window text
       var st = P ? P.m : {}, day = P && P.me[m.id] ? P.me[m.id] : null;
       var fr = m.r.map(function (x) { return Math.min(1, (st[x[0]] || 0) / x[1]); });
-      var t = today(), open = (m.from == null || t >= m.from) && (m.until == null || t <= m.until);
+      var t = streamDay(), open = (m.from == null || t >= m.from) && (m.until == null || t <= m.until);   /* stream day, like the engine (2026-12-12) */
       var earned = day != null || (open && fr.every(function (f) { return f >= 1; }));
       var p = fr.reduce(function (a, b) { return a + b; }, 0) / fr.length, txt = '', lim = '';
       if (!earned && open) {
