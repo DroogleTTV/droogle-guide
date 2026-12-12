@@ -151,10 +151,17 @@
       if (!RAR || RAR.none || !RAR.m[m.id]) return null;
       var c = RAR.m[m.id], base = RAR.act > 0 ? RAR.act : RAR.all, n = RAR.act > 0 ? c[0] : c[1];
       if (!base) return null;
+      // 2026-12-12 (EmpyreanRose): a medal held only by members who aren't active right now (e.g. Prodigal, earned by
+      // returners) used to read "No active member has this yet". Fall back to the all-time holders.
+      if (n === 0 && RAR.act > 0 && c[1] > 0) {
+        var pa = c[1] / (RAR.all || 1) * 100;
+        return { pc: pa, n: c[1], base: RAR.all, label: 'Legendary', cls: 'leg',
+          text: c[1] + (c[1] === 1 ? ' member has' : ' members have') + ' this (none active right now)' };
+      }
       var pc = n / base * 100;
       return { pc: pc, n: n, base: base, label: pc <= 2 ? 'Legendary' : pc <= 10 ? 'Rare' : pc <= 30 ? 'Uncommon' : 'Common',
         cls: pc <= 2 ? 'leg' : pc <= 10 ? 'rare' : pc <= 30 ? 'unc' : 'com',
-        text: n === 0 ? 'No active member has this yet' : (pc < 1 ? '<1' : Math.round(pc)) + '% of active members' };
+        text: n === 0 ? 'No member has this yet' : (pc < 1 ? '<1' : Math.round(pc)) + '% of active members' };
     }
     function scoreOf(P, states) {
       if (P && P.ms != null) return P.ms;
