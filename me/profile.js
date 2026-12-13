@@ -355,18 +355,31 @@
       box.appendChild(bs);
     }
     function drawBirds(box, P) {
-      var cs = section('Chocobo Stable', P.c.length ? P.c.length + ' of 5' : '');
+      /* 2026-12-13 Andrew: more detail, same size. Name, sex and speed on one line; class, colour, stall and race wins on the next;
+         the speed bar marks the class max. The chocobo walks on hover (walk sheet, falls back to the still frame). */
+      var wins = P.c.reduce(function (t, b) { return t + b.wins; }, 0);
+      var cs = section('Chocobo Stable', P.c.length ? P.c.length + ' of 5' + (wins ? ' · ' + fmt(wins) + (wins === 1 ? ' race win' : ' race wins') : '') : '');
       if (!P.c.length) cs.appendChild(h('p', 'mempty', 'No chocobos yet. Type !chocobo in chat to learn how to catch one.'));
       P.c.forEach(function (b) {
-        var row = h('div', 'bird' + (b.primary ? ' prim' : '')); row.style.setProperty('--bc', BIRD_COL[b.color]);
-        var im = h('img', 'bsprite'); im.src = IMG + 'choco_' + b.color.toLowerCase() + '.png'; im.alt = b.color + ' chocobo';
+        var row = h('div', 'bird bird2' + (b.primary ? ' prim' : '')); row.style.setProperty('--bc', BIRD_COL[b.color]);
+        var c = b.color.toLowerCase(), wk = h('span', 'bwalk'), im = h('img'); im.alt = b.color + ' chocobo';
+        im.addEventListener('error', function () { if (im.src.indexOf('_walk') < 0) return; wk.className = 'bwalk still'; im.src = IMG + 'choco_' + c + '.png'; });
+        im.src = IMG + 'choco_' + c + '_walk.png'; wk.appendChild(im);
+        var cap = CLASS_CAP[b.cls] || 255, maxed = b.speed >= cap;
         var bi = h('div', 'bi'), top = h('div', 'bt');
-        add(top, h('b', null, b.name && b.name !== 'Unnamed' ? b.name : 'Unnamed'), b.primary ? h('span', 'ptag', 'Primary') : null);
-        var sub = [b.color, b.cls, b.sex, b.wins + (b.wins === 1 ? ' win' : ' wins')].filter(Boolean).join(' · ');
+        var sx = b.sex ? h('span', 'bsex ' + (b.sex === 'Female' ? 'f' : 'm'), b.sex === 'Female' ? '\u2640' : '\u2642') : null;
+        if (sx) { sx.title = b.sex; sx.setAttribute('aria-label', b.sex); }
+        var spv = h('span', 'bspv'); add(spv, h('b', null, String(b.speed)), h('small', null, maxed ? (cap === 255 ? 'max' : 'class max') : '/ ' + cap));
+        spv.title = 'Speed ' + b.speed + (maxed ? ', at its ' + b.cls + ' max of ' + cap : ' of its ' + b.cls + ' max ' + cap);
+        add(top, h('b', null, b.name && b.name !== 'Unnamed' ? b.name : 'Unnamed'), sx, b.primary ? h('span', 'ptag', 'Primary') : null, spv);
+        var sub = h('div', 'bs bs2');
+        add(sub, b.cls ? h('span', 'bcls c-' + b.cls.toLowerCase(), b.cls) : null, h('span', 'bcol', b.color),
+          h('span', null, 'Stall ' + b.slot), h('span', null, b.wins + (b.wins === 1 ? ' race win' : ' race wins')));
         var bar = h('div', 'spd'), fill = h('i'); fill.style.width = (b.speed / 255 * 100).toFixed(1) + '%'; bar.appendChild(fill);
-        var sp = h('div', 'spl'); add(sp, h('span', null, 'Speed'), h('b', null, b.speed + ' / 255'));
-        add(bi, top, h('div', 'bs', sub), bar, sp);
-        add(row, im, bi); cs.appendChild(row);
+        if (cap < 255) { var tk = h('s'); tk.style.left = (cap / 255 * 100).toFixed(1) + '%'; bar.appendChild(tk); }
+        bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'Speed ' + b.speed + ' of 255, class max ' + cap);
+        add(bi, top, sub, bar);
+        add(row, wk, bi); cs.appendChild(row);
       });
       box.appendChild(cs);
     }

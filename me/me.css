@@ -78,6 +78,26 @@ body.twm-open{overflow:hidden}
 .twm .bird.prim{border-color:color-mix(in srgb,var(--bc) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 12%,var(--panel)),var(--panel))}
 .twm .bsprite{flex:0 0 auto;width:46px;height:auto;image-rendering:pixelated}
 .twm .bi{flex:1 1 auto;min-width:0}
+.twm .bwalk{flex:0 0 auto;display:block;width:46px;height:46px;overflow:hidden;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.twm .bwalk img{display:block;width:400%;height:100%;max-width:none;image-rendering:pixelated}
+.twm .bwalk.still img{width:100%}
+.twm .bird2:hover .bwalk:not(.still) img{animation:bwalk .6s steps(4) infinite}
+@keyframes bwalk{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.twm .bird2:hover .bwalk img{animation:none}}
+.twm .bird2{padding:6px 9px;gap:9px}
+.twm .bsex{flex:0 0 auto;font:700 15px/1 "Segoe UI Symbol","DejaVu Sans",system-ui,sans-serif}
+.twm .bsex.f{color:#ff8fc8}.twm .bsex.m{color:#6fc3ff}
+.twm .bspv{margin-left:auto;flex:0 0 auto;display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.twm .bspv b{font:17px/1 Pixel,monospace;color:var(--text)}
+.twm .bspv small{font-size:10.5px;color:var(--muted)}
+.twm .bs2{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:2px}
+.twm .bcls{font-size:10px;font-weight:700;padding:0 6px;border-radius:7px;border:1px solid #3a5285;color:#b9c7e6;line-height:15px}
+.twm .bcls.c-wonderful{border-color:#d6a640;color:#ffd27a}
+.twm .bcls.c-great{border-color:#5f7fd0;color:#a9c0ff}
+.twm .bcls.c-good{border-color:#2fb3a6;color:#7fe6da}
+.twm .bcol{color:var(--bc);font-weight:600}
+.twm .bird2 .spd{position:relative;overflow:visible;margin-top:5px}
+.twm .bird2 .spd s{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:#fff;opacity:.75;border-radius:2px}
 .twm .bt{display:flex;align-items:center;gap:6px}
 .twm .bt b{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .twm .ptag{flex:0 0 auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--bc);color:#081320}
