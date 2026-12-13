@@ -215,8 +215,8 @@
   function viewNews(box) {
     var ul = h('ol', 'rnews'), names = {};
     D.owners.forEach(function (o) { names[o.k] = 1; });
-    D.news.forEach(function (f) {
-      if (!NEWS[f[1]]) return;
+    var items = D.news.filter(function (f) { return NEWS[f[1]]; }), lim = state.newsN || 10;
+    items.slice(0, lim).forEach(function (f) {
       var parts = NEWS[f[1]](f), li = h('li', 'rni rn-' + f[1]);
       var color = f[1] === 'catch' ? f[4] : f[1] === 'born' ? f[3] : f[1] === 'gift' ? f[5] : null;
       if (!color) { var o = D.byKey[key(f[2])], b = o && o.birds.filter(function (x) { return x.name === f[3]; })[0]; color = b ? b.color : 'Yellow'; }
@@ -231,6 +231,12 @@
     });
     if (!ul.children.length) ul.appendChild(h('li', 'rnone', 'No ranch news yet.'));
     add(box, h('p', 'rsub', 'Catches, hatchings, race wins, duels and gifts, newest first. History goes back to Oct 17, 2026.'), ul);
+    var left = items.length - lim;
+    if (left > 0) {
+      var more = h('button', 'rbtn rmore', 'Show ' + Math.min(10, left) + ' more (' + left + ' older)'); more.type = 'button';
+      more.addEventListener('click', function () { state.newsN = lim + 10; render(); var nb = root.querySelector('.rmore'); if (nb) nb.focus(); });
+      box.appendChild(more);
+    }
   }
 
   /* ---------- frame ---------- */
