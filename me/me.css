@@ -97,7 +97,8 @@ body.twm-open{overflow:hidden}
 .twm .bcls.c-good{border-color:#2fb3a6;color:#7fe6da}
 .twm .bcol{color:var(--bc);font-weight:600}
 .twm .bird2 .spd{position:relative;overflow:visible;margin-top:5px}
-.twm .bird2 .spd s{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:#fff;opacity:.75;border-radius:2px}
+.twm .bird2 .spd s{position:absolute;top:-3px;width:3px;height:12px;margin-left:-1.5px;background:#ffd27a;border-radius:2px;box-shadow:0 0 0 1px #0b1322}
+.twm .bird2 .spd em{position:absolute;top:0;right:0;bottom:0;border-radius:0 6px 6px 0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 3px,transparent 3px 6px)}
 .twm .bt{display:flex;align-items:center;gap:6px}
 .twm .bt b{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .twm .ptag{flex:0 0 auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--bc);color:#081320}

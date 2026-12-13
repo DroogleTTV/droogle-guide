@@ -376,7 +376,9 @@
         add(sub, b.cls ? h('span', 'bcls c-' + b.cls.toLowerCase(), b.cls) : null, h('span', 'bcol', b.color),
           h('span', null, 'Stall ' + b.slot), h('span', null, b.wins + (b.wins === 1 ? ' race win' : ' race wins')));
         var bar = h('div', 'spd'), fill = h('i'); fill.style.width = (b.speed / 255 * 100).toFixed(1) + '%'; bar.appendChild(fill);
-        if (cap < 255) { var tk = h('s'); tk.style.left = (cap / 255 * 100).toFixed(1) + '%'; bar.appendChild(tk); }
+        if (cap < 255) {   // past the class max is out of reach: hatched, with a bright line at the max
+          var zl = (cap / 255 * 100).toFixed(1) + '%', zn = h('em'), tk = h('s'); zn.style.left = zl; tk.style.left = zl; tk.title = b.cls + ' max ' + cap; add(bar, zn, tk);
+        }
         bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'Speed ' + b.speed + ' of 255, class max ' + cap);
         add(bi, top, sub, bar);
         add(row, wk, bi); cs.appendChild(row);

@@ -62,8 +62,12 @@
     var cap = CAP[b.cls], pc = Math.min(100, b.speed / 255 * 100), cp = cap / 255 * 100;
     var bar = h('div', 'rspd'); bar.setAttribute('role', 'img');
     bar.setAttribute('aria-label', 'Speed ' + b.speed + ' of 255' + (b.speed >= cap ? ', at or above its class max of ' + cap : ', class max ' + cap));
-    var fill = h('i'); fill.style.width = pc.toFixed(1) + '%'; var tick = h('s'); tick.style.left = cp.toFixed(1) + '%';
-    add(bar, fill, tick);
+    var fill = h('i'); fill.style.width = pc.toFixed(1) + '%';
+    add(bar, fill);
+    if (cap < 255) {   // past the class max is out of reach: hatched, with a bright line at the max
+      var zone = h('em'); zone.style.left = cp.toFixed(1) + '%'; var tick = h('s'); tick.style.left = cp.toFixed(1) + '%'; tick.title = b.cls + ' max ' + cap;
+      add(bar, zone, tick);
+    }
     var sp = add(h('div', 'rspl'), h('span', null, 'Speed'), h('b', null, String(b.speed)),
       h('small', null, b.speed > cap ? 'over its ' + cap + ' max' : b.speed === cap ? 'maxed' : 'max ' + cap));
     var st = add(h('div', 'rstat'), h('span', null, b.wins + (b.wins === 1 ? ' race win' : ' race wins')));
