@@ -57,7 +57,7 @@
     var c = h('article', 'rcard' + (b.primary ? ' prim' : '') + ' rcol-' + b.color.toLowerCase()); c.style.setProperty('--bc', COL[b.color]);
     var art = add(h('div', 'rart'), walker(b.color));
     if (b.primary) art.appendChild(h('span', 'rprim', 'Primary'));
-    var top = add(h('div', 'rct'), h('b', 'rname', birdName(b)), h('span', 'rsex', b.sex === 'Female' ? '♀' : b.sex === 'Male' ? '♂' : ''));
+    var top = add(h('div', 'rct'), h('b', 'rname', birdName(b)), (function () { var x = h('span', 'rsex ' + (b.sex === 'Female' ? 'f' : 'm'), b.sex === 'Female' ? '♀' : b.sex === 'Male' ? '♂' : ''); if (b.sex) { x.title = b.sex; x.setAttribute('aria-label', b.sex); } return x; })());
     var meta = add(h('div', 'rmeta'), h('span', 'rcolor', b.color), clsChip(b.cls), h('span', 'rstall', 'Stall ' + b.slot));
     var cap = CAP[b.cls], pc = Math.min(100, b.speed / 255 * 100), cp = cap / 255 * 100;
     var bar = h('div', 'rspd'); bar.setAttribute('role', 'img');
@@ -148,6 +148,9 @@
     });
     cen.appendChild(cl);
     var grid = h('div', 'rboards');
+    // Droogle's own stable stays out of the leaderboards (Andrew, Dec 13); it still counts in the census and shows under Find a Stable
+    var lb = function (o) { return o.k !== 'droogle'; };
+    birds = birds.filter(function (b) { return lb(b.owner); }); owners = owners.filter(lb);
     var winners = birds.filter(function (b) { return b.wins > 0; }).sort(function (a, b) { return b.wins - a.wins || b.speed - a.speed; }).slice(0, 10);
     var duel = owners.filter(function (o) { return o.dw > 0; }).sort(function (a, b) { return b.dw - a.dw || a.dl - b.dl; }).slice(0, 10);
     var big = owners.slice().sort(function (a, b) { return b.birds.length - a.birds.length || b.top - a.top; }).slice(0, 10);
