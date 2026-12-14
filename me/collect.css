@@ -14,7 +14,7 @@
 
 /* the window: the case art (Creative Claw, 2026-12-14) behind a thin brass bezel, with the page's rounded corners */
 .twm .clcab{position:relative;isolation:isolate;display:block;width:100%;padding:0;margin:0;border:0;cursor:pointer;color:inherit;font:inherit;
-  aspect-ratio:3061/1312;border-radius:1.5cqw;overflow:hidden;container-type:inline-size;
+  aspect-ratio:3061/1312;border-radius:1.6% / 3.9%;overflow:hidden;container-type:inline-size;
   background:#070d1d image-set(url("img/display_case_800.jpg") 1x,url("img/display_case_1600.jpg") 2x) center/cover no-repeat;
   box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.5);transition:filter .4s,box-shadow .3s}
 .twm .clcab:hover,.twm .clcab:focus-visible{filter:brightness(1.07) saturate(1.05);box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 22px 2px rgba(217,164,65,.28)}
