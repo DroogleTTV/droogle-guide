@@ -56,7 +56,7 @@
     function paidOk(m) { return !cfg.tierFilter || MPAID || !m.paid; }
     var FREE = cfg.tierFilter ? 'Most medals are free to earn' : 'Every medal is free to earn';
     function tiersOn() { return ['b', 's', 'g', 'p'].filter(function (t) { return MTIER[t]; }); }
-    try { if (sessionStorage.getItem('droogleMeView') === 'medals') MEVIEW = 'medals'; } catch (e) {}
+    try { var sv = sessionStorage.getItem('droogleMeView'); if (sv === 'medals' || (sv === 'collect' && cfg.collect)) MEVIEW = sv; } catch (e) {}
 
     function section(title, extra, cls) { var s = h('section', 'msec' + (cls ? ' ' + cls : '')), hd = h('div', 'mh'); add(hd, h('h3', null, title), extra ? h('span', null, extra) : null); s.appendChild(hd); return s; }
     function medalImg(t, cls) { var im = h('img', cls); im.src = IMG + 'medal_' + TIER[t][0] + '.png'; im.alt = TIER[t][1] + ' medal'; return im; }
@@ -66,6 +66,7 @@
       if (!r || typeof r !== 'object') return null;
       var o = { p: r.p != null ? Math.max(0, num(r.p)) : null, pr: num(r.pr), h: r.h != null ? Math.max(0, num(r.h)) : null, hr: num(r.hr), r: str(r.r, 60),
         g: r.g != null ? Math.max(0, num(r.g)) : null, i: [], c: [], q: null, m: {}, me: {}, ms: r.ms != null ? Math.max(0, num(r.ms)) : null, msr: num(r.msr), a: null, fd: (num(r.fd) > 13000 && num(r.fd) < 40000) ? Math.floor(num(r.fd)) : 0 };
+      if (r.cl && typeof r.cl === 'object') { o.cl = { own: [], fav: [] }; ['own', 'fav'].forEach(function (k) { if (Array.isArray(r.cl[k])) o.cl[k] = r.cl[k].slice(0, 300).filter(function (x) { return /^[a-z0-9_]{1,30}$/.test(String(x)); }); }); }
       if (r.m && typeof r.m === 'object') Object.keys(r.m).slice(0, 200).forEach(function (k) { if (/^[a-z0-9_]{1,30}$/.test(k) && num(r.m[k]) > 0) o.m[k] = num(r.m[k]); });
       if (r.me && typeof r.me === 'object') Object.keys(r.me).slice(0, 400).forEach(function (k) { var d = num(r.me[k]); if (/^[a-z0-9_]{1,30}$/.test(k) && d > 15000 && d < 40000) o.me[k] = Math.floor(d); });
       if (r.a && typeof r.a === 'object') {
@@ -200,9 +201,12 @@
     }
     function meSwitch(box, nE, nAll) {
       var sw = h('div', 'mswitch'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Show');
-      [['profile', 'Profile'], ['medals', 'Medals']].forEach(function (x) {
+      var tabs = [['profile', 'Profile'], ['medals', 'Medals']];
+      if (cfg.collect && window.DroogleCollect) tabs.push(['collect', 'Collectibles']);   /* Dashboard only (Andrew 2026-12-14 11:50) */
+      tabs.forEach(function (x) {
         var b = h('button', MEVIEW === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', MEVIEW === x[0] ? 'true' : 'false');
         if (x[0] === 'medals' && nAll) b.appendChild(h('span', 'cnt', nE + '/' + nAll));
+        if (x[0] === 'collect') b.appendChild(h('span', 'cnt soon', 'Soon'));
         b.addEventListener('click', function () { setView(x[0]); });
         sw.appendChild(b);
       });
@@ -214,6 +218,7 @@
     }
     function setView(v, filter) {
       if (filter) MFILTER = filter;
+      if (v === 'collect' && MEVIEW !== 'collect' && window.DroogleCollect) window.DroogleCollect.home();
       if (MEVIEW !== v) { MEVIEW = v; if (v !== 'ranks') try { sessionStorage.setItem('droogleMeView', v); } catch (e) {} }
       redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0;
       if (MJUMP) {
@@ -705,6 +710,10 @@
       var nE = 0, nAll = 0; if (ready) MEDALS.medals.forEach(function (m) { if (m.s || !paidOk(m)) return; nAll++; if (states[m.id].earned) nE++; });   // seasonal medals are extra to the 100
       meSwitch(box, nE, nAll);
       if (MEVIEW === 'medals') { drawMedals(box, P, states); return; }
+      if (MEVIEW === 'collect' && cfg.collect && window.DroogleCollect) {
+        window.DroogleCollect.draw(box, { site: SITE, p: P, redraw: function () { redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0; } });
+        return;
+      }
       if (!P) {
         add(box, h('p', 'mnone', 'No profile yet. Chat during one of Droogle’s streams to start earning nuts, then check back after the stream. Profiles update about every 20 minutes while he’s live.'));
         return;
