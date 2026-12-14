@@ -112,7 +112,7 @@
         });
       }
       shop.appendChild(grid);
-    }
+    } else shop.appendChild(h('p', 'clnote', 'The shop opens soon. Check back here for the first season.'));
     box.appendChild(shop);
 
     var how = h('section', 'msec clsec');
