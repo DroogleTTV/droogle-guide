@@ -94,10 +94,10 @@
   background:#060c1a;box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.5)}
 .twm .clwin .clglare{transform:translateX(0)}
 .twm .clframe9{position:absolute;inset:0;z-index:6;pointer-events:none;border:10.08cqw solid transparent;
-  border-image:url("img/case_frame9.webp") 150 stretch;filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.55))}
+  border-image:url("img/case_frame9.webp?v=6252d4") 150 stretch;filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.55))}
 .twm .clacc{position:absolute;left:50%;z-index:7;width:16.12cqw;aspect-ratio:480/130;transform:translateX(-50%);pointer-events:none;background:center/100% 100% no-repeat}
-.twm .clacc.top{top:0;background-image:url("img/case_accent_top.webp")}
-.twm .clacc.bot{bottom:0;background-image:url("img/case_accent_bot.webp")}
+.twm .clacc.top{top:0;background-image:url("img/case_accent_top.webp?v=98c264")}
+.twm .clacc.bot{bottom:0;background-image:url("img/case_accent_bot.webp?v=8c8f48")}
 .twm .clshelfimg{position:relative;aspect-ratio:4/1;container-type:inline-size;
   background:#0b1530 image-set(url("img/case_shelf_800.jpg") 1x,url("img/case_shelf_1600.jpg") 2x) center/cover no-repeat}
 .twm .clshelfimg .clspot{width:19%;height:64%;padding-bottom:0}
