@@ -66,13 +66,15 @@
 
     /* the Display Case: three favorites under spotlights; the whole cabinet opens the full case */
     var sec = h('section', 'msec clsec');
+    var top = h('div', 'mh clcabtop');
+    var openBtn = h('button', 'clopen', 'Open case ›'); openBtn.type = 'button';
+    add(top, h('h3', null, 'Display Case'), openBtn);
+    /* the case is a window cut into the page: a rounded brass bezel, recessed glass, the lit cabinet behind it */
     var cab = h('button', 'clcab'); cab.type = 'button';
     cab.setAttribute('aria-label', 'Display Case, ' + own.length + ' collected. Open your full Collectible Case');
-    var top = h('div', 'clcabtop');
-    add(top, add(h('div', 'clcabt'), h('b', null, 'Display Case'), h('small', null, own.length ? 'your favorites' : 'your favorites will stand here')), h('span', 'clopen', 'Open case ›'));
     /* the vitrine is a rendered photo (me/img/display_case_*.jpg); each favorite stands on a pedestal top.
        SPOTS = pedestal top centre (x) and top edge (y), in % of the image, measured from the render. */
-    var vit = h('div', 'clvit');
+    var vit = cab;
     var SPOTS = [[23.3, 79.3], [50, 72.8], [76.6, 79.3]];
     for (var i = 0; i < 3; i++) {
       var spot = h('div', 'clspot' + (i === 1 ? ' mid' : ''));
@@ -80,8 +82,7 @@
       vit.appendChild(spot);
     }
     add(vit, add(h('i', 'clpane'), h('i', 'clglare')));
-    add(cab, top, vit, h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1'));
-    sec.appendChild(cab);
+    add(sec, top, cab, h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1'));
     box.appendChild(sec);
 
     /* the seasonal shop */
@@ -132,7 +133,8 @@
       .forEach(function (x) { var li = h('li'); add(li, h('b', null, x[0]), h('span', null, x[1])); ul.appendChild(li); });
     how.appendChild(ul); box.appendChild(how);
 
-    cab.addEventListener('click', function () { VIEW = 'case'; ctx.redraw(); });
+    var toCase = function () { VIEW = 'case'; ctx.redraw(); };
+    cab.addEventListener('click', toCase); openBtn.addEventListener('click', toCase);
   }
 
   /* ---------- the full Collectible Case: one shelf per season ---------- */
