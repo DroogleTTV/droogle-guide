@@ -70,11 +70,16 @@
     cab.setAttribute('aria-label', 'Display Case, ' + own.length + ' collected. Open your full Collectible Case');
     var top = h('div', 'clcabtop');
     add(top, add(h('div', 'clcabt'), h('b', null, 'Display Case'), h('small', null, own.length ? 'your favorites' : 'your favorites will stand here')), h('span', 'clopen', 'Open case ›'));
-    var row = h('div', 'clrow');
-    for (var i = 0; i < 3; i++) row.appendChild(pedestal(null, i === 1 ? 'mid' : ''));
-    /* the vitrine: back wall, ceiling track with spotlights, glossy floor, and the front glass with its glare */
+    /* the vitrine is a rendered photo (me/img/display_case_*.jpg); each favorite stands on a pedestal top.
+       SPOTS = pedestal top centre (x) and top edge (y), in % of the image, measured from the render. */
     var vit = h('div', 'clvit');
-    add(vit, h('i', 'cltrack'), row, h('i', 'clfloor'), add(h('i', 'clpane'), h('i', 'clglare')));
+    var SPOTS = [[19.7, 59.4], [50, 52.6], [80.5, 59.4]];
+    for (var i = 0; i < 3; i++) {
+      var spot = h('div', 'clspot' + (i === 1 ? ' mid' : ''));
+      spot.style.left = SPOTS[i][0] + '%'; spot.style.bottom = (100 - SPOTS[i][1]) + '%';
+      vit.appendChild(spot);
+    }
+    add(vit, add(h('i', 'clpane'), h('i', 'clglare')));
     add(cab, top, vit, h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1'));
     sec.appendChild(cab);
     box.appendChild(sec);
