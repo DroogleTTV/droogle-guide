@@ -23,7 +23,8 @@
   background:#0b1530 image-set(url("img/display_case_800.jpg") 1x,url("img/display_case_1600.jpg") 2x) center/cover no-repeat;
   box-shadow:0 0 0 1px rgba(0,0,0,.7),0 8px 18px rgba(0,0,0,.45);transition:filter .4s}
 .twm .clcab:hover .clvit,.twm .clcab:focus-visible .clvit{filter:brightness(1.07) saturate(1.05)}
-.twm .clspot{position:absolute;z-index:1;width:15%;height:30%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.4%}
+.twm .clspot{position:absolute;z-index:1;width:21%;height:54%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.4%}
+.twm .clspot.mid{height:49%}
 .twm .clspot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 .6cqw .6cqw rgba(0,0,0,.6))}
 
 /* a moving glare over the glass, on top of the photo's own reflections: drifts on hover */

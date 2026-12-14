@@ -73,7 +73,7 @@
     /* the vitrine is a rendered photo (me/img/display_case_*.jpg); each favorite stands on a pedestal top.
        SPOTS = pedestal top centre (x) and top edge (y), in % of the image, measured from the render. */
     var vit = h('div', 'clvit');
-    var SPOTS = [[19.7, 59.4], [50, 52.6], [80.5, 59.4]];
+    var SPOTS = [[23.3, 79.3], [50, 72.8], [76.6, 79.3]];
     for (var i = 0; i < 3; i++) {
       var spot = h('div', 'clspot' + (i === 1 ? ' mid' : ''));
       spot.style.left = SPOTS[i][0] + '%'; spot.style.bottom = (100 - SPOTS[i][1]) + '%';
