@@ -25,7 +25,7 @@
       o.season = { id: str(s.id, 20), n: str(s.n, 40) || 'Season', theme: str(s.theme, 60), from: isoDay(s.from), to: isoDay(s.to), teasers: Math.max(3, Math.min(12, num(s.teasers) || 6)), items: [] };
       if (Array.isArray(s.items)) s.items.slice(0, 40).forEach(function (it) {
         if (!it || typeof it !== 'object' || !/^[a-z0-9_]{1,30}$/.test(String(it.id))) return;
-        o.season.items.push({ id: it.id, n: str(it.n, 50), img: /^[a-z0-9_\-\/]+\.(png|webp|jpg)$/i.test(String(it.img || '')) ? it.img : '', price: num(it.price),
+        o.season.items.push({ id: it.id, n: str(it.n, 50), g: str(it.g, 50), img: /^[a-z0-9_\-\/]+\.(png|webp|jpg)$/i.test(String(it.img || '')) ? it.img : '', price: it.price == null ? null : num(it.price),
           stock: it.stock == null ? null : Math.max(0, num(it.stock)), left: it.left == null ? null : Math.max(0, num(it.left)), tag: str(it.tag, 24) });
       });
     }
@@ -51,6 +51,7 @@
     var S = DATA.season, own = [], fav = [];
     var cl = ctx.p && ctx.p.cl; if (cl && Array.isArray(cl.own)) own = cl.own; if (cl && Array.isArray(cl.fav)) fav = cl.fav;
     var soon = !S || !S.items.length || (S.from != null && S.from > etDay(Date.now()));
+    var sealed = !S || !S.items.length;
 
     var intro = h('div', 'clintro');
     add(intro, h('p', null, 'Each season brings a new set of limited collectibles from the shop. Buy them on stream and they stay in your case for good.'));
@@ -87,7 +88,7 @@
       var br = h('div', 'clbanr'); add(br, h('b', null, opensLine(S)), h('span', null, 'Prices in ' + DATA.currency));
       add(ban, bl, br); shop.appendChild(ban);
       var grid = h('div', 'clgrid');
-      if (soon) {
+      if (sealed) {
         var tags = ['Limited', '', 'Very rare', '', 'Limited', ''];
         for (var k = 0; k < S.teasers; k++) {
           var c = h('div', 'clcard sealed');
@@ -102,13 +103,20 @@
       } else {
         S.items.forEach(function (it) {
           var c = h('div', 'clcard');
-          var art = h('div', 'clcart'); if (it.img) { var im = h('img'); im.src = ctx.site + it.img; im.alt = ''; art.appendChild(im); }
+          var art = h('div', 'clcart'); if (it.img) { var im = h('img'); im.src = ctx.site + it.img; im.alt = ''; im.loading = 'lazy'; art.appendChild(im); }
           if (it.tag) art.appendChild(h('span', 'cltag', it.tag));
+          /* prices and stock stay hidden until they're published (no price in the data yet) */
+          if (it.price == null) {
+            var hp = h('div', 'clprice'); add(hp, coin(ctx), h('b', 'blur', '?,???'), h('small', null, DATA.currency));
+            var hs = h('div', 'clstock'); add(hs, h('span', null, 'Stock'), h('b', null, S.from != null ? 'Revealed ' + dayText(S.from) : 'To be revealed'));
+            add(c, art, h('div', 'clcn', it.n), it.g ? h('div', 'clcg', it.g) : null, hp, hs);
+            grid.appendChild(c); return;
+          }
           var pr = h('div', 'clprice'); add(pr, coin(ctx), h('b', null, fmt(it.price)), h('small', null, DATA.currency));
           var st = h('div', 'clstock'), out = it.left === 0;
           add(st, h('span', null, 'Stock'), h('b', out ? 'out' : '', it.stock == null ? 'Unlimited' : out ? 'Sold out' : fmt(it.left != null ? it.left : it.stock) + ' of ' + fmt(it.stock) + ' left'));
           var bar = h('div', 'clbar'); var fill = h('i'); if (it.stock) fill.style.width = Math.round(100 * (it.left != null ? it.left : it.stock) / it.stock) + '%'; bar.appendChild(fill);
-          add(c, art, h('div', 'clcn', it.n), pr, st, it.stock ? bar : null);
+          add(c, art, h('div', 'clcn', it.n), it.g ? h('div', 'clcg', it.g) : null, pr, st, it.stock ? bar : null);
           grid.appendChild(c);
         });
       }

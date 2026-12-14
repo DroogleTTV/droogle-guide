@@ -63,6 +63,7 @@
 .twm .cltag:where(:not(:empty)){box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .twm .clcard:nth-child(3n) .cltag{color:#3a0a26;background:var(--rare)}
 .twm .clcn{margin:6px 2px 4px;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.twm .clcg{margin:-3px 2px 5px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .twm .clcard.sealed .clcn{color:var(--muted);font-weight:600}
 .twm .clprice{display:flex;align-items:center;gap:5px;margin:0 2px}
 .twm .clcoin{width:16px;height:16px;object-fit:contain}

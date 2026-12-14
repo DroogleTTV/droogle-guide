@@ -1,13 +1,86 @@
 {
-"v":1,
-"currency":"Gil",
-"season":{
-"id":"s1",
-"n":"Season 1",
-"theme":"",
-"from":"2027-01-01",
-"to":"2027-03-31",
-"teasers":6,
-"items":[]
+"v": 1,
+"currency": "Gil",
+"season": {
+"id": "s1",
+"n": "Season 01",
+"theme": "The Legend of Zelda",
+"from": "2027-01-01",
+"to": "2027-03-31",
+"teasers": 6,
+"items": [
+{
+"id": "korok_seed",
+"n": "Korok Seed",
+"g": "Breath of the Wild",
+"img": "me/img/coll/s1/korok_seed.webp"
+},
+{
+"id": "cucco",
+"n": "Cucco",
+"g": "Zelda series",
+"img": "me/img/coll/s1/cucco.webp"
+},
+{
+"id": "heart_container",
+"n": "Heart Container",
+"g": "Zelda series",
+"img": "me/img/coll/s1/heart_container.webp"
+},
+{
+"id": "bottled_fairy",
+"n": "Bottled Fairy",
+"g": "Zelda series",
+"img": "me/img/coll/s1/bottled_fairy.webp"
+},
+{
+"id": "hookshot",
+"n": "Hookshot",
+"g": "Ocarina of Time",
+"img": "me/img/coll/s1/hookshot.webp"
+},
+{
+"id": "sheikah_slate",
+"n": "Sheikah Slate",
+"g": "Breath of the Wild",
+"img": "me/img/coll/s1/sheikah_slate.webp"
+},
+{
+"id": "hylian_shield",
+"n": "Hylian Shield",
+"g": "Zelda series",
+"img": "me/img/coll/s1/hylian_shield.webp"
+},
+{
+"id": "wind_waker",
+"n": "Wind Waker",
+"g": "The Wind Waker",
+"img": "me/img/coll/s1/wind_waker.webp"
+},
+{
+"id": "ocarina_of_time",
+"n": "Ocarina of Time",
+"g": "Ocarina of Time",
+"img": "me/img/coll/s1/ocarina_of_time.webp"
+},
+{
+"id": "majoras_mask",
+"n": "Majora’s Mask",
+"g": "Majora’s Mask",
+"img": "me/img/coll/s1/majoras_mask.webp"
+},
+{
+"id": "master_sword",
+"n": "Master Sword",
+"g": "Zelda series",
+"img": "me/img/coll/s1/master_sword.webp"
+},
+{
+"id": "triforce",
+"n": "The Triforce",
+"g": "Zelda series",
+"img": "me/img/coll/s1/triforce.webp"
+}
+]
 }
 }
