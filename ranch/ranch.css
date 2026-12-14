@@ -129,6 +129,8 @@
 .rn-born .rntag{color:#ff9fd2;border-color:#9b3f73}
 .rn-duel .rntag{color:#ff9aa4;border-color:#8f3340}
 .rn-gift .rntag{color:#9fe7a5;border-color:#3d7f44}
+.rn-rare{border-color:#7a6424}
+.rnhd .rntag-rare{color:#ffe08a;border-color:#b8902a;background:rgba(255,206,84,.1)}
 .rntx{margin:2px 0 0;font-size:13.5px}
 
 @media (max-width:720px){

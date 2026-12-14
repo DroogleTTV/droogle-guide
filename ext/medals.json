@@ -679,6 +679,19 @@
 ]
 },
 {
+"id":"greenthumb",
+"c":"choco",
+"t":"b",
+"n":"Green Thumb",
+"d":"Feed your chocobos 15 greens in one week",
+"r":[
+[
+"choco_greens_week",
+15
+]
+]
+},
+{
 "id":"qbfirst",
 "c":"qb",
 "t":"b",
@@ -883,6 +896,33 @@
 [
 "qb_rank",
 13
+]
+]
+},
+{
+"id":"openinghand",
+"c":"qb",
+"t":"b",
+"n":"Opening Hand",
+"d":"Open a Queen’s Blood Starter Pack",
+"r":[
+[
+"qb_starter",
+1
+]
+],
+"paid":1
+},
+{
+"id":"triplethreat",
+"c":"qb",
+"t":"s",
+"n":"Triple Threat",
+"d":"Pull more than you paid for in Queen’s Blood",
+"r":[
+[
+"qb_triple",
+1
 ]
 ]
 },
@@ -4327,5 +4367,5 @@
 "s":1
 }
 ],
-"max":1854
+"max":1859
 }

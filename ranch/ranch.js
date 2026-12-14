@@ -212,6 +212,7 @@
     gift: function (f) { return [f[6], ' gave ', f[3] === 'Unnamed' ? 'a ' + f[4] + ' ' + f[5] + ' chocobo' : f[3] + ' (a ' + f[4] + ' ' + f[5] + ' chocobo)', ' to ', f[2]]; }
   };
   var NICON = { catch: 'Caught', born: 'Hatched', race: 'Race win', duel: 'Duel', gift: 'Gift' };
+  var RARE = ['Blue', 'Green', 'Black', 'Gold'];   // rare hatch tag (2026-12-14)
   function when(t) {
     var d = new Date(String(t).replace(' ', 'T')); if (isNaN(d)) return '';
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -230,7 +231,9 @@
         var isName = (i === 0) || (f[1] === 'duel' && i === 4) || (f[1] === 'gift' && i === 4);
         tx.appendChild(isName ? ownerLink(p) : document.createTextNode(p));
       });
-      add(li, sprite(color, 'rmini'), add(h('div', 'rnb'), add(h('div', 'rnhd'), h('span', 'rntag', NICON[f[1]]), h('time', null, when(f[0]))), tx));
+      var hd = add(h('div', 'rnhd'), h('span', 'rntag', NICON[f[1]]));
+      if (f[1] === 'born' && RARE.indexOf(f[3]) >= 0) { li.className += ' rn-rare'; hd.appendChild(h('span', 'rntag rntag-rare', 'Rare hatch')); }
+      add(li, sprite(color, 'rmini'), add(h('div', 'rnb'), add(hd, h('time', null, when(f[0]))), tx));
       ul.appendChild(li);
     });
     if (!ul.children.length) ul.appendChild(h('li', 'rnone', 'No ranch news yet.'));
