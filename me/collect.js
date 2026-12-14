@@ -44,7 +44,7 @@
     var stage = h('div', 'clstage');
     if (piece) { var im = h('img', 'clart'); im.src = piece.src; im.alt = piece.n; stage.appendChild(im); }
     else stage.appendChild(h('span', 'clghost', '?'));
-    add(p, h('i', 'clbeam'), stage, h('i', 'clplinth'));
+    add(p, h('i', 'clwash'), h('i', 'clbeam'), h('i', 'clfix'), stage, add(h('div', 'clbase'), h('i', 'clpool'), h('i', 'clplinth')));
     return p;
   }
   function seasonDates(S) { return S.from != null && S.to != null ? dayText(S.from) + ' – ' + dayText(S.to, true) : ''; }
@@ -72,7 +72,10 @@
     add(top, add(h('div', 'clcabt'), h('b', null, 'Display Case'), h('small', null, own.length ? 'your favorites' : 'your favorites will stand here')), h('span', 'clopen', 'Open case ›'));
     var row = h('div', 'clrow');
     for (var i = 0; i < 3; i++) row.appendChild(pedestal(null, i === 1 ? 'mid' : ''));
-    add(cab, top, row, h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1'));
+    /* the vitrine: back wall, ceiling track with spotlights, glossy floor, and the front glass with its glare */
+    var vit = h('div', 'clvit');
+    add(vit, h('i', 'cltrack'), row, h('i', 'clfloor'), add(h('i', 'clpane'), h('i', 'clglare')));
+    add(cab, top, vit, h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1'));
     sec.appendChild(cab);
     box.appendChild(sec);
 
