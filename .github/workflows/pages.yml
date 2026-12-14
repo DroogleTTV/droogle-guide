@@ -2,6 +2,7 @@
 # The site is this branch (main) plus the live data files from the quest-data branch, copied into /data/
 # (quest_state.json, qb_top.json, medal_rarity.json, profiles/*.json). The stream PC's Quest Engine pushes those
 # files to quest-data; a small workflow on that branch starts this one after every push.
+# 2026-12-14: Pages kept serving the 04:04 UTC copy although later same-SHA deploys reported success; a new main commit is the test.
 name: Publish Dashboard
 on:
   push:
