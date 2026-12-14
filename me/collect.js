@@ -38,7 +38,7 @@
   }
 
   /* ---------- pieces ---------- */
-  function coin(ctx) { var im = h('img', 'clcoin'); im.src = ctx.site + 'img/ic_gil.png'; im.alt = ''; return im; }
+  function coin(ctx) { var im = h('img', 'clcoin'); im.src = ctx.site + 'img/gil_coin.png'; im.alt = ''; return im; }
   function pedestal(piece, size) {
     var p = h('div', 'clped' + (size ? ' ' + size : '') + (piece ? ' has' : ''));
     var stage = h('div', 'clstage');
