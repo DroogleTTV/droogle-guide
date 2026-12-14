@@ -40,48 +40,6 @@
   transform:translateX(-6%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
 .twm .clcab:hover .clglare,.twm .clcab:focus-visible .clglare{transform:translateX(6%)}
 
-/* a pedestal: ceiling spotlight, a cone of light with soft edges, a warm wash on the wall, the piece, and a lit column */
-.twm .clped{position:relative;display:flex;flex-direction:column;align-items:center;width:30%;max-width:132px;padding-top:12px}
-.twm .clfix{position:absolute;top:3px;left:50%;z-index:2;width:20px;height:9px;transform:translateX(-50%);border-radius:2px 2px 7px 7px;
-  background:linear-gradient(90deg,#14171f,#4a505e 40%,#262a35 70%,#101219);box-shadow:0 1px 2px rgba(0,0,0,.6)}
-.twm .clfix::after{content:"";position:absolute;left:4px;right:4px;bottom:-2px;height:3px;border-radius:50%;background:#fff7e2;
-  box-shadow:0 0 4px 1px #fff1c9,0 0 12px 4px rgba(255,214,140,.55),0 0 26px 8px rgba(255,200,120,.18)}
-.twm .clbeam{position:absolute;top:12px;bottom:6px;left:50%;width:150%;transform:translateX(-50%);pointer-events:none;filter:blur(5px);mix-blend-mode:screen}
-.twm .clbeam::before,.twm .clbeam::after{content:"";position:absolute;inset:0}
-.twm .clbeam::before{clip-path:polygon(45% 0,55% 0,94% 100%,6% 100%);
-  background:linear-gradient(180deg,rgba(255,226,165,.30) 0%,rgba(255,220,155,.12) 45%,rgba(255,214,145,.05) 85%,rgba(255,214,145,.10) 100%)}
-.twm .clbeam::after{clip-path:polygon(47.5% 0,52.5% 0,72% 100%,28% 100%);
-  background:linear-gradient(180deg,rgba(255,240,205,.28),rgba(255,230,180,.06) 70%,transparent)}
-.twm .clwash{position:absolute;left:50%;top:20%;width:150%;height:80%;transform:translateX(-50%);pointer-events:none;
-  background:radial-gradient(50% 55% at 50% 72%,rgba(255,206,130,.13),transparent 72%)}
-.twm .clstage{position:relative;display:grid;place-items:center;width:100%;flex:1;min-height:80px}
-.twm .clghost{font:40px/1 Pixel,monospace;color:rgba(255,240,210,.2);text-shadow:0 0 1px rgba(255,240,210,.25),0 0 16px rgba(255,214,140,.25)}
-.twm .clart{max-width:86%;max-height:88%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
-
-/* the column: lit top face with a brass rim, a rounded body shaded like a cylinder, a pool of light and a shadow on the floor */
-.twm .clbase{position:relative;display:flex;justify-content:center;width:100%;padding-top:7px}
-.twm .clpool{position:absolute;left:50%;bottom:-9px;width:120%;height:22px;transform:translateX(-50%);border-radius:50%;
-  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.6) 0 28%,rgba(255,206,130,.10) 46%,transparent 72%)}
-.twm .clplinth{--ph:14px;position:relative;display:block;width:76%;height:var(--ph);border-radius:0 0 50% 50% / 0 0 7px 7px;
-  background:linear-gradient(90deg,#060b17 0%,#1d2b4b 18%,#3c5182 38%,#2a3b63 55%,#121c35 80%,#050a15 100%)}
-.twm .clplinth::before{content:"";position:absolute;left:0;right:0;top:-7px;height:14px;border-radius:50%;
-  background:radial-gradient(48% 58% at 50% 46%,#fff5dc 0%,#d9c08a 16%,#5f6f93 46%,#26355a 78%,#18223d 100%);
-  box-shadow:0 0 0 1.5px #9a7024,0 0 0 2.5px rgba(240,200,120,.55),inset 0 -1px 1px rgba(0,0,0,.5)}
-.twm .clplinth::after{content:"";position:absolute;left:0;right:0;top:3px;height:3px;
-  background:linear-gradient(90deg,#3d2a08,#8a6420 22%,#f0cf86 40%,#b48633 58%,#4a330b 85%,#2a1d06)}
-.twm .clped.mid .clplinth{--ph:26px}
-
-.twm .clped.sm{width:100%;max-width:none;padding-top:0}
-.twm .clped.sm .clfix,.twm .clped.sm .clwash{display:none}
-.twm .clped.sm .clbeam{top:0;filter:blur(3px)}
-.twm .clped.sm .clstage{flex:none;height:58px;min-height:0}
-.twm .clped.sm .clghost{font-size:28px}
-.twm .clped.sm .clbase{padding-top:5px}
-.twm .clped.sm .clplinth{--ph:8px;width:66%}
-.twm .clped.sm .clplinth::before{top:-5px;height:10px}
-.twm .clped.sm .clplinth::after{top:2px;height:2px}
-.twm .clped.sm .clpool{bottom:-6px;height:14px}
-
 /* ---- Seasonal Shop ---- */
 .twm .clban{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:12px;
   background:linear-gradient(90deg,rgba(37,214,200,.14),rgba(37,214,200,.02) 60%),var(--panel);border:1px solid var(--line2);border-left:3px solid var(--teal)}
@@ -130,27 +88,35 @@
 .twm .clback:hover{border-color:var(--teal)}
 .twm .clback:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .twm .clcbar span{font-size:12px;color:var(--muted)}
-.twm .clcase{position:relative;padding:12px 10px 10px;border-radius:16px;border:1px solid #3a4f7c;
-  background:radial-gradient(120% 40% at 50% 0,rgba(255,206,110,.16),transparent 70%),linear-gradient(180deg,#14213f,#0a1226);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.35)}
-.twm .clshelf{position:relative;padding:8px 6px 14px;margin-bottom:12px}
-.twm .clshelf:last-child{margin-bottom:0}
-.twm .clshelf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;border-radius:3px;
-  background:linear-gradient(180deg,rgba(190,220,255,.30),rgba(120,160,220,.10));box-shadow:0 6px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
-.twm .clplate{display:inline-flex;align-items:baseline;gap:8px;padding:4px 10px;margin:0 0 8px 2px;border-radius:6px;
-  background:linear-gradient(180deg,#e7bb5c,#a9761f);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 4px rgba(0,0,0,.4)}
-.twm .clplate b{font:14px/1 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.04em;color:#2b1b02}
+.twm .clcwrap{container-type:inline-size}
+/* the window: same depth, glass and gold bezel as the Display Case, any height (9-slice bezel) */
+.twm .clwin{position:relative;isolation:isolate;border-radius:1.6cqw;overflow:hidden;padding:2.6cqw 2.6cqw 2.4cqw;
+  background:#060c1a;box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.5)}
+.twm .clwin .clglare{transform:translateX(0)}
+.twm .clframe9{position:absolute;inset:0;z-index:6;pointer-events:none;border:10.08cqw solid transparent;
+  border-image:url("img/case_frame9.webp") 150 stretch;filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.55))}
+.twm .clacc{position:absolute;left:50%;z-index:7;width:16.12cqw;aspect-ratio:480/130;transform:translateX(-50%);pointer-events:none;background:center/100% 100% no-repeat}
+.twm .clacc.top{top:0;background-image:url("img/case_accent_top.webp")}
+.twm .clacc.bot{bottom:0;background-image:url("img/case_accent_bot.webp")}
+.twm .clshelfimg{position:relative;aspect-ratio:4/1;container-type:inline-size;
+  background:#0b1530 image-set(url("img/case_shelf_800.jpg") 1x,url("img/case_shelf_1600.jpg") 2x) center/cover no-repeat}
+.twm .clshelfimg .clspot{width:19%;height:64%;padding-bottom:0}
+.twm .clshelfimg.off{filter:brightness(.3) saturate(.45)}
+/* a brass plaque names each season's shelves */
+.twm .clplaq{position:relative;z-index:1;display:flex;justify-content:center;padding:2.2cqw 0 1.8cqw;
+  background:linear-gradient(180deg,#081126,#0b1633)}
+.twm .clplaq.first{padding-top:2.2cqw}
+.twm .clplate{display:inline-flex;align-items:baseline;gap:8px;padding:5px 14px;border-radius:6px;
+  background:linear-gradient(180deg,#f1d08a 0%,#d9a441 48%,#a8761f 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 0 0 1px #5a3d0c,0 3px 8px rgba(0,0,0,.55)}
+.twm .clplate b{font:15px/1 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.04em;color:#2b1b02}
 .twm .clplate span{font-size:11px;font-weight:600;color:#3d2705}
-.twm .clslots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
-.twm .clshelf.future{opacity:.55}
-.twm .clshelf.future .clplate{background:linear-gradient(180deg,#5b6b8f,#34405e);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-.twm .clshelf.future .clplate b,.twm .clshelf.future .clplate span{color:#e6ecf8}
+.twm .clplaq.future .clplate{background:linear-gradient(180deg,#6b7896,#3a4562);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px #1c2438,0 3px 8px rgba(0,0,0,.55)}
+.twm .clplaq.future .clplate b,.twm .clplaq.future .clplate span{color:#e6ecf8}
 .twm .clnote{margin:10px 4px 2px;font-size:12px;color:var(--muted);text-align:center}
 .twm .clnote:empty{display:none}
 
 @media (max-width:430px){
   .twm .clgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .twm .clslots{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .twm .clstage{min-height:66px}
 }
 @media (prefers-reduced-motion:reduce){.twm .clcab,.twm .clglare{transition:none}.twm .clcab:hover .clglare{transform:translateX(-6%)}}

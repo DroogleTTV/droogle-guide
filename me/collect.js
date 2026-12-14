@@ -39,14 +39,6 @@
 
   /* ---------- pieces ---------- */
   function coin(ctx) { var im = h('img', 'clcoin'); im.src = ctx.site + 'img/gil_coin.png'; im.alt = ''; return im; }
-  function pedestal(piece, size) {
-    var p = h('div', 'clped' + (size ? ' ' + size : '') + (piece ? ' has' : ''));
-    var stage = h('div', 'clstage');
-    if (piece) { var im = h('img', 'clart'); im.src = piece.src; im.alt = piece.n; stage.appendChild(im); }
-    else stage.appendChild(h('span', 'clghost', '?'));
-    add(p, h('i', 'clwash'), h('i', 'clbeam'), h('i', 'clfix'), stage, add(h('div', 'clbase'), h('i', 'clpool'), h('i', 'clplinth')));
-    return p;
-  }
   function seasonDates(S) { return S.from != null && S.to != null ? dayText(S.from) + ' – ' + dayText(S.to, true) : ''; }
   function opensLine(S) {
     if (S.from == null) return 'Opening soon';
@@ -145,21 +137,38 @@
     back.addEventListener('click', function () { VIEW = 'home'; ctx.redraw(); });
     add(bar, back, h('span', null, own.length + ' collected'));
     box.appendChild(bar);
-    var sec = h('section', 'msec clsec');
+    var sec = h('section', 'msec clsec clcwrap');
     var hd = h('div', 'mh'); add(hd, h('h3', null, 'Collectible Case'), h('span', null, 'every piece you own, season by season')); sec.appendChild(hd);
-    var cabinet = h('div', 'clcase');
-    if (S) {
-      var shelf = h('div', 'clshelf');
-      var plate = h('div', 'clplate'); add(plate, h('b', null, S.n), h('span', null, S.theme || seasonDates(S)));
-      var slots = h('div', 'clslots'), n = S.items.length || 8;
-      for (var i = 0; i < n; i++) slots.appendChild(pedestal(null, 'sm'));
-      add(shelf, plate, slots, h('i', 'clglass'));
-      cabinet.appendChild(shelf);
+
+    /* the same kind of window as the Display Case, as tall as it needs: a brass plaque per season,
+       then shelves of four lit pedestals (me/img/case_shelf_*.jpg). SHELF = pedestal centres (x %), top (y %). */
+    var SHELF = [13.4, 37.5, 62.5, 86.6], TOP = 79.5;
+    var win = h('div', 'clwin');
+    function plaque(title, sub, cls) {
+      var row = h('div', 'clplaq' + (cls ? ' ' + cls : ''));
+      add(row, add(h('div', 'clplate'), h('b', null, title), sub ? h('span', null, sub) : null));
+      return row;
     }
-    var nextShelf = h('div', 'clshelf future');
-    add(nextShelf, add(h('div', 'clplate'), h('b', null, 'Future seasons'), h('span', null, 'a new shelf every season')), h('i', 'clglass'));
-    cabinet.appendChild(nextShelf);
-    sec.appendChild(cabinet);
+    function shelf(pieces, off) {
+      var row = h('div', 'clshelfimg' + (off ? ' off' : ''));
+      for (var k = 0; k < 4; k++) {
+        var spot = h('div', 'clspot');
+        spot.style.left = SHELF[k] + '%'; spot.style.bottom = (100 - TOP) + '%';
+        var it = pieces[k];
+        if (it && it.img && own.indexOf(it.id) >= 0) { var im = h('img'); im.src = ctx.site + it.img; im.alt = it.n || ''; im.title = it.n || ''; spot.appendChild(im); }
+        row.appendChild(spot);
+      }
+      return row;
+    }
+    if (S) {
+      win.appendChild(plaque(S.n, S.theme || seasonDates(S), 'first'));
+      var n = S.items.length || 12;
+      for (var i = 0; i < n; i += 4) win.appendChild(shelf(S.items.slice(i, i + 4), false));
+    }
+    win.appendChild(plaque('Future seasons', 'a new shelf every season', 'future' + (S ? '' : ' first')));
+    win.appendChild(shelf([], true));
+    add(win, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe9'), h('i', 'clacc top'), h('i', 'clacc bot'));
+    sec.appendChild(win);
     sec.appendChild(h('p', 'clnote', own.length ? '' : 'Your case is empty for now. The first collectibles go on sale when ' + (S ? S.n + ' opens' + (S.from != null ? ' on ' + dayText(S.from, true) : '') : 'the first season opens') + '.'));
     box.appendChild(sec);
   }
