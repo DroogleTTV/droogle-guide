@@ -58,16 +58,16 @@
 "img": "me/img/coll/s1/wind_waker.webp"
 },
 {
-"id": "ocarina_of_time",
-"n": "Ocarina of Time",
-"g": "Ocarina of Time",
-"img": "me/img/coll/s1/ocarina_of_time.webp"
-},
-{
 "id": "majoras_mask",
 "n": "Majora’s Mask",
 "g": "Majora’s Mask",
 "img": "me/img/coll/s1/majoras_mask.webp"
+},
+{
+"id": "ocarina_of_time",
+"n": "Ocarina of Time",
+"g": "Ocarina of Time",
+"img": "me/img/coll/s1/ocarina_of_time.webp"
 },
 {
 "id": "master_sword",
