@@ -81,7 +81,7 @@
       spot.style.left = SPOTS[i][0] + '%'; spot.style.bottom = (100 - SPOTS[i][1]) + '%';
       vit.appendChild(spot);
     }
-    add(vit, add(h('i', 'clpane'), h('i', 'clglare')));
+    add(vit, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe'));
     add(sec, top, cab, h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1'));
     box.appendChild(sec);
 

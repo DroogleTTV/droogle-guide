@@ -14,12 +14,14 @@
 
 /* the window: the case art (Creative Claw, 2026-12-14) behind a thin brass bezel, with the page's rounded corners */
 .twm .clcab{position:relative;isolation:isolate;display:block;width:100%;padding:0;margin:0;border:0;cursor:pointer;color:inherit;font:inherit;
-  aspect-ratio:3061/1312;border-radius:16px;overflow:hidden;container-type:inline-size;
+  aspect-ratio:3061/1312;border-radius:1.5cqw;overflow:hidden;container-type:inline-size;
   background:#070d1d image-set(url("img/display_case_800.jpg") 1x,url("img/display_case_1600.jpg") 2x) center/cover no-repeat;
-  box-shadow:0 0 0 1px #1a1206,0 0 0 2.5px #9a7024,0 0 0 3.5px rgba(240,200,120,.35),0 1px 0 4px rgba(255,255,255,.04);
-  transition:filter .4s,box-shadow .3s}
-.twm .clcab:hover,.twm .clcab:focus-visible{filter:brightness(1.07) saturate(1.05);
-  box-shadow:0 0 0 1px #1a1206,0 0 0 2.5px #c9973c,0 0 0 3.5px rgba(255,214,140,.6),0 0 18px 2px rgba(217,164,65,.25)}
+  box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.5);transition:filter .4s,box-shadow .3s}
+.twm .clcab:hover,.twm .clcab:focus-visible{filter:brightness(1.07) saturate(1.05);box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 22px 2px rgba(217,164,65,.28)}
+/* the ornate gold art-deco bezel (Creative Claw art, transparent PNG stretched to the window) */
+.twm .clframe{position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:image-set(url("img/display_frame_800.webp") 1x,url("img/display_frame_1600.webp") 2x) center/100% 100% no-repeat;
+  filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.55))}
 .twm .clcab:focus-visible{outline:2px solid var(--teal);outline-offset:5px}
 .twm .clspot{position:absolute;z-index:1;width:21%;height:54%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.4%}
 .twm .clspot.mid{height:49%}
@@ -29,8 +31,8 @@
    a lit lower lip), and the front pane carries a sheen and a glare that drifts on hover */
 .twm .clpane{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit;
   background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 14%),radial-gradient(80% 60% at 100% 0%,rgba(37,214,200,.05),transparent 60%);
-  box-shadow:inset 0 10px 16px -4px rgba(0,0,0,.75),inset 8px 0 14px -6px rgba(0,0,0,.6),inset -8px 0 14px -6px rgba(0,0,0,.6),
-    inset 0 -6px 10px -6px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 1px rgba(255,255,255,.06)}
+  box-shadow:inset 0 3.6cqw 3cqw -2cqw rgba(0,0,0,.7),inset 2.6cqw 0 2.6cqw -2cqw rgba(0,0,0,.55),inset -2.6cqw 0 2.6cqw -2cqw rgba(0,0,0,.55),
+    inset 0 -2.6cqw 2.4cqw -2cqw rgba(0,0,0,.6)}
 .twm .clglare{position:absolute;top:-20%;bottom:-20%;left:-30%;width:160%;opacity:.8;
   background:
     linear-gradient(105deg,transparent 0 46%,rgba(255,255,255,.05) 50%,rgba(255,255,255,.015) 56%,transparent 60%),
