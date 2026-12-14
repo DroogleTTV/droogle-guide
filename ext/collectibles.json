@@ -1,0 +1,13 @@
+{
+"v":1,
+"currency":"Gil",
+"season":{
+"id":"s1",
+"n":"Season 1",
+"theme":"",
+"from":"2027-01-01",
+"to":"2027-03-31",
+"teasers":6,
+"items":[]
+}
+}
