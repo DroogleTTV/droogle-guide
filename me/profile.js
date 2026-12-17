@@ -560,7 +560,7 @@
         pop.appendChild(h('p', 'actsub', 'Points:'));
       }
       actHowSmall(pop);
-      pop.appendChild(h('p', 'actfoot', 'Top 3 each season win prizes · !topscore for the top 10'));
+      pop.appendChild(h('p', 'actfoot', 'Type !topscore in chat for the top 10'));
       st.appendChild(pop); btn.setAttribute('aria-expanded', 'true'); try { x.focus({ preventScroll: true }); pop.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
       function close() { if (pop.parentNode) pop.remove(); btn.setAttribute('aria-expanded', 'false'); off(); }
       function onDoc(e) { if (!pop.contains(e.target) && e.target !== btn) close(); }
