@@ -251,6 +251,12 @@
       var x = P.i.filter(function (y) { return y[0].toLowerCase() === name.toLowerCase(); })[0];
       if (x) x[1] += q; else P.i.push([name, q]);
     }
+    /* take a finished order's cost off the Gil shown, so it's right until the next profile update brings the exact figure (Andrew 2026-12-17 10:12) */
+    function spendGil(P, amt) {
+      if (!P || !(amt > 0)) return;
+      if (P.p != null) P.p = Math.max(0, P.p - amt);
+      if (P.g != null) P.g = Math.max(0, P.g - amt);   /* nuts and Gil are one purse (GilSync) */
+    }
     var CART = null;   /* the "Buy all" request while it's being sent, or its error (Andrew 2026-12-17 02:12) */
     function cartBuy(lines, P) {
       if (CART && CART.st === 'send') return;
@@ -259,7 +265,7 @@
         CART = null;
         (j.orders || []).forEach(function (o) {
           var l = lines.filter(function (x) { return x.it.id === o.item; })[0]; if (!l) return;
-          QTY[o.item] = 0; track('s:' + o.item, o.id, function () { bumpInv(P, l.it.n, l.q); });
+          QTY[o.item] = 0; track('s:' + o.item, o.id, function () { bumpInv(P, l.it.n, l.q); spendGil(P, l.q * l.it.p); });
         });
         redraw();
       }, function (e) { CART = { st: 'fail', msg: errText(e) }; redraw(); });
@@ -877,7 +883,7 @@
         add(qt, mi, qv, pl);
         var buy = h('button', 'shopbuy', busy ? 'Buying…' : 'Buy for ' + fmt(n * it.p)); buy.type = 'button'; buy.disabled = busy;
         buy.setAttribute('aria-label', 'Buy ' + n + ' ' + it.n + ' for ' + fmt(n * it.p) + ' Gil');
-        buy.addEventListener('click', function () { QTY[it.id] = 0; order(key, 'shop', it.id, n, function () { bumpInv(P, it.n, n); }); });
+        buy.addEventListener('click', function () { QTY[it.id] = 0; order(key, 'shop', it.id, n, function () { bumpInv(P, it.n, n); spendGil(P, n * it.p); }); });
         add(row, ic, nm, pr, qt, buy, ordLine(key));
         list.appendChild(row);
       });
@@ -902,7 +908,7 @@
       applyQ();
       box.appendChild(sec);
       if (SHOPFOC) { try { si.focus({ preventScroll: true }); si.setSelectionRange(SHOPFOC[0], SHOPFOC[1]); } catch (e) {} SHOPFOC = null; }
-      box.appendChild(h('p', CLS.foot || 'foot', 'Your Gil above is from your last profile update. Type !inventory in chat for your exact Gil and items.'));
+      box.appendChild(h('p', CLS.foot || 'foot', 'Your Gil above is from your last profile update, minus what you’ve bought here since. Type !inventory in chat for your exact Gil and items.'));
     }
     /* the medal's description in a small popup over it while it's highlighted (hover, keyboard focus, or just tapped; Andrew 2026-12-17 09:14) */
     var PKTIP = null;
@@ -986,7 +992,7 @@
       if (MEVIEW === 'collect' && cfg.collect && window.DroogleCollect) {
         if (API) { loadShop(); loadMine(); }
         window.DroogleCollect.draw(box, { site: SITE, p: P, api: !!API, live: SHOP && SHOP.season, favs: myFavs(P),
-          buy: API ? function (id, onOk) { order('c:' + id, 'collect', id, 1, function () { if (P) { if (!P.cl) P.cl = { own: [], fav: [] }; if (P.cl.own.indexOf(id) < 0) P.cl.own.push(id); } if (onOk) onOk(); }); } : null,
+          buy: API ? function (id, onOk) { var cp = SHOP && SHOP.season && SHOP.season.items[id] ? SHOP.season.items[id].price : 0; order('c:' + id, 'collect', id, 1, function () { spendGil(P, cp); if (P) { if (!P.cl) P.cl = { own: [], fav: [] }; if (P.cl.own.indexOf(id) < 0) P.cl.own.push(id); } if (onOk) onOk(); }); } : null,
           ord: function (id) { return ordLine('c:' + id); }, busy: function (id) { var o = ORD['c:' + id]; return !!o && (o.st === 'send' || o.st === 'wait'); },
           saveFavs: API ? function (ids) { return apiReq('POST', '/v1/picks', { favs: ids }).then(function () { if (!MINE) MINE = { medals: null, favs: null }; MINE.favs = ids.slice(); }); } : null,
           redraw: function () { redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0; } });
