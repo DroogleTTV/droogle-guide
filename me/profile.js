@@ -188,7 +188,8 @@
        Orders queue on the server; the Quest Engine on Droogle's PC does the purchase (Gil, stock, inventory) and answers. */
     var API = cfg.api || null, SHOP = null, SHOPAT = 0, MINE = null, ORD = {}, QTY = {}, PICK = null, PICKMSG = '';
     var SHOPQ = '', SHOPFOC = null, ITEMD = null;
-    var INV = null, INVAT = 0;   /* live Gil + item counts from Droogle's stream PC (inventory.ini), newer than the 20-minute profile (Andrew 2026-12-17 11:03) */   /* ITEMD: item id → what it does, from ext/items.json (Andrew 2026-12-17 10:02) */   /* Item Shop search text (kept through redraws) and the caret to restore if a redraw lands mid-typing (Andrew 2026-12-17 10:01) */
+    var INV = null, INVAT = 0;
+    var SHOPMODE = 'buy', SQTY = {}, SELLCONF = null;   /* Item Shop: Buy or Sell (sell back at half the regular price; Andrew 2026-12-17 11:34) */   /* live Gil + item counts from Droogle's stream PC (inventory.ini), newer than the 20-minute profile (Andrew 2026-12-17 11:03) */   /* ITEMD: item id → what it does, from ext/items.json (Andrew 2026-12-17 10:02) */   /* Item Shop search text (kept through redraws) and the caret to restore if a redraw lands mid-typing (Andrew 2026-12-17 10:01) */
     function shopKey(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }   /* "Hi-Potion", "hi potion", "Maiden’s" all compare alike */
     function shopHit(name, q) { var k = shopKey(name); return String(q).toLowerCase().split(/\s+/).every(function (w) { w = shopKey(w); return !w || k.indexOf(w) >= 0; }); }
     function apiReq(method, path, body) {
@@ -203,7 +204,7 @@
     function validShop(d) {
       var o = { sale: !!(d && d.sale === 1), bot: !(d && d.bot === 0), items: [], season: null };   /* bot: Mog_B0T (Streamlabs Chatbot) is running; purchases need it (2026-12-17 10:45) */
       if (d && Array.isArray(d.items)) d.items.slice(0, 80).forEach(function (x) {
-        if (x && /^[a-z0-9_]{1,40}$/.test(String(x.id)) && typeof x.n === 'string' && num(x.p) > 0) o.items.push({ id: x.id, n: str(x.n, 40), p: num(x.p), b: num(x.b) || num(x.p) });
+        if (x && /^[a-z0-9_]{1,40}$/.test(String(x.id)) && typeof x.n === 'string' && num(x.p) > 0) o.items.push({ id: x.id, n: str(x.n, 40), p: num(x.p), b: num(x.b) || num(x.p), s: num(x.s) || Math.floor((num(x.b) || num(x.p)) / 2) });
       });
       if (d && d.season && Array.isArray(d.season.items)) {
         o.season = { id: str(d.season.id, 20), items: {} };
@@ -280,6 +281,7 @@
       }, function () { loadInv.busy = 0; });
     }
     function setGil(P, g) { if (P.p != null || P.g == null) P.p = g; if (P.g != null) P.g = g; }   /* the exact figure from the stream PC */
+    function gainGil(P, amt) { if (!P || !(amt > 0)) return; if (P.p != null) P.p += amt; if (P.g != null) P.g += amt; }   /* a sale, until the exact figure arrives */
     function spendGil(P, amt) {
       if (!P || !(amt > 0)) return;
       if (P.p != null) P.p = Math.max(0, P.p - amt);
@@ -300,7 +302,7 @@
     }
     function ordLine(key) {
       var o = ORD[key]; if (!o) return null;
-      var t = o.st === 'send' ? 'Sending your order…' : o.st === 'wait' ? (o.slow ? 'Waiting for Droogle’s stream PC. Orders go through while he’s live; if it isn’t picked up within 15 minutes it’s cancelled and nothing is charged.' : 'Buying…') : o.msg || (o.st === 'ok' ? 'Done!' : 'That didn’t go through.');
+      var t = o.st === 'send' ? 'Sending your order…' : o.st === 'wait' ? (o.slow ? 'Waiting for Droogle’s stream PC. Orders go through while he’s live; if it isn’t picked up within 15 minutes it’s cancelled and nothing is charged.' : key.charAt(0) === 'x' ? 'Selling…' : 'Buying…') : o.msg || (o.st === 'ok' ? 'Done!' : 'That didn’t go through.');
       var p = h('p', 'ordmsg ' + (o.st === 'ok' ? 'ok' : o.st === 'fail' ? 'bad' : 'busy'), t); p.setAttribute('role', 'status'); return p;
     }
     function myShowcase(P) { var x = MINE && MINE.medals ? MINE.medals : (P && P.sc ? P.sc : null); return x || []; }
@@ -350,7 +352,7 @@
     function setView(v, filter) {
       if (filter) MFILTER = filter;
       if (v === 'collect' && MEVIEW !== 'collect' && window.DroogleCollect) window.DroogleCollect.home();
-      if (v === 'shop' && MEVIEW !== 'shop') { SHOPQ = ''; loadInv(); }
+      if (v === 'shop' && MEVIEW !== 'shop') { SHOPQ = ''; SHOPMODE = 'buy'; SELLCONF = null; loadInv(); }
       if (MEVIEW !== v) { MEVIEW = v; if (v === 'profile' || v === 'medals' || v === 'collect') try { sessionStorage.setItem('droogleMeView', v); } catch (e) {} }
       redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0;
       if (MJUMP) {
@@ -868,9 +870,18 @@
       var sec = section('Item Shop', SHOP && SHOP.sale ? 'Sale on now!' : '', 'shopsec');
       if (!SHOP) { sec.appendChild(h('p', 'mempty', 'Loading the shop…')); box.appendChild(sec); return; }
       if (!SHOP.items.length) { sec.appendChild(h('p', 'mempty', 'The shop isn’t available right now. Try again later.')); box.appendChild(sec); return; }
-      sec.appendChild(h('p', 'shopnote', 'Items cost Gil, the same as the Item Shop redemption. Orders go through while Droogle is live.'));
+      var selling = SHOPMODE === 'sell';
+      var mt = h('div', 'shopmode'); mt.setAttribute('role', 'group'); mt.setAttribute('aria-label', 'Buy or sell');
+      [['buy', 'Buy'], ['sell', 'Sell']].forEach(function (m) {
+        var b = h('button', SHOPMODE === m[0] ? 'on' : '', m[1]); b.type = 'button'; b.setAttribute('aria-pressed', SHOPMODE === m[0] ? 'true' : 'false');
+        b.addEventListener('click', function () { if (SHOPMODE === m[0]) return; SHOPMODE = m[0]; SELLCONF = null; redraw(); var nb = document.querySelector('.shopmode .on'); if (nb) nb.focus(); });
+        mt.appendChild(b);
+      });
+      sec.appendChild(mt);
+      sec.appendChild(h('p', 'shopnote', selling ? 'The Item Shop buys items back for half their regular price. Sales go through while Droogle’s stream tools are running.' : 'Items cost Gil, the same as the Item Shop redemption. Orders go through while Droogle is live.'));
       var down = !SHOP.bot;
-      if (down) { var dn = h('p', 'shopdown', 'Purchases are paused: Mog_B0T, the bot that keeps everyone’s nuts, isn’t running right now. Check back in a bit.'); dn.setAttribute('role', 'status'); sec.appendChild(dn); }
+      if (down) { var dn = h('p', 'shopdown', (selling ? 'Selling is' : 'Purchases are') + ' paused: Mog_B0T, the bot that keeps everyone’s nuts, isn’t running right now. Check back in a bit.'); dn.setAttribute('role', 'status'); sec.appendChild(dn); }
+      if (!selling) {
       var lines = SHOP.items.filter(function (it) { var o = ORD['s:' + it.id]; return (QTY[it.id] || 0) > 0 && !(o && (o.st === 'send' || o.st === 'wait')); }).map(function (it) { return { it: it, q: QTY[it.id] }; });
       var total = lines.reduce(function (t, l) { return t + l.q * l.it.p; }, 0), count = lines.reduce(function (t, l) { return t + l.q; }, 0);
       var cart = h('div', 'shopcart'), ct = h('div', 'shopct');
@@ -884,10 +895,12 @@
       sec.appendChild(cart);
       requestAnimationFrame(function () { var hd = box.querySelector('.mhead'); cart.style.top = (hd ? hd.offsetHeight : 0) + 'px'; });   /* stays in view under the header while scrolling the list */
       if (CART && CART.st === 'fail') { var cm = h('p', 'ordmsg bad', CART.msg); cm.setAttribute('role', 'status'); sec.appendChild(cm); }
+      }
       var have = {}; P.i.forEach(function (x) { var k = x[0].toLowerCase(); have[k] = (have[k] || 0) + x[1]; });   /* inventory can hold "Hi-Potion" and "Hi-potion" */
       var list = h('div', 'shoplist');
       SHOP.items.forEach(function (it) {
-        var key = 's:' + it.id, q = QTY[it.id] || 0, n = Math.max(1, q), o = ORD[key], busy = !!o && (o.st === 'send' || o.st === 'wait');
+        if (selling && !(have[it.n.toLowerCase()] > 0) && !ORD['x:' + it.id]) return;   /* only what they have (or just sold) */
+        var key = (selling ? 'x:' : 's:') + it.id, q = QTY[it.id] || 0, n = Math.max(1, q), o = ORD[key], busy = !!o && (o.st === 'send' || o.st === 'wait');
         var row = h('div', 'shoprow'), ic = h('img', 'shopic'); row.setAttribute('data-n', it.n); ic.src = SITE + 'img/it_' + slug(it.n) + '.png'; ic.alt = ''; ic.loading = 'lazy';
         ic.addEventListener('error', function () { ic.replaceWith(h('span', 'iph shopic', it.n.charAt(0))); });
         if (ITEMD && ITEMD[it.id]) {
@@ -902,6 +915,26 @@
         }
         var nm = h('div', 'shopn'), hv = have[it.n.toLowerCase()];
         add(nm, h('b', null, it.n), hv ? h('span', null, 'You have ' + fmt(hv)) : null);
+        if (selling) {
+          var mx = Math.max(1, Math.min(99, hv || 0)), sq = Math.max(1, Math.min(SQTY[it.id] || 1, mx)), conf = SELLCONF === it.id;
+          var spr = h('div', 'shopp'); add(spr, h('b', null, fmt(it.s)), h('small', null, 'Gil each'));
+          var sqt = h('div', 'shopq'), smi = h('button', null, '−'), spl = h('button', null, '+'), sqv = h('span', null, String(sq));
+          smi.type = spl.type = 'button'; smi.setAttribute('aria-label', 'Sell one fewer ' + it.n); spl.setAttribute('aria-label', 'Sell one more ' + it.n);
+          smi.disabled = sq <= 1 || busy || !hv; spl.disabled = sq >= mx || busy || !hv; sqv.setAttribute('aria-label', 'Selling ' + sq + ' ' + it.n);
+          smi.addEventListener('click', function () { SQTY[it.id] = Math.max(1, sq - 1); SELLCONF = null; redraw(); });
+          spl.addEventListener('click', function () { SQTY[it.id] = Math.min(mx, sq + 1); SELLCONF = null; redraw(); });
+          add(sqt, smi, sqv, spl);
+          var sb = h('button', 'shopbuy shopsell' + (conf ? ' conf' : ''), busy ? 'Selling…' : conf ? 'Tap to confirm' : 'Sell for ' + fmt(sq * it.s)); sb.type = 'button'; sb.disabled = busy || down || !hv;
+          sb.setAttribute('aria-label', conf ? 'Confirm: sell ' + sq + ' ' + it.n + ' for ' + fmt(sq * it.s) + ' Gil' : 'Sell ' + sq + ' ' + it.n + ' for ' + fmt(sq * it.s) + ' Gil');
+          sb.addEventListener('click', function () {
+            if (SELLCONF !== it.id) { SELLCONF = it.id; clearTimeout(drawShop.ct); drawShop.ct = setTimeout(function () { if (SELLCONF === it.id) { SELLCONF = null; redraw(); } }, 4000); redraw(); var nb = document.querySelector('.shopsell.conf'); if (nb) nb.focus(); return; }   /* a second tap sells: nothing goes by accident */
+            SELLCONF = null; SQTY[it.id] = 1;
+            order(key, 'sell', it.id, sq, function (exact) { bumpInv(P, it.n, -sq); if (!exact) gainGil(P, sq * it.s); });
+          });
+          add(row, ic, nm, spr, sqt, sb, ordLine(key));
+          list.appendChild(row);
+          return;
+        }
         var pr = h('div', 'shopp');
         if (SHOP.sale && it.b > it.p) pr.appendChild(h('s', null, fmt(it.b)));
         add(pr, h('b', null, fmt(it.p)), h('small', null, 'Gil'));
@@ -918,6 +951,7 @@
         list.appendChild(row);
       });
       sec.appendChild(list);
+      if (selling && !list.children.length) list.appendChild(h('p', 'mempty', 'You don’t have anything the Item Shop buys back yet.'));
       /* search on the title line, right-aligned; filters the rows in place so typing never rebuilds the page (Andrew 2026-12-17 10:01) */
       var sw = h('label', 'shopsrch'), si = h('input', 'shopsi'), sx = h('button', 'shopsx'), none = h('p', 'mempty shopnone');
       si.type = 'search'; si.placeholder = 'Search items'; si.value = SHOPQ; si.autocomplete = 'off'; si.spellcheck = false;
@@ -929,7 +963,9 @@
       list.parentNode.insertBefore(none, list.nextSibling);
       function applyQ() {
         var q = SHOPQ.trim(), n = 0; itTip(list, null);
-        [].forEach.call(list.children, function (r) { var ok = !q || shopHit(r.getAttribute('data-n'), q); r.hidden = !ok; if (ok) n++; });
+        var rows = [].filter.call(list.children, function (r) { return r.hasAttribute('data-n'); });
+        rows.forEach(function (r) { var ok = !q || shopHit(r.getAttribute('data-n'), q); r.hidden = !ok; if (ok) n++; });
+        if (!rows.length) n = 1;   /* the empty Sell list says so itself */
         sw.classList.toggle('has', !!SHOPQ); none.hidden = !!n; none.textContent = n ? '' : 'No items match “' + q + '”.';
       }
       si.addEventListener('input', function () { SHOPQ = si.value; applyQ(); });

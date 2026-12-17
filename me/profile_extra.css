@@ -222,3 +222,12 @@
 .twm .shopicb:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .twm .ittip p{margin-top:3px;color:var(--text);opacity:.85}
 .twm .shopdown{margin:0 2px 10px;padding:8px 10px;border-radius:9px;background:rgba(255,120,90,.1);border:1px solid rgba(255,120,90,.45);color:#ffc7b8;font-size:12px;font-weight:600;line-height:1.35}   /* Mog_B0T not running (2026-12-17) */
+/* Item Shop: Buy | Sell (Andrew 2026-12-17 11:34) */
+.twm .shopmode{display:inline-flex;gap:2px;margin:0 2px 8px;padding:3px;border-radius:999px;background:#0a1529;border:1px solid #2a416c}
+.twm .shopmode button{min-width:64px;height:28px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--muted);font:700 12.5px/1 Outfit,sans-serif;cursor:pointer}
+.twm .shopmode button.on{background:var(--teal);color:#06201e}
+.twm .shopmode button:not(.on):hover{color:var(--text)}
+.twm .shopmode button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.twm .shopsell{background:#f0b24a;color:#2a1a02}
+.twm .shopsell:hover{background:#ffc566}
+.twm .shopsell.conf{background:#ff7a59;color:#2a0d05}
