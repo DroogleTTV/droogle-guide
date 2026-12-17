@@ -849,6 +849,21 @@
       box.appendChild(sec);
       box.appendChild(h('p', CLS.foot || 'foot', 'Your Gil above is from your last profile update. Type !inventory in chat for your exact Gil and items.'));
     }
+    /* the medal's description in a small popup over it while it's highlighted (hover, keyboard focus, or just tapped; Andrew 2026-12-17 09:14) */
+    var PKTIP = null;
+    function pkTip(grid, btn, m) {
+      var tip = grid.querySelector('.pktip');
+      if (!btn || !m) { if (tip) tip.remove(); return; }
+      clearTimeout(pkTip.t);
+      if (!tip) { tip = h('div', 'pktip'); tip.setAttribute('role', 'tooltip'); grid.appendChild(tip); }
+      tip.textContent = ''; add(tip, h('b', null, m.n), h('span', 'pkrl ' + TIER[m.t][0], TIER[m.t][1]), h('p', null, m.d || 'No description yet.'));
+      var W = grid.clientWidth, tw = Math.min(220, W - 8); tip.style.width = tw + 'px';
+      var cx = btn.offsetLeft + btn.offsetWidth / 2, left = Math.max(4, Math.min(W - tw - 4, cx - tw / 2));
+      tip.style.left = left + 'px'; tip.style.top = '0px';
+      var th = tip.offsetHeight, top = btn.offsetTop - th - 6;
+      if (top < 0) { top = btn.offsetTop + btn.offsetHeight + 6; tip.className = 'pktip below'; } else tip.className = 'pktip';
+      tip.style.top = top + 'px'; tip.style.setProperty('--ax', Math.round(cx - left) + 'px');
+    }
     function drawPickMedals(box, P, states) {
       backBar(box, 'Profile', 'profile');
       var by = {}; MEDALS.medals.forEach(function (m) { by[m.id] = m; });
@@ -879,14 +894,23 @@
         var at = PICK.indexOf(x.id), b = h('button', 'pk ' + TIER[x.t][0] + (at >= 0 ? ' on' : '')); b.type = 'button';
         b.setAttribute('aria-pressed', at >= 0 ? 'true' : 'false'); b.setAttribute('aria-label', x.n + ', ' + TIER[x.t][1] + (at >= 0 ? ', pick ' + (at + 1) : ''));
         add(b, medalImg(x.t, 'pki'), h('b', null, x.n), at >= 0 ? h('span', 'pkn', String(at + 1)) : null);
+        b.setAttribute('data-pk', x.id); if (x.d) b.setAttribute('aria-description', x.d);
+        b.addEventListener('mouseenter', function () { pkTip(grid, b, x); });
+        b.addEventListener('focus', function () { pkTip(grid, b, x); });
+        b.addEventListener('mouseleave', function () { pkTip(grid, null); });
+        b.addEventListener('blur', function () { pkTip(grid, null); });
         b.addEventListener('click', function () {
-          PICKMSG = '';
+          PICKMSG = ''; PKTIP = x.id;
           if (at >= 0) PICK.splice(at, 1); else if (PICK.length >= 3) PICKMSG = 'You can show 3 medals. Take one out first.'; else PICK.push(x.id);
           redraw();
         });
         grid.appendChild(b);
       });
       sec.appendChild(grid);
+      if (PKTIP) {   // after a tap (phones have no hover): keep the tapped medal's description up for a moment
+        var tid = PKTIP; PKTIP = null;
+        requestAnimationFrame(function () { var tb = grid.querySelector('[data-pk="' + tid + '"]'), tm = MEDALS.medals.filter(function (m) { return m.id === tid; })[0]; if (tb && tm) { pkTip(grid, tb, tm); clearTimeout(pkTip.t); pkTip.t = setTimeout(function () { pkTip(grid, null); }, 3500); } });
+      }
       box.appendChild(sec);
       box.appendChild(h('p', CLS.foot || 'foot', 'Your Showcase changes here right away. Everyone else sees it after the next profile update while Droogle is live.'));
     }

@@ -183,3 +183,12 @@
 .twm .mchips .mpaid .mpbtn:hover{border-color:#ffd65a}
 .twm .mchips .mpaid .mpbtn.on{background:#f9c74f;border-color:#f9c74f;color:#2a1d00}
 .twm .mchips .mpaid .mpbtn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* medal description popup on the Showcase picker (2026-12-17 09:14) */
+.twm .picklist{position:relative}
+.twm .pktip{position:absolute;z-index:5;padding:8px 10px;border-radius:9px;background:#0b1a2c;border:1px solid rgba(37,214,200,.5);box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none;text-align:left}
+.twm .pktip::after{content:"";position:absolute;left:var(--ax,50%);bottom:-6px;width:10px;height:10px;margin-left:-5px;background:#0b1a2c;border-right:1px solid rgba(37,214,200,.5);border-bottom:1px solid rgba(37,214,200,.5);transform:rotate(45deg)}
+.twm .pktip.below::after{bottom:auto;top:-6px;transform:rotate(225deg)}
+.twm .pktip b{display:block;font-size:12.5px;font-weight:800;color:var(--text);line-height:1.2}
+.twm .pktip .pkrl{display:inline-block;margin-top:2px;font-size:10px;font-weight:700;text-transform:none;opacity:.9}
+.twm .pktip .pkrl.bronze{color:#d79a63}.twm .pktip .pkrl.silver{color:#c9d3df}.twm .pktip .pkrl.gold{color:#f5c84c}.twm .pktip .pkrl.platinum{color:#9fe8ff}
+.twm .pktip p{margin:4px 0 0;font-size:11.5px;line-height:1.35;color:var(--muted)}
