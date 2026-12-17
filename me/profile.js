@@ -273,7 +273,7 @@
     }
     function fetchInv() { if (API) apiReq('GET', '/v1/inv').then(takeInv, function () {}); }
     function loadInv() {   /* ask the stream PC for a fresh copy (answered within a few seconds while Streamer.bot runs) */
-      if (!API || loadInv.busy) return; loadInv.busy = 1;
+      if (!API || loadInv.busy) return; loadInv.busy = 1; loadInv.last = Date.now();
       apiReq('POST', '/v1/inv').then(function (j) {
         var want = num(j && j.req_at), n = 0;
         (function tick() { setTimeout(function () { apiReq('GET', '/v1/inv').then(function (r) { if (r && num(r.at) >= want && want) { takeInv(r); loadInv.busy = 0; return; } if (++n < 8) tick(); else loadInv.busy = 0; }, function () { if (++n < 8) tick(); else loadInv.busy = 0; }); }, 2000); })();
@@ -1037,7 +1037,7 @@
       if (MEVIEW === 'ranks' && info) { drawRanks(box, P, info, states); return; }
       if (MEVIEW === 'shop' && API) { drawShop(box, P); return; }
       if (MEVIEW === 'pickmedals' && API && ready) { drawPickMedals(box, P, states); return; }
-      if (API) loadMine();
+      if (API) { loadMine(); if (Date.now() - (loadInv.last || 0) > 60000) loadInv(); }   /* live items + Gil for the profile tab too, at most once a minute (Andrew 2026-12-17 11:26) */
       if (info) drawRankCard(box, P, info, states);
       drawStats(box, P);
       drawAttendance(box, P);
@@ -1050,7 +1050,8 @@
         box.appendChild(sb);
       }
       var when = ME.t && !isNaN(Date.parse(ME.t)) ? new Date(Date.parse(ME.t)).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
-      box.appendChild(h('p', CLS.foot || 'foot', (when ? 'Updated ' + when + '. ' : '') + 'Profiles update about every 20 minutes while Droogle is live. For your exact nuts right now, type !sack in chat.'));
+      var liveInv = INVAT && INVAT > (ME.t ? Date.parse(ME.t) || 0 : 0);
+      box.appendChild(h('p', CLS.foot || 'foot', (when ? 'Updated ' + when + '. ' : '') + 'Profiles update about every 20 minutes while Droogle is live.' + (liveInv ? ' Your items and Gil are live from Droogle’s stream PC (as of ' + new Date(INVAT).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ').' : ' For your exact nuts right now, type !sack in chat.')));
     }
     function snapshot(P, info, states) {     // what the share card needs
       var per = { b: 0, s: 0, g: 0, p: 0 }, n = 0, tot = 0; MEDALS.medals.forEach(function (m) { if (m.s) return; tot++; if (states[m.id].earned) { per[m.t]++; n++; } });
