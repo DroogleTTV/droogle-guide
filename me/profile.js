@@ -288,6 +288,28 @@
       if (P.g != null) P.g = Math.max(0, P.g - amt);   /* nuts and Gil are one purse (GilSync) */
     }
     var CART = null;   /* the "Buy all" request while it's being sent, or its error (Andrew 2026-12-17 02:12) */
+    /* − / +: a tap moves 1; pressing and holding moves 10, then 10 more every moment it's held (Andrew 2026-12-17 12:29).
+       step(n) reads the current count itself, because each change redraws the row and its buttons. */
+    var HOLD = null;
+    function holdBtn(b, step) {
+      b.addEventListener('pointerdown', function (e) {
+        if ((e.pointerType === 'mouse' && e.button !== 0) || b.disabled) return;
+        holdEnd(); var H = HOLD = { used: false, at: Date.now() };
+        H.t = setTimeout(function tick() {
+          if (HOLD !== H || Date.now() - H.at > 15000) return;
+          H.used = true; if (step(10) !== false) H.t = setTimeout(tick, 350);
+        }, 450);
+      });
+      b.addEventListener('click', function () { if (holdBtn.skip) { holdBtn.skip = false; return; } step(1); });
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });   /* a long press on a phone isn't a right-click */
+    }
+    function holdEnd() {
+      if (!HOLD) return; clearTimeout(HOLD.t);
+      if (HOLD.used) { holdBtn.skip = true; setTimeout(function () { holdBtn.skip = false; }, 400); }   /* the release after a hold isn't also a tap */
+      HOLD = null;
+    }
+    document.addEventListener('pointerup', holdEnd, true); document.addEventListener('pointercancel', holdEnd, true);
+    window.addEventListener('blur', function (e) { if (e.target === window) holdEnd(); });   /* the page losing focus, not a button blurring as the row redraws */
     function cartSend(kind, lines, P) {   /* Buy all / Sell all: one order per item, the stream PC takes them in turn */
       var sell = kind === 'sell', C = sell ? SCART : CART;
       if (C && C.st === 'send') return;
@@ -927,10 +949,10 @@
           var mx = Math.min(99, hv || 0), sq = Math.min(SQTY[it.id] || 0, mx), sn = Math.max(1, sq), conf = SELLCONF === it.id;
           var spr = h('div', 'shopp'); add(spr, h('b', null, fmt(it.s)), h('small', null, 'Gil each'));
           var sqt = h('div', 'shopq'), smi = h('button', null, '−'), spl = h('button', null, '+'), sqv = h('span', null, String(sq));
-          smi.type = spl.type = 'button'; smi.setAttribute('aria-label', 'Sell one fewer ' + it.n); spl.setAttribute('aria-label', 'Sell one more ' + it.n);
+          smi.type = spl.type = 'button'; smi.setAttribute('aria-label', 'Sell one fewer ' + it.n + ' (hold for 10)'); spl.setAttribute('aria-label', 'Sell one more ' + it.n + ' (hold for 10)'); smi.title = spl.title = 'Tap for 1, hold for 10';
           smi.disabled = sq <= 0 || busy; spl.disabled = sq >= mx || busy; sqv.setAttribute('aria-label', sq + ' ' + it.n + ' to sell');
-          smi.addEventListener('click', function () { SQTY[it.id] = Math.max(0, sq - 1); SELLCONF = null; redraw(); });
-          spl.addEventListener('click', function () { SQTY[it.id] = Math.min(mx, sq + 1); SELLCONF = null; redraw(); });
+          var sStep = function (d) { return function (n) { var c = Math.min(SQTY[it.id] || 0, mx), v = Math.max(0, Math.min(mx, c + d * n)); if (v === c) return false; SQTY[it.id] = v; SELLCONF = null; redraw(); }; };
+          holdBtn(smi, sStep(-1)); holdBtn(spl, sStep(1));
           var smx = h('button', 'shopmax', 'Max'); smx.type = 'button'; smx.disabled = sq >= mx || busy; smx.setAttribute('aria-label', 'Sell all ' + mx + ' ' + it.n);   /* one tap to all of them (Andrew 12:27) */
           smx.addEventListener('click', function () { SQTY[it.id] = mx; SELLCONF = null; redraw(); });
           add(sqt, smi, sqv, spl, smx);
@@ -949,10 +971,10 @@
         if (SHOP.sale && it.b > it.p) pr.appendChild(h('s', null, fmt(it.b)));
         add(pr, h('b', null, fmt(it.p)), h('small', null, 'Gil'));
         var qt = h('div', 'shopq'), mi = h('button', null, '−'), pl = h('button', null, '+'), qv = h('span', null, String(q));
-        mi.type = pl.type = 'button'; mi.setAttribute('aria-label', 'One fewer ' + it.n); pl.setAttribute('aria-label', 'One more ' + it.n);
+        mi.type = pl.type = 'button'; mi.setAttribute('aria-label', 'One fewer ' + it.n + ' (hold for 10)'); pl.setAttribute('aria-label', 'One more ' + it.n + ' (hold for 10)'); mi.title = pl.title = 'Tap for 1, hold for 10';
         mi.disabled = q <= 0 || busy; pl.disabled = q >= 99 || busy; qv.setAttribute('aria-label', q + ' ' + it.n);
-        mi.addEventListener('click', function () { QTY[it.id] = Math.max(0, q - 1); redraw(); });
-        pl.addEventListener('click', function () { QTY[it.id] = Math.min(99, q + 1); redraw(); });
+        var bStep = function (d) { return function (n) { var c = QTY[it.id] || 0, v = Math.max(0, Math.min(99, c + d * n)); if (v === c) return false; QTY[it.id] = v; redraw(); }; };
+        holdBtn(mi, bStep(-1)); holdBtn(pl, bStep(1));
         add(qt, mi, qv, pl);
         var buy = h('button', 'shopbuy', busy ? 'Buying…' : 'Buy for ' + fmt(n * it.p)); buy.type = 'button'; buy.disabled = busy || down;
         buy.setAttribute('aria-label', 'Buy ' + n + ' ' + it.n + ' for ' + fmt(n * it.p) + ' Gil');
