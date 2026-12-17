@@ -127,7 +127,7 @@
           var mine = own.indexOf(it.id) >= 0, buy = null;
           if (mine) buy = h('div', 'clown', 'In your case');
           else if (ctx.buy && open && !out) {
-            var busy = ctx.busy(it.id); buy = h('button', 'shopbuy clbuy', busy ? 'Buying…' : 'Buy'); buy.type = 'button'; buy.disabled = busy;
+            var busy = ctx.busy(it.id); buy = h('button', 'shopbuy clbuy', busy ? 'Buying…' : 'Buy'); buy.type = 'button'; buy.disabled = busy || !!ctx.paused;   /* Mog_B0T not running (2026-12-17) */
             buy.setAttribute('aria-label', 'Buy the ' + it.n + ' for ' + fmt(it.price) + ' ' + DATA.currency);
             buy.addEventListener('click', function () { ctx.buy(it.id); });
           }
@@ -135,6 +135,7 @@
           grid.appendChild(c);
         });
       }
+      if (ctx.buy && open && ctx.paused) { var pz = h('p', 'shopdown', 'Purchases are paused: Mog_B0T, the bot that keeps everyone’s nuts, isn’t running right now. Check back in a bit.'); pz.setAttribute('role', 'status'); shop.appendChild(pz); }
       shop.appendChild(grid);
     } else shop.appendChild(h('p', 'clnote', 'The shop opens soon. Check back here for the first season.'));
     box.appendChild(shop);
