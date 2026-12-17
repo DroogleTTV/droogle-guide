@@ -66,6 +66,10 @@
       if (!r || typeof r !== 'object') return null;
       var o = { p: r.p != null ? Math.max(0, num(r.p)) : null, pr: num(r.pr), h: r.h != null ? Math.max(0, num(r.h)) : null, hr: num(r.hr), r: str(r.r, 60),
         g: r.g != null ? Math.max(0, num(r.g)) : null, i: [], c: [], q: null, m: {}, me: {}, ms: r.ms != null ? Math.max(0, num(r.ms)) : null, msr: num(r.msr), a: null, fd: (num(r.fd) > 13000 && num(r.fd) < 40000) ? Math.floor(num(r.fd)) : 0 };
+      if (r.ac && typeof r.ac === 'object' && Array.isArray(r.ac.b) && num(r.ac.n) > 0 && num(r.ac.s) > 0) {   /* this season's Activity Score (2026-12-17) */
+        o.ac = { n: Math.floor(num(r.ac.n)), s: Math.floor(num(r.ac.s)), r: Math.max(0, Math.floor(num(r.ac.r))), b: r.ac.b.slice(0, 6).map(function (x) { return Math.max(0, num(x)); }) };
+        while (o.ac.b.length < 6) o.ac.b.push(0);
+      }
       if (Array.isArray(r.sc)) o.sc = r.sc.slice(0, 3).map(String).filter(function (x) { return /^[a-z0-9_]{1,30}$/.test(x); });   /* showcase medals they picked (2026-12-17) */
       if (r.cl && typeof r.cl === 'object') { o.cl = { own: [], fav: [] }; ['own', 'fav'].forEach(function (k) { if (Array.isArray(r.cl[k])) o.cl[k] = r.cl[k].slice(0, 300).filter(function (x) { return /^[a-z0-9_]{1,30}$/.test(String(x)); }); }); }
       if (r.m && typeof r.m === 'object') Object.keys(r.m).slice(0, 200).forEach(function (k) { if (/^[a-z0-9_]{1,30}$/.test(k) && num(r.m[k]) > 0) o.m[k] = num(r.m[k]); });
@@ -504,6 +508,48 @@
         if (x[1] == null) return; var d = h('div', 'mstat'); add(d, h('span', 'k', x[0]), h('b', null, x[1]), x[2] ? h('span', 's', x[2]) : null); st.appendChild(d);
       });
       if (st.firstChild) box.appendChild(st);
+    }
+    /* ---------- Activity Score (Andrew 2026-12-17 17:10): the seasonal Score from Jan 1, 2027; no nuts in it ----------
+       10 a stream attended, 2 an hour watched, 1 per 10 chat messages (up to 10 a stream), 1 a redemption (up to 10 a stream),
+       5 a medal earned and 15 a quest helped this season. Seasons are calendar quarters; Season 01 = Jan 1 – Mar 31, 2027. */
+    var ACT_HOW = [['Streams attended', '10', 'per stream'], ['Hours watched', '2', 'per hour'], ['Chat messages', '1', 'per 10 messages, up to 10 a stream'],
+      ['Channel point redemptions', '1', 'each, up to 10 a stream'], ['Moogle Medals earned', '5', 'each'], ['Quests helped', '15', 'each']];
+    var ACT_S1 = 20819;   /* 2027-01-01 (days since 1970) */
+    function actName(n) { return 'Season ' + (n < 10 ? '0' : '') + n; }
+    function actRange(n) {
+      var f = ME && ME.acf > 15000 ? ME.acf : ACT_S1, d0 = new Date(f * 864e5), y = d0.getUTCFullYear(), m = Math.floor(d0.getUTCMonth() / 3) * 3 + 3 * (n - 1);
+      var a = new Date(Date.UTC(y, m, 1)), b = new Date(Date.UTC(y, m + 3, 0)), o = { timeZone: 'UTC', month: 'short', day: 'numeric' };
+      return a.toLocaleDateString('en-US', o) + ' – ' + b.toLocaleDateString('en-US', o) + ', ' + b.getUTCFullYear();
+    }
+    function actHow(s) {
+      var t = h('div', 'acthow');
+      ACT_HOW.forEach(function (x) { var r = h('div'); add(r, h('span', null, x[0]), h('b', null, x[1]), h('small', null, x[2])); t.appendChild(r); });
+      s.appendChild(t);
+    }
+    function drawActivity(box, P) {
+      var A = P.ac, n = A ? A.n : (ME && ME.acs) || 0;
+      if (!n) {   /* before Season 01 starts */
+        if (streamDay() >= ACT_S1) return;
+        var t0 = section('Activity Score', 'Season 01 starts Jan 1', 'actsec');
+        t0.appendChild(h('p', 'actnote', 'From January 1, 2027 your Score is all about what you do on stream, not the nuts you hold, so spend away. It starts over every season, and Season 01 runs ' + actRange(1) + '. Here’s how you earn points:'));
+        actHow(t0); box.appendChild(t0); return;
+      }
+      var s = section(actName(n) + ' Activity', actRange(n), 'actsec');
+      if (!A) {
+        s.appendChild(h('p', 'actnote', 'No Activity points yet this season. Come to a stream, chat, redeem rewards and help with quests to get on the board. Here’s how points work:'));
+        actHow(s); box.appendChild(s); return;
+      }
+      var top = h('div', 'actbig'), sp = A.r ? (ME.nac ? '#' + fmt(A.r) + ' of ' + fmt(ME.nac) : '#' + fmt(A.r)) : '';
+      add(top, h('b', null, fmt(A.s)), h('span', null, 'points'), sp ? h('em', null, sp) : null);
+      s.appendChild(top);
+      var b = A.b, hp = Math.max(0, A.s - (10 * b[0] + b[2] + b[3] + 5 * b[4] + 15 * b[5]));   /* hours: whole points from the exact seconds */
+      var rows = [['Streams', fmt(b[0]), 10 * b[0]], ['Hours', (Math.round(b[1] * 10) / 10).toLocaleString('en-US'), hp], ['Chat', '', b[2]], ['Redemptions', '', b[3]], ['Medals', fmt(b[4]), 5 * b[4]], ['Quests', fmt(b[5]), 15 * b[5]]];
+      var g = h('div', 'actgrid');
+      rows.forEach(function (x) { var c = h('div'); add(c, h('span', null, x[0]), h('b', null, '+' + fmt(x[2])), x[1] ? h('small', null, x[1] + (x[0] === 'Hours' ? ' h' : '')) : null); g.appendChild(c); });
+      s.appendChild(g);
+      var more = h('details', 'acthd'); add(more, h('summary', null, 'How points work')); actHow(more); s.appendChild(more);
+      s.appendChild(h('p', 'actfoot', 'Points start over every season. Type !topscore in chat for the top 10.'));
+      box.appendChild(s);
     }
     /* ---------- Attack / Healing levels (SAMMI's RPG: EXP from summons and attacks, !rpglevel in chat) ---------- */
     var BTL_ICON = { a: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2', h: 'M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11zM12 9v6M9 12h6' };
@@ -1230,6 +1276,7 @@
       if (API) { loadMine(); if (Date.now() - (loadInv.last || 0) > 60000) loadInv(); }   /* live items + Gil for the profile tab too, at most once a minute (Andrew 2026-12-17 11:26) */
       if (info) drawRankCard(box, P, info, states);
       drawStats(box, P);
+      drawActivity(box, P);
       drawAttendance(box, P);
       drawBattle(box, P);
       if (ready) drawRecent(box, P, states);

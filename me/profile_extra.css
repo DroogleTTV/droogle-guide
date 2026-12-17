@@ -241,3 +241,23 @@
 .twm .qbwarn{color:#ffb36b!important;font-weight:700}
 .twm .qbextra{display:flex;align-items:center;gap:7px;margin:2px 2px 8px;font-size:12px;color:var(--muted);cursor:pointer}
 .twm .qbextra input{width:16px;height:16px;accent-color:var(--teal);margin:0}
+/* Activity Score (2026-12-17) */
+.twm .actsec .actnote{margin:0 2px 8px;font-size:12px;line-height:1.45;color:var(--muted)}
+.twm .actbig{display:flex;align-items:baseline;gap:7px;margin:0 2px 8px}
+.twm .actbig b{font:30px/1 Pixel,monospace;color:var(--gold)}
+.twm .actbig span{font-size:12px;color:var(--muted)}
+.twm .actbig em{margin-left:auto;font-style:normal;font-weight:800;font-size:13px;color:var(--teal)}
+.twm .actgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.twm .actgrid div{padding:6px 7px;border-radius:9px;background:var(--panel);border:1px solid var(--line2);min-width:0}
+.twm .actgrid span{display:block;font-size:10.5px;color:var(--muted)}
+.twm .actgrid b{display:block;font:17px/1.15 Pixel,monospace;color:#fff}
+.twm .actgrid small{display:block;font-size:10.5px;color:var(--dim)}
+.twm .acthow{display:grid;gap:3px;margin:0 0 4px}
+.twm .acthow div{display:grid;grid-template-columns:1fr auto;grid-template-areas:"k v" "s s";gap:0 8px;padding:5px 8px;border-radius:8px;background:var(--panel)}
+.twm .acthow span{grid-area:k;font-size:12px;font-weight:700}
+.twm .acthow b{grid-area:v;font:15px/1 Pixel,monospace;color:var(--gold)}
+.twm .acthow small{grid-area:s;font-size:10.5px;color:var(--muted)}
+.twm .acthd{margin:8px 2px 0}
+.twm .acthd summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--teal)}
+.twm .acthd .acthow{margin-top:6px}
+.twm .actfoot{margin:8px 2px 0;font-size:11px;color:var(--dim)}
