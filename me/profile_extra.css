@@ -138,3 +138,38 @@
 .twm .rkNext{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px;color:var(--muted)}
 .twm .rkNote{grid-column:1/-1;margin:5px 0 0;font-size:10.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.twm button.arLv{transition:none}}
+/* Item Shop, Showcase picker, order status (2026-12-17) */
+.twm .shpick,.twm .shopgo{margin-left:auto;flex:none;cursor:pointer;font:700 11.5px/1 Outfit,sans-serif;color:var(--teal);padding:5px 10px;border-radius:999px;background:rgba(37,214,200,.1);border:1px solid rgba(37,214,200,.35)}
+.twm .shpick:hover,.twm .shopgo:hover{background:rgba(37,214,200,.2)}
+.twm .shpick:focus-visible,.twm .shopgo:focus-visible,.twm .shopbuy:focus-visible,.twm .shopq button:focus-visible,.twm .pk:focus-visible,.twm .pickalt:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.twm .mh .shopgo{align-self:center}
+.twm .shopnote{margin:0 2px 8px;font-size:12px;line-height:1.35;color:var(--muted)}
+.twm .shoplist{display:flex;flex-direction:column;gap:6px}
+.twm .shoprow{display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"ic n p" "q q b" "m m m";align-items:center;gap:6px 8px;padding:8px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--line2)}
+.twm .shopic{grid-area:ic;width:28px;height:28px}
+.twm .shopn{grid-area:n;min-width:0}
+.twm .shopn b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.twm .shopn span{display:block;font-size:11px;color:var(--muted)}
+.twm .shopp{grid-area:p;display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.twm .shopp b{font:15px/1 Pixel,monospace;color:var(--gold)}
+.twm .shopp s{font-size:11px;color:var(--dim)}
+.twm .shopp small{font-size:10.5px;color:var(--muted)}
+.twm .shopq{grid-area:q;display:flex;align-items:center;gap:2px}
+.twm .shopq button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:700 16px/1 Outfit,sans-serif;cursor:pointer}
+.twm .shopq button:disabled{opacity:.4;cursor:default}
+.twm .shopq span{min-width:30px;text-align:center;font:15px/1 Pixel,monospace}
+.twm .shopbuy{grid-area:b;height:32px;padding:0 14px;border-radius:8px;border:0;background:var(--teal);color:#06201e;font:800 12.5px/1 Outfit,sans-serif;cursor:pointer;white-space:nowrap}
+.twm .shopbuy:hover{background:#4fe4d8}
+.twm .shopbuy:disabled{background:#1f3b45;color:var(--muted);cursor:default}
+.twm .ordmsg{grid-area:m;margin:2px 0 0;font-size:11.5px;line-height:1.35}
+.twm .ordmsg.ok{color:var(--ok)}.twm .ordmsg.bad{color:var(--bad)}.twm .ordmsg.busy{color:var(--muted)}
+.twm .picksel{margin-bottom:8px}
+.twm .picksel .shm{cursor:default}
+.twm .pickacts{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.twm .pickalt{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:700 12px/1 Outfit,sans-serif;cursor:pointer}
+.twm .picklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:5px}
+.twm .pk{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;border-radius:10px;background:rgba(6,12,24,.55);border:1px solid var(--line2);color:var(--text);font:inherit;cursor:pointer;text-align:center}
+.twm .pk .pki{width:34px;height:34px;object-fit:contain}
+.twm .pk b{font-size:10.5px;font-weight:700;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.twm .pk.on{border-color:var(--teal);background:rgba(37,214,200,.12)}
+.twm .pkn{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:var(--teal);color:#06201e;font:800 11px/18px Outfit,sans-serif}

@@ -121,3 +121,10 @@
   .twm .clgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){.twm .clcab,.twm .clglare{transition:none}.twm .clcab:hover .clglare{transform:translateX(-6%)}}
+/* buying and favorites (2026-12-17) */
+.twm .clcabfoot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.twm .clcabfoot .shpick{margin-left:0}
+.twm .clbuy{display:block;width:100%;margin-top:7px}
+.twm .clown{margin-top:7px;padding:6px 0;border-radius:8px;text-align:center;font:700 11.5px/1 Outfit,sans-serif;color:var(--brass);background:rgba(217,164,65,.1);border:1px solid rgba(217,164,65,.3)}
+.twm .clcard .ordmsg{margin-top:5px}
+.twm .clpicks .pki{width:46px;height:46px}

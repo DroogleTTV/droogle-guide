@@ -7,7 +7,7 @@
    textContent only. */
 (function () {
   'use strict';
-  var TZ = 'America/New_York', DATA = null, LOADING = false, VIEW = 'home';
+  var TZ = 'America/New_York', DATA = null, LOADING = false, VIEW = 'home', PICK = [], PMSG = '';
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
   function num(x) { var n = +x; return isFinite(n) ? n : 0; }
@@ -51,10 +51,12 @@
     var S = DATA.season, own = [], fav = [];
     var cl = ctx.p && ctx.p.cl; if (cl && Array.isArray(cl.own)) own = cl.own; if (cl && Array.isArray(cl.fav)) fav = cl.fav;
     var soon = !S || !S.items.length || (S.from != null && S.from > etDay(Date.now()));
+    var open = !!S && !soon && (S.to == null || S.to >= etDay(Date.now()));
+    if (S && ctx.live) S.items.forEach(function (it) { var L = ctx.live.items[it.id]; if (L) { it.price = L.price; it.stock = L.stock; it.left = L.left; } });   /* live price and stock from the order server */
     var sealed = !S || !S.items.length;
 
     var intro = h('div', 'clintro');
-    add(intro, h('p', null, 'Each season brings a new set of limited collectibles from the shop. Buy them on stream and they stay in your case for good.'));
+    add(intro, h('p', null, 'Each season brings a new set of limited collectibles from the shop. Buy them with Gil' + (ctx.buy ? ' right here' : '') + ' and they stay in your case for good.'));
     box.appendChild(intro);
 
     /* the Display Case: three favorites under spotlights; the whole cabinet opens the full case */
@@ -68,19 +70,23 @@
     /* the vitrine is a rendered photo (me/img/display_case_*.jpg); each favorite stands on a pedestal top.
        SPOTS = pedestal top centre (x) and top edge (y), in % of the image, measured from the render. */
     var vit = cab;
-    var SPOTS = [[23.3, 79.3], [50, 72.8], [76.6, 79.3]];
+    var SPOTS = [[23.3, 79.3], [50, 72.8], [76.6, 79.3]], shown = favPieces(ctx, own);
+    var ORDER = [1, 0, 2];   /* first favorite on the tall centre pedestal */
     for (var i = 0; i < 3; i++) {
-      var spot = h('div', 'clspot' + (i === 1 ? ' mid' : ''));
+      var spot = h('div', 'clspot' + (i === 1 ? ' mid' : '')), pc = shown[ORDER.indexOf(i)];
       spot.style.left = SPOTS[i][0] + '%'; spot.style.bottom = (100 - SPOTS[i][1]) + '%';
+      if (pc && pc.img) { var pim = h('img'); pim.src = ctx.site + pc.img; pim.alt = pc.n || ''; pim.title = pc.n || ''; spot.appendChild(pim); }
       vit.appendChild(spot);
     }
     add(vit, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe'));
-    add(sec, top, cab, h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1'));
+    var foot = h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1');
+    if (ctx.saveFavs && own.length) { var chs = h('button', 'shpick', 'Choose favorites'); chs.type = 'button'; chs.addEventListener('click', function () { PICK = shown.map(function (x) { return x.id; }); PMSG = ''; VIEW = 'pick'; ctx.redraw(); }); foot.appendChild(chs); }
+    add(sec, top, cab, foot);
     box.appendChild(sec);
 
     /* the seasonal shop */
     var shop = h('section', 'msec clsec');
-    var hd = h('div', 'mh'); add(hd, h('h3', null, 'Seasonal Shop'), h('span', null, soon ? 'Coming soon' : 'Open now')); shop.appendChild(hd);
+    var hd = h('div', 'mh'); add(hd, h('h3', null, 'Seasonal Shop'), h('span', null, soon ? 'Coming soon' : open ? 'Open now' : 'Closed')); shop.appendChild(hd);
     if (S) {
       var ban = h('div', 'clban');
       var bl = h('div', 'clbanl');
@@ -116,7 +122,14 @@
           var st = h('div', 'clstock'), out = it.left === 0;
           add(st, h('span', null, 'Stock'), h('b', out ? 'out' : '', it.stock == null ? 'Unlimited' : out ? 'Sold out' : fmt(it.left != null ? it.left : it.stock) + ' of ' + fmt(it.stock) + ' left'));
           var bar = h('div', 'clbar'); var fill = h('i'); if (it.stock) fill.style.width = Math.round(100 * (it.left != null ? it.left : it.stock) / it.stock) + '%'; bar.appendChild(fill);
-          add(c, art, h('div', 'clcn', it.n), it.g ? h('div', 'clcg', it.g) : null, pr, st, it.stock ? bar : null);
+          var mine = own.indexOf(it.id) >= 0, buy = null;
+          if (mine) buy = h('div', 'clown', 'In your case');
+          else if (ctx.buy && open && !out) {
+            var busy = ctx.busy(it.id); buy = h('button', 'shopbuy clbuy', busy ? 'Buying…' : 'Buy'); buy.type = 'button'; buy.disabled = busy;
+            buy.setAttribute('aria-label', 'Buy the ' + it.n + ' for ' + fmt(it.price) + ' ' + DATA.currency);
+            buy.addEventListener('click', function () { ctx.buy(it.id); });
+          }
+          add(c, art, h('div', 'clcn', it.n), it.g ? h('div', 'clcg', it.g) : null, pr, st, it.stock ? bar : null, buy, ctx.ord ? ctx.ord(it.id) : null);
           grid.appendChild(c);
         });
       }
@@ -181,11 +194,54 @@
     box.appendChild(sec);
   }
 
+  /* ---------- favorites: the 3 pieces on the Display Case (Andrew 2026-12-17) ---------- */
+  function pieceById(id) { var S = DATA && DATA.season; return S ? S.items.filter(function (x) { return x.id === id; })[0] || null : null; }
+  function favPieces(ctx, own) {     // their picks they still own, topped up with their other pieces
+    var fav = (ctx.favs || []).filter(function (id) { return own.indexOf(id) >= 0; });
+    own.forEach(function (id) { if (fav.length < 3 && fav.indexOf(id) < 0) fav.push(id); });
+    return fav.slice(0, 3).map(pieceById).filter(function (x) { return x; });
+  }
+  function drawPick(box, ctx) {
+    var own = (ctx.p && ctx.p.cl && Array.isArray(ctx.p.cl.own)) ? ctx.p.cl.own : [];
+    PICK = PICK.filter(function (id) { return own.indexOf(id) >= 0; });
+    var bar = h('div', 'clcbar'), back = h('button', 'clback', '‹ Collectibles'); back.type = 'button';
+    back.addEventListener('click', function () { VIEW = 'home'; ctx.redraw(); });
+    add(bar, back, h('span', null, PICK.length + ' of 3 picked')); box.appendChild(bar);
+    var sec = h('section', 'msec clsec'), hd = h('div', 'mh'); add(hd, h('h3', null, 'Choose favorites')); sec.appendChild(hd);
+    sec.appendChild(h('p', 'shopnote', 'Pick up to 3 pieces for your Display Case. The first one stands in the middle. Tap a piece again to take it out.'));
+    if (PMSG) { var pm = h('p', 'ordmsg bad', PMSG); pm.setAttribute('role', 'status'); sec.appendChild(pm); }
+    var grid = h('div', 'picklist clpicks');
+    own.forEach(function (id) {
+      var it = pieceById(id); if (!it) return;
+      var at = PICK.indexOf(id), b = h('button', 'pk' + (at >= 0 ? ' on' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', at >= 0 ? 'true' : 'false'); b.setAttribute('aria-label', it.n + (at >= 0 ? ', pick ' + (at + 1) : ''));
+      if (it.img) { var im = h('img', 'pki'); im.src = ctx.site + it.img; im.alt = ''; b.appendChild(im); }
+      add(b, h('b', null, it.n), at >= 0 ? h('span', 'pkn', String(at + 1)) : null);
+      b.addEventListener('click', function () {
+        PMSG = ''; if (at >= 0) PICK.splice(at, 1); else if (PICK.length >= 3) PMSG = 'The case holds 3. Take one out first.'; else PICK.push(id);
+        ctx.redraw();
+      });
+      grid.appendChild(b);
+    });
+    var acts = h('div', 'pickacts'), save = h('button', 'shopbuy', 'Save my Display Case'); save.type = 'button';
+    save.addEventListener('click', function () {
+      save.disabled = true;
+      ctx.saveFavs(PICK.slice(0, 3)).then(function () { VIEW = 'home'; ctx.redraw(); }, function () { PMSG = 'Couldn’t save that. Try again in a minute.'; ctx.redraw(); });
+    });
+    acts.appendChild(save);
+    add(sec, acts, grid); box.appendChild(sec);
+  }
+
   window.DroogleCollect = {
     draw: function (box, ctx) {
       if (!DATA) { box.appendChild(h('p', 'clnote', 'Loading collectibles…')); load(ctx.site, ctx.redraw); return; }
-      if (VIEW === 'case') drawCase(box, ctx); else drawHome(box, ctx);
+      if (VIEW === 'case') drawCase(box, ctx); else if (VIEW === 'pick' && ctx.saveFavs) drawPick(box, ctx); else drawHome(box, ctx);
     },
-    home: function () { VIEW = 'home'; }
+    home: function () { VIEW = 'home'; },
+    soon: function (site, done) {   /* the tab's "Soon" badge: until the season opens (loads the data once) */
+      if (!DATA) { load(site, done); return true; }
+      var S = DATA.season, t = etDay(Date.now());
+      return !S || !S.items.length || (S.from != null && S.from > t) || (S.to != null && S.to < t);
+    }
   };
 })();

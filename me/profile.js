@@ -66,6 +66,7 @@
       if (!r || typeof r !== 'object') return null;
       var o = { p: r.p != null ? Math.max(0, num(r.p)) : null, pr: num(r.pr), h: r.h != null ? Math.max(0, num(r.h)) : null, hr: num(r.hr), r: str(r.r, 60),
         g: r.g != null ? Math.max(0, num(r.g)) : null, i: [], c: [], q: null, m: {}, me: {}, ms: r.ms != null ? Math.max(0, num(r.ms)) : null, msr: num(r.msr), a: null, fd: (num(r.fd) > 13000 && num(r.fd) < 40000) ? Math.floor(num(r.fd)) : 0 };
+      if (Array.isArray(r.sc)) o.sc = r.sc.slice(0, 3).map(String).filter(function (x) { return /^[a-z0-9_]{1,30}$/.test(x); });   /* showcase medals they picked (2026-12-17) */
       if (r.cl && typeof r.cl === 'object') { o.cl = { own: [], fav: [] }; ['own', 'fav'].forEach(function (k) { if (Array.isArray(r.cl[k])) o.cl[k] = r.cl[k].slice(0, 300).filter(function (x) { return /^[a-z0-9_]{1,30}$/.test(String(x)); }); }); }
       if (r.m && typeof r.m === 'object') Object.keys(r.m).slice(0, 200).forEach(function (k) { if (/^[a-z0-9_]{1,30}$/.test(k) && num(r.m[k]) > 0) o.m[k] = num(r.m[k]); });
       if (r.me && typeof r.me === 'object') Object.keys(r.me).slice(0, 400).forEach(function (k) { var d = num(r.me[k]); if (/^[a-z0-9_]{1,30}$/.test(k) && d > 15000 && d < 40000) o.me[k] = Math.floor(d); });
@@ -182,6 +183,78 @@
       }).slice(0, n);
     }
 
+    /* ---------- shop and picks through the order server (Andrew 2026-12-17) ----------
+       cfg.api = { base: 'https://…', auth: function () { return headers or null } }. Only signed-in viewers get one.
+       Orders queue on the server; the Quest Engine on Droogle's PC does the purchase (Gil, stock, inventory) and answers. */
+    var API = cfg.api || null, SHOP = null, SHOPAT = 0, MINE = null, ORD = {}, QTY = {}, PICK = null, PICKMSG = '';
+    function apiReq(method, path, body) {
+      var hd = API && API.auth ? API.auth() : null; if (!hd) return Promise.reject({ code: 'auth' });
+      var o = { method: method, headers: {}, credentials: 'omit', cache: 'no-store' };
+      Object.keys(hd).forEach(function (k) { o.headers[k] = hd[k]; });
+      if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+      return fetch(API.base + path, o).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { code: (j && j.error) || 'http' + r.status }; return j; });
+      }, function () { throw { code: 'net' }; });
+    }
+    function validShop(d) {
+      var o = { sale: !!(d && d.sale === 1), items: [], season: null };
+      if (d && Array.isArray(d.items)) d.items.slice(0, 80).forEach(function (x) {
+        if (x && /^[a-z0-9_]{1,40}$/.test(String(x.id)) && typeof x.n === 'string' && num(x.p) > 0) o.items.push({ id: x.id, n: str(x.n, 40), p: num(x.p), b: num(x.b) || num(x.p) });
+      });
+      if (d && d.season && Array.isArray(d.season.items)) {
+        o.season = { id: str(d.season.id, 20), items: {} };
+        d.season.items.slice(0, 40).forEach(function (x) { if (x && /^[a-z0-9_]{1,30}$/.test(String(x.id))) o.season.items[x.id] = { price: num(x.price), stock: x.stock == null ? null : num(x.stock), left: x.left == null ? null : num(x.left) }; });
+      }
+      return o;
+    }
+    function loadShop(force) {
+      if (!API || loadShop.busy || (!force && SHOP && Date.now() - SHOPAT < 60000)) return;
+      loadShop.busy = 1;
+      fetch(API.base + '/v1/shop', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { SHOP = validShop(d); SHOPAT = Date.now(); }, function () { if (!SHOP) SHOP = validShop(null); SHOPAT = Date.now(); })
+        .then(function () { loadShop.busy = 0; redraw(); });
+    }
+    function loadMine() {          // their latest picks, newer than the 20-minute profile data
+      if (!API || MINE || loadMine.busy) return; loadMine.busy = 1;
+      apiReq('GET', '/v1/me').then(function (j) { MINE = { medals: null, favs: null }; if (j && j.picks) { MINE.medals = Array.isArray(j.picks.medals) ? j.picks.medals : null; MINE.favs = Array.isArray(j.picks.favs) ? j.picks.favs : null; } },
+        function () { MINE = { medals: null, favs: null }; }).then(function () { loadMine.busy = 0; redraw(); });
+    }
+    var ERRS = { busy: 'You have 5 orders waiting already. Let those finish first.', slow: 'One moment between orders, then try again.',
+      share: 'Share your Twitch identity with this panel first.', auth: 'Couldn’t confirm who you are. Reload and try again.', bad: 'That order didn’t look right. Reload and try again.',
+      net: 'Couldn’t reach the shop. Check your connection and try again.' };
+    function errText(e) { return ERRS[e && e.code] || 'Something went wrong. Try again in a minute.'; }
+    function order(key, kind, item, qty, onOk) {
+      if (ORD[key] && (ORD[key].st === 'send' || ORD[key].st === 'wait')) return;
+      ORD[key] = { st: 'send', at: Date.now() }; redraw();
+      apiReq('POST', '/v1/order', { kind: kind, item: item, qty: qty }).then(function (j) { ORD[key] = { st: 'wait', id: j.id, at: Date.now() }; redraw(); poll(key); },
+        function (e) { ORD[key] = { st: 'fail', msg: errText(e) }; redraw(); });
+      function poll(k) {
+        var o = ORD[k]; if (!o || o.st !== 'wait') return;
+        var age = Date.now() - o.at;
+        if (age > 17 * 60000) { ORD[k] = { st: 'fail', msg: 'Droogle’s stream PC didn’t pick this up, so it was cancelled. Nothing was charged.' }; redraw(); return; }
+        setTimeout(function () {
+          apiReq('GET', '/v1/order/' + o.id).then(function (r) {
+            if (r.state === 'ok' || r.state === 'fail') { ORD[k] = { st: r.state, msg: str(r.msg, 200) }; if (r.state === 'ok') { if (onOk) onOk(); loadShop(true); } redraw(); return; }
+            if (!o.slow && Date.now() - o.at > 30000) { o.slow = true; redraw(); }
+            poll(k);
+          }, function () { poll(k); });
+        }, age < 30000 ? 2500 : 6000);
+      }
+    }
+    function ordLine(key) {
+      var o = ORD[key]; if (!o) return null;
+      var t = o.st === 'send' ? 'Sending your order…' : o.st === 'wait' ? (o.slow ? 'Waiting for Droogle’s stream PC. Orders go through while he’s live; if it isn’t picked up within 15 minutes it’s cancelled and nothing is charged.' : 'Buying…') : o.msg || (o.st === 'ok' ? 'Done!' : 'That didn’t go through.');
+      var p = h('p', 'ordmsg ' + (o.st === 'ok' ? 'ok' : o.st === 'fail' ? 'bad' : 'busy'), t); p.setAttribute('role', 'status'); return p;
+    }
+    function myShowcase(P) { var x = MINE && MINE.medals ? MINE.medals : (P && P.sc ? P.sc : null); return x || []; }
+    function myFavs(P) { var x = MINE && MINE.favs ? MINE.favs : (P && P.cl && P.cl.fav ? P.cl.fav : null); return x || []; }
+    function showcase(P, states) {   // their picks (earned ones only), topped up with their rarest
+      var by = {}; MEDALS.medals.forEach(function (m) { by[m.id] = m; });
+      var picked = myShowcase(P).map(function (id) { return by[id]; }).filter(function (m) { return m && states[m.id] && states[m.id].earned; });
+      var rest = rarest(P, states, 6).filter(function (m) { return picked.indexOf(m) < 0; });
+      return { list: picked.concat(rest).slice(0, 3), picked: picked.length > 0 };
+    }
+
     /* ---------- header ---------- */
     function avatar(W, frame) {
       var wrap = h('div', 'avw' + (frame ? ' fr-' + TIER[frame][0] : ''));
@@ -203,10 +276,11 @@
       var sw = h('div', 'mswitch'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Show');
       var tabs = [['profile', 'Profile'], ['medals', 'Medals']];
       if (cfg.collect && window.DroogleCollect) tabs.push(['collect', 'Collectibles']);   /* Dashboard only (Andrew 2026-12-14 11:50) */
+      var cur = MEVIEW === 'shop' || MEVIEW === 'pickmedals' || MEVIEW === 'ranks' ? 'profile' : MEVIEW;
       tabs.forEach(function (x) {
-        var b = h('button', MEVIEW === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', MEVIEW === x[0] ? 'true' : 'false');
+        var b = h('button', cur === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', cur === x[0] ? 'true' : 'false');
         if (x[0] === 'medals' && nAll) b.appendChild(h('span', 'cnt', nE + '/' + nAll));
-        if (x[0] === 'collect') b.appendChild(h('span', 'cnt soon', 'Soon'));
+        if (x[0] === 'collect' && (!window.DroogleCollect.soon || window.DroogleCollect.soon(SITE, redraw))) b.appendChild(h('span', 'cnt soon', 'Soon'));
         b.addEventListener('click', function () { setView(x[0]); });
         sw.appendChild(b);
       });
@@ -219,7 +293,7 @@
     function setView(v, filter) {
       if (filter) MFILTER = filter;
       if (v === 'collect' && MEVIEW !== 'collect' && window.DroogleCollect) window.DroogleCollect.home();
-      if (MEVIEW !== v) { MEVIEW = v; if (v !== 'ranks') try { sessionStorage.setItem('droogleMeView', v); } catch (e) {} }
+      if (MEVIEW !== v) { MEVIEW = v; if (v === 'profile' || v === 'medals' || v === 'collect') try { sessionStorage.setItem('droogleMeView', v); } catch (e) {} }
       redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0;
       if (MJUMP) {
         var el = document.querySelector('.medal[data-mid="' + MJUMP + '"]'); MJUMP = null;
@@ -250,7 +324,7 @@
         P && P.msr ? h('b', null, spot(P.msr, ME.nm)) : null);
       c.appendChild(sub);
       // showcase: the rarest medals they hold
-      var sh = h('div', 'show'), best = rarest(P, states, 3);
+      var SC = showcase(P, states), sh = h('div', 'show'), best = SC.list;
       best.forEach(function (m) {
         var r = rarity(m), t = h('button', 'shm ' + TIER[m.t][0]); t.type = 'button';
         add(t, medalImg(m.t, 'shi'), h('b', null, m.n), h('span', 'rl ' + (r ? r.cls : ''), r ? r.label + (r.n ? ' · ' + (r.pc < 1 ? '<1' : Math.round(r.pc)) + '%' : '') : TIER[m.t][1]));
@@ -259,7 +333,8 @@
         sh.appendChild(t);
       });
       for (var i = best.length; i < 3; i++) { var e = h('div', 'shm empty'); add(e, h('span', 'shq', '?'), h('span', 'rl', 'Earn a medal')); sh.appendChild(e); }
-      var shh = h('div', 'shh'); add(shh, h('span', null, 'Showcase'), h('small', null, 'your rarest medals'));
+      var shh = h('div', 'shh'); add(shh, h('span', null, 'Showcase'), h('small', null, SC.picked ? 'your picks' : 'your rarest medals'));
+      if (API && best.length) { var ch = h('button', 'shpick', 'Choose'); ch.type = 'button'; ch.setAttribute('aria-label', 'Choose the 3 medals in your Showcase'); ch.addEventListener('click', function () { PICK = best.map(function (m) { return m.id; }); PICKMSG = ''; setView('pickmedals'); }); shh.appendChild(ch); }
       add(c, shh, sh);
       // categories finished
       var done = MEDALS.cats.filter(function (ct) { var l = MEDALS.medals.filter(function (m) { return m.c === ct.id && !m.s; }); return l.length && l.every(function (m) { return states[m.id].earned; }); });
@@ -393,7 +468,8 @@
     function drawItems(box, P) {
       var items = P.i.slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
       var is = section('Items', items.length ? items.reduce(function (s, x) { return s + x[1]; }, 0).toLocaleString('en-US') + ' total' : '');
-      if (!items.length) is.appendChild(h('p', 'mempty', 'No items yet. Turn nuts into Gil and shop in the Item Shop.'));
+      if (API) { var sb = h('button', 'shopgo', 'Item Shop ›'); sb.type = 'button'; sb.setAttribute('aria-label', 'Open the Item Shop to buy items with Gil'); sb.addEventListener('click', function () { setView('shop'); }); is.querySelector('.mh').appendChild(sb); }
+      if (!items.length) is.appendChild(h('p', 'mempty', API ? 'No items yet. Turn nuts into Gil and buy some in the Item Shop.' : 'No items yet. Turn nuts into Gil and shop in the Item Shop.'));
       var grid = h('div', 'igrid');
       items.forEach(function (x) {
         var t = h('div', 'it'), ic = h('img'); ic.src = SITE + 'img/it_' + slug(x[0]) + '.png'; ic.alt = ''; ic.loading = 'lazy';
@@ -698,6 +774,94 @@
         (ft ? 'Avatar frames: ' + ft + '. ' : '') + 'Reached dates are the first day your medals added up to each rank’s points.'));
     }
 
+    /* ---------- Item Shop and Showcase picker (cfg.api; Andrew 2026-12-17) ---------- */
+    function backBar(box, label, to) {
+      var b = h('div', 'clcbar'), bk = h('button', 'clback', '‹ ' + label); bk.type = 'button';
+      bk.addEventListener('click', function () { setView(to); }); b.appendChild(bk); box.appendChild(b); return b;
+    }
+    function drawShop(box, P) {
+      loadShop();
+      var bar = backBar(box, 'Profile', 'profile');
+      var purse = P.p != null ? P.p : P.g;   /* nuts and Gil are the same purse (GilSync) */
+      if (purse != null) bar.appendChild(h('span', null, fmt(purse) + ' Gil'));
+      var sec = section('Item Shop', SHOP && SHOP.sale ? 'Sale on now!' : '', 'shopsec');
+      if (!SHOP) { sec.appendChild(h('p', 'mempty', 'Loading the shop…')); box.appendChild(sec); return; }
+      if (!SHOP.items.length) { sec.appendChild(h('p', 'mempty', 'The shop isn’t available right now. Try again later.')); box.appendChild(sec); return; }
+      sec.appendChild(h('p', 'shopnote', 'Items cost Gil, the same as the Item Shop redemption. Orders go through while Droogle is live.'));
+      var have = {}; P.i.forEach(function (x) { var k = x[0].toLowerCase(); have[k] = (have[k] || 0) + x[1]; });   /* inventory can hold "Hi-Potion" and "Hi-potion" */
+      var list = h('div', 'shoplist');
+      SHOP.items.forEach(function (it) {
+        var key = 's:' + it.id, q = QTY[it.id] || 1, o = ORD[key], busy = !!o && (o.st === 'send' || o.st === 'wait');
+        var row = h('div', 'shoprow'), ic = h('img', 'shopic'); ic.src = SITE + 'img/it_' + slug(it.n) + '.png'; ic.alt = ''; ic.loading = 'lazy';
+        ic.addEventListener('error', function () { ic.replaceWith(h('span', 'iph shopic', it.n.charAt(0))); });
+        var nm = h('div', 'shopn'), hv = have[it.n.toLowerCase()];
+        add(nm, h('b', null, it.n), hv ? h('span', null, 'You have ' + fmt(hv)) : null);
+        var pr = h('div', 'shopp');
+        if (SHOP.sale && it.b > it.p) pr.appendChild(h('s', null, fmt(it.b)));
+        add(pr, h('b', null, fmt(it.p)), h('small', null, 'Gil'));
+        var qt = h('div', 'shopq'), mi = h('button', null, '−'), pl = h('button', null, '+'), qv = h('span', null, String(q));
+        mi.type = pl.type = 'button'; mi.setAttribute('aria-label', 'One fewer ' + it.n); pl.setAttribute('aria-label', 'One more ' + it.n);
+        mi.disabled = q <= 1 || busy; pl.disabled = q >= 99 || busy; qv.setAttribute('aria-label', q + ' ' + it.n);
+        mi.addEventListener('click', function () { QTY[it.id] = Math.max(1, q - 1); redraw(); });
+        pl.addEventListener('click', function () { QTY[it.id] = Math.min(99, q + 1); redraw(); });
+        add(qt, mi, qv, pl);
+        var buy = h('button', 'shopbuy', busy ? 'Buying…' : 'Buy for ' + fmt(q * it.p)); buy.type = 'button'; buy.disabled = busy;
+        buy.setAttribute('aria-label', 'Buy ' + q + ' ' + it.n + ' for ' + fmt(q * it.p) + ' Gil');
+        buy.addEventListener('click', function () {
+          order(key, 'shop', it.id, q, function () {
+            var x = P.i.filter(function (y) { return y[0].toLowerCase() === it.n.toLowerCase(); })[0];
+            if (x) x[1] += q; else P.i.push([it.n, q]);
+          });
+        });
+        add(row, ic, nm, pr, qt, buy, ordLine(key));
+        list.appendChild(row);
+      });
+      sec.appendChild(list);
+      box.appendChild(sec);
+      box.appendChild(h('p', CLS.foot || 'foot', 'Your Gil above is from your last profile update. Type !inventory in chat for your exact Gil and items.'));
+    }
+    function drawPickMedals(box, P, states) {
+      backBar(box, 'Profile', 'profile');
+      var by = {}; MEDALS.medals.forEach(function (m) { by[m.id] = m; });
+      PICK = (PICK || []).filter(function (id) { return by[id] && states[id] && states[id].earned; });
+      var sec = section('Choose your Showcase', PICK.length + ' of 3 picked', 'picksec');
+      sec.appendChild(h('p', 'shopnote', 'Pick up to 3 medals you’ve earned. Tap a medal again to take it out.'));
+      var sel = h('div', 'show picksel');
+      for (var i = 0; i < 3; i++) {
+        var m = by[PICK[i]];
+        if (m) { var t = h('div', 'shm ' + TIER[m.t][0]); add(t, medalImg(m.t, 'shi'), h('b', null, m.n), h('span', 'rl', TIER[m.t][1])); sel.appendChild(t); }
+        else { var e = h('div', 'shm empty'); add(e, h('span', 'shq', String(i + 1)), h('span', 'rl', 'Pick a medal')); sel.appendChild(e); }
+      }
+      sec.appendChild(sel);
+      if (PICKMSG) { var pm = h('p', 'ordmsg bad', PICKMSG); pm.setAttribute('role', 'status'); sec.appendChild(pm); }
+      var acts = h('div', 'pickacts'), save = h('button', 'shopbuy', 'Save my Showcase'), rare = h('button', 'pickalt', 'Use my rarest');
+      save.type = rare.type = 'button';
+      function send(list) {
+        save.disabled = rare.disabled = true; PICKMSG = '';
+        apiReq('POST', '/v1/picks', { medals: list }).then(function () { if (!MINE) MINE = { medals: null, favs: null }; MINE.medals = list.slice(); setView('profile'); },
+          function (e) { PICKMSG = errText(e); redraw(); });
+      }
+      save.addEventListener('click', function () { send(PICK.slice(0, 3)); });
+      rare.addEventListener('click', function () { send([]); });
+      add(acts, save, rare); sec.appendChild(acts);
+      var earned = MEDALS.medals.filter(function (x) { return states[x.id].earned; }).sort(function (a, b) { return TORD[b.t] - TORD[a.t] || (a.n < b.n ? -1 : 1); });
+      var grid = h('div', 'picklist');
+      earned.forEach(function (x) {
+        var at = PICK.indexOf(x.id), b = h('button', 'pk ' + TIER[x.t][0] + (at >= 0 ? ' on' : '')); b.type = 'button';
+        b.setAttribute('aria-pressed', at >= 0 ? 'true' : 'false'); b.setAttribute('aria-label', x.n + ', ' + TIER[x.t][1] + (at >= 0 ? ', pick ' + (at + 1) : ''));
+        add(b, medalImg(x.t, 'pki'), h('b', null, x.n), at >= 0 ? h('span', 'pkn', String(at + 1)) : null);
+        b.addEventListener('click', function () {
+          PICKMSG = '';
+          if (at >= 0) PICK.splice(at, 1); else if (PICK.length >= 3) PICKMSG = 'You can show 3 medals. Take one out first.'; else PICK.push(x.id);
+          redraw();
+        });
+        grid.appendChild(b);
+      });
+      sec.appendChild(grid);
+      box.appendChild(sec);
+      box.appendChild(h('p', CLS.foot || 'foot', 'Your Showcase changes here right away. Everyone else sees it after the next profile update while Droogle is live.'));
+    }
+
     /* ---------- the whole thing ---------- */
     function redraw() {
       var box = cfg.box(); if (!box || !ME) return;
@@ -711,7 +875,12 @@
       meSwitch(box, nE, nAll);
       if (MEVIEW === 'medals') { drawMedals(box, P, states); return; }
       if (MEVIEW === 'collect' && cfg.collect && window.DroogleCollect) {
-        window.DroogleCollect.draw(box, { site: SITE, p: P, redraw: function () { redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0; } });
+        if (API) { loadShop(); loadMine(); }
+        window.DroogleCollect.draw(box, { site: SITE, p: P, api: !!API, live: SHOP && SHOP.season, favs: myFavs(P),
+          buy: API ? function (id, onOk) { order('c:' + id, 'collect', id, 1, function () { if (P) { if (!P.cl) P.cl = { own: [], fav: [] }; if (P.cl.own.indexOf(id) < 0) P.cl.own.push(id); } if (onOk) onOk(); }); } : null,
+          ord: function (id) { return ordLine('c:' + id); }, busy: function (id) { var o = ORD['c:' + id]; return !!o && (o.st === 'send' || o.st === 'wait'); },
+          saveFavs: API ? function (ids) { return apiReq('POST', '/v1/picks', { favs: ids }).then(function () { if (!MINE) MINE = { medals: null, favs: null }; MINE.favs = ids.slice(); }); } : null,
+          redraw: function () { redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0; } });
         return;
       }
       if (!P) {
@@ -719,6 +888,9 @@
         return;
       }
       if (MEVIEW === 'ranks' && info) { drawRanks(box, P, info, states); return; }
+      if (MEVIEW === 'shop' && API) { drawShop(box, P); return; }
+      if (MEVIEW === 'pickmedals' && API && ready) { drawPickMedals(box, P, states); return; }
+      if (API) loadMine();
       if (info) drawRankCard(box, P, info, states);
       drawStats(box, P);
       drawAttendance(box, P);
@@ -736,7 +908,7 @@
     function snapshot(P, info, states) {     // what the share card needs
       var per = { b: 0, s: 0, g: 0, p: 0 }, n = 0, tot = 0; MEDALS.medals.forEach(function (m) { if (m.s) return; tot++; if (states[m.id].earned) { per[m.t]++; n++; } });
       return { who: ME.who, rank: info.rank, score: info.score, frame: info.frame, spot: P.msr, of: ME.nm, per: per, earned: n, total: tot,
-        show: rarest(P, states, 3).map(function (m) { var r = rarity(m); return { n: m.n, t: m.t, r: r ? r.label : '', pc: r ? r.pc : null }; }),
+        show: showcase(P, states).list.map(function (m) { var r = rarity(m); return { n: m.n, t: m.t, r: r ? r.label : '', pc: r ? r.pc : null }; }),
         nuts: P.p, hours: P.h, streams: P.a ? P.a.n : 0, streak: P.a ? P.a.b : 0, chatRank: P.r, img: IMG };
     }
     return { valid: validProfile, draw: function (me) { ME = me; redraw(); }, redraw: redraw, TIER: TIER };
