@@ -223,23 +223,43 @@
       share: 'Share your Twitch identity with this panel first.', auth: 'Couldn’t confirm who you are. Reload and try again.', bad: 'That order didn’t look right. Reload and try again.',
       net: 'Couldn’t reach the shop. Check your connection and try again.' };
     function errText(e) { return ERRS[e && e.code] || 'Something went wrong. Try again in a minute.'; }
+    function track(key, id, onOk) { ORD[key] = { st: 'wait', id: id, at: Date.now() }; redraw(); poll(key, onOk); }
+    function poll(k, onOk) {
+      var o = ORD[k]; if (!o || o.st !== 'wait') return;
+      var age = Date.now() - o.at;
+      if (age > 17 * 60000) { ORD[k] = { st: 'fail', msg: 'Droogle’s stream PC didn’t pick this up, so it was cancelled. Nothing was charged.' }; redraw(); return; }
+      setTimeout(function () {
+        if (ORD[k] !== o) return;
+        apiReq('GET', '/v1/order/' + o.id).then(function (r) {
+          if (ORD[k] !== o) return;
+          if (r.state === 'ok' || r.state === 'fail') { ORD[k] = { st: r.state, msg: str(r.msg, 200) }; if (r.state === 'ok') { if (onOk) onOk(); loadShop(true); } redraw(); return; }
+          if (!o.slow && Date.now() - o.at > 30000) { o.slow = true; redraw(); }
+          poll(k, onOk);
+        }, function () { poll(k, onOk); });
+      }, age < 30000 ? 2500 : 6000);
+    }
     function order(key, kind, item, qty, onOk) {
       if (ORD[key] && (ORD[key].st === 'send' || ORD[key].st === 'wait')) return;
       ORD[key] = { st: 'send', at: Date.now() }; redraw();
-      apiReq('POST', '/v1/order', { kind: kind, item: item, qty: qty }).then(function (j) { ORD[key] = { st: 'wait', id: j.id, at: Date.now() }; redraw(); poll(key); },
+      apiReq('POST', '/v1/order', { kind: kind, item: item, qty: qty }).then(function (j) { track(key, j.id, onOk); },
         function (e) { ORD[key] = { st: 'fail', msg: errText(e) }; redraw(); });
-      function poll(k) {
-        var o = ORD[k]; if (!o || o.st !== 'wait') return;
-        var age = Date.now() - o.at;
-        if (age > 17 * 60000) { ORD[k] = { st: 'fail', msg: 'Droogle’s stream PC didn’t pick this up, so it was cancelled. Nothing was charged.' }; redraw(); return; }
-        setTimeout(function () {
-          apiReq('GET', '/v1/order/' + o.id).then(function (r) {
-            if (r.state === 'ok' || r.state === 'fail') { ORD[k] = { st: r.state, msg: str(r.msg, 200) }; if (r.state === 'ok') { if (onOk) onOk(); loadShop(true); } redraw(); return; }
-            if (!o.slow && Date.now() - o.at > 30000) { o.slow = true; redraw(); }
-            poll(k);
-          }, function () { poll(k); });
-        }, age < 30000 ? 2500 : 6000);
-      }
+    }
+    function bumpInv(P, name, q) {
+      var x = P.i.filter(function (y) { return y[0].toLowerCase() === name.toLowerCase(); })[0];
+      if (x) x[1] += q; else P.i.push([name, q]);
+    }
+    var CART = null;   /* the "Buy all" request while it's being sent, or its error (Andrew 2026-12-17 02:12) */
+    function cartBuy(lines, P) {
+      if (CART && CART.st === 'send') return;
+      CART = { st: 'send' }; redraw();
+      apiReq('POST', '/v1/orders', { kind: 'shop', items: lines.map(function (l) { return { item: l.it.id, qty: l.q }; }) }).then(function (j) {
+        CART = null;
+        (j.orders || []).forEach(function (o) {
+          var l = lines.filter(function (x) { return x.it.id === o.item; })[0]; if (!l) return;
+          QTY[o.item] = 0; track('s:' + o.item, o.id, function () { bumpInv(P, l.it.n, l.q); });
+        });
+        redraw();
+      }, function (e) { CART = { st: 'fail', msg: errText(e) }; redraw(); });
     }
     function ordLine(key) {
       var o = ORD[key]; if (!o) return null;
@@ -639,11 +659,12 @@
         }));
         ch.appendChild(pickDrop('cat', 'Category', MCAT, copts, !MCAT, function (v) { MCAT = v; }));
         ch.appendChild(tierDrop());
-        var pw = h('div', 'mdd mpaid'), pl = h('label', MPAID ? '' : 'off'), pc = h('input'); pc.type = 'checkbox'; pc.checked = MPAID;
-        pl.title = MPAID ? 'Showing $ medals (they need a sub, bits or a tip). Untick to hide them.' : 'Hiding $ medals (they need a sub, bits or a tip). Tick to show them.';
-        pc.setAttribute('aria-label', 'Show $ medals, the ones that need a sub, bits or a tip');
-        pc.addEventListener('change', function () { MPAID = pc.checked; try { localStorage.setItem('droogleMedalsPaid', MPAID ? '1' : '0'); } catch (e) {} redraw(); var n = document.querySelector('.mpaid input'); if (n) n.focus(); });
-        add(pl, pc, h('span', 'mpd', '$')); pw.appendChild(pl); ch.appendChild(pw);
+        /* $ toggle: one button, filled in when $ medals are shown (no checkbox, to leave room for search; Andrew 2026-12-17 02:15) */
+        var pw = h('div', 'mdd mpaid'), pb = h('button', 'mpbtn' + (MPAID ? ' on' : ''), '$'); pb.type = 'button';
+        pb.setAttribute('aria-pressed', MPAID ? 'true' : 'false'); pb.setAttribute('aria-label', 'Show $ medals, the ones that need a sub, bits or a tip');
+        pb.title = MPAID ? 'Showing $ medals (they need a sub, bits or a tip). Tap to hide them.' : 'Hiding $ medals (they need a sub, bits or a tip). Tap to show them.';
+        pb.addEventListener('click', function () { MPAID = !MPAID; try { localStorage.setItem('droogleMedalsPaid', MPAID ? '1' : '0'); } catch (e) {} redraw(); var n = document.querySelector('.mpaid button'); if (n) n.focus(); });
+        pw.appendChild(pb); ch.appendChild(pw);
       } else {
         VIEWS.forEach(function (x) {
           var b = h('button', MFILTER === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', MFILTER === x[0] ? 'true' : 'false');
@@ -788,10 +809,23 @@
       if (!SHOP) { sec.appendChild(h('p', 'mempty', 'Loading the shop…')); box.appendChild(sec); return; }
       if (!SHOP.items.length) { sec.appendChild(h('p', 'mempty', 'The shop isn’t available right now. Try again later.')); box.appendChild(sec); return; }
       sec.appendChild(h('p', 'shopnote', 'Items cost Gil, the same as the Item Shop redemption. Orders go through while Droogle is live.'));
+      var lines = SHOP.items.filter(function (it) { var o = ORD['s:' + it.id]; return (QTY[it.id] || 0) > 0 && !(o && (o.st === 'send' || o.st === 'wait')); }).map(function (it) { return { it: it, q: QTY[it.id] }; });
+      var total = lines.reduce(function (t, l) { return t + l.q * l.it.p; }, 0), count = lines.reduce(function (t, l) { return t + l.q; }, 0);
+      var cart = h('div', 'shopcart'), ct = h('div', 'shopct');
+      if (lines.length) add(ct, h('b', null, count + (count === 1 ? ' item' : ' items') + ' · ' + fmt(total) + ' Gil'), purse != null && total > purse ? h('small', 'bad', 'More than your Gil') : h('small', null, lines.length === 1 ? '1 kind' : lines.length + ' kinds'));
+      else ct.appendChild(h('span', null, 'Use + on several items, then buy them all at once.'));
+      var all = h('button', 'shopbuy', CART && CART.st === 'send' ? 'Buying…' : 'Buy all'); all.type = 'button'; all.disabled = !lines.length || (CART && CART.st === 'send');
+      all.setAttribute('aria-label', lines.length ? 'Buy all ' + count + ' items for ' + fmt(total) + ' Gil' : 'Buy all (nothing chosen yet)');
+      all.addEventListener('click', function () { cartBuy(lines, P); });
+      add(cart, ct, all);
+      if (lines.length) { var clr = h('button', 'pickalt shopclr', 'Clear'); clr.type = 'button'; clr.addEventListener('click', function () { lines.forEach(function (l) { QTY[l.it.id] = 0; }); CART = null; redraw(); }); cart.insertBefore(clr, all); }
+      sec.appendChild(cart);
+      requestAnimationFrame(function () { var hd = box.querySelector('.mhead'); cart.style.top = (hd ? hd.offsetHeight : 0) + 'px'; });   /* stays in view under the header while scrolling the list */
+      if (CART && CART.st === 'fail') { var cm = h('p', 'ordmsg bad', CART.msg); cm.setAttribute('role', 'status'); sec.appendChild(cm); }
       var have = {}; P.i.forEach(function (x) { var k = x[0].toLowerCase(); have[k] = (have[k] || 0) + x[1]; });   /* inventory can hold "Hi-Potion" and "Hi-potion" */
       var list = h('div', 'shoplist');
       SHOP.items.forEach(function (it) {
-        var key = 's:' + it.id, q = QTY[it.id] || 1, o = ORD[key], busy = !!o && (o.st === 'send' || o.st === 'wait');
+        var key = 's:' + it.id, q = QTY[it.id] || 0, n = Math.max(1, q), o = ORD[key], busy = !!o && (o.st === 'send' || o.st === 'wait');
         var row = h('div', 'shoprow'), ic = h('img', 'shopic'); ic.src = SITE + 'img/it_' + slug(it.n) + '.png'; ic.alt = ''; ic.loading = 'lazy';
         ic.addEventListener('error', function () { ic.replaceWith(h('span', 'iph shopic', it.n.charAt(0))); });
         var nm = h('div', 'shopn'), hv = have[it.n.toLowerCase()];
@@ -801,18 +835,13 @@
         add(pr, h('b', null, fmt(it.p)), h('small', null, 'Gil'));
         var qt = h('div', 'shopq'), mi = h('button', null, '−'), pl = h('button', null, '+'), qv = h('span', null, String(q));
         mi.type = pl.type = 'button'; mi.setAttribute('aria-label', 'One fewer ' + it.n); pl.setAttribute('aria-label', 'One more ' + it.n);
-        mi.disabled = q <= 1 || busy; pl.disabled = q >= 99 || busy; qv.setAttribute('aria-label', q + ' ' + it.n);
-        mi.addEventListener('click', function () { QTY[it.id] = Math.max(1, q - 1); redraw(); });
+        mi.disabled = q <= 0 || busy; pl.disabled = q >= 99 || busy; qv.setAttribute('aria-label', q + ' ' + it.n);
+        mi.addEventListener('click', function () { QTY[it.id] = Math.max(0, q - 1); redraw(); });
         pl.addEventListener('click', function () { QTY[it.id] = Math.min(99, q + 1); redraw(); });
         add(qt, mi, qv, pl);
-        var buy = h('button', 'shopbuy', busy ? 'Buying…' : 'Buy for ' + fmt(q * it.p)); buy.type = 'button'; buy.disabled = busy;
-        buy.setAttribute('aria-label', 'Buy ' + q + ' ' + it.n + ' for ' + fmt(q * it.p) + ' Gil');
-        buy.addEventListener('click', function () {
-          order(key, 'shop', it.id, q, function () {
-            var x = P.i.filter(function (y) { return y[0].toLowerCase() === it.n.toLowerCase(); })[0];
-            if (x) x[1] += q; else P.i.push([it.n, q]);
-          });
-        });
+        var buy = h('button', 'shopbuy', busy ? 'Buying…' : 'Buy for ' + fmt(n * it.p)); buy.type = 'button'; buy.disabled = busy;
+        buy.setAttribute('aria-label', 'Buy ' + n + ' ' + it.n + ' for ' + fmt(n * it.p) + ' Gil');
+        buy.addEventListener('click', function () { QTY[it.id] = 0; order(key, 'shop', it.id, n, function () { bumpInv(P, it.n, n); }); });
         add(row, ic, nm, pr, qt, buy, ordLine(key));
         list.appendChild(row);
       });
