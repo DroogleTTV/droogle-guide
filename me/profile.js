@@ -530,6 +530,10 @@
       var a = new Date(Date.UTC(y, m, 1)), b = new Date(Date.UTC(y, m + 3, 0)), o = { timeZone: 'UTC', month: 'short', day: 'numeric' };
       return a.toLocaleDateString('en-US', o) + ' – ' + b.toLocaleDateString('en-US', o) + ', ' + b.getUTCFullYear();
     }
+    var ACT_SHORT = [['10', 'each stream attended'], ['2', 'each hour watched'], ['1', 'per 10 chat messages (max 10 a stream)'], ['1', 'per redemption (max 10 a stream)'], ['5', 'each Moogle Medal earned'], ['15', 'each quest helped']];
+    function actHowSmall(s) {   /* the popup's one-line-per-row version */
+      var t = h('div', 'actsm'); ACT_SHORT.forEach(function (x) { var r = h('div'); add(r, h('b', null, x[0]), h('span', null, x[1])); t.appendChild(r); }); s.appendChild(t);
+    }
     function actHow(s) {
       var t = h('div', 'acthow');
       ACT_HOW.forEach(function (x) { var r = h('div'); add(r, h('span', null, x[0]), h('b', null, x[1]), h('small', null, x[2])); t.appendChild(r); });
@@ -543,20 +547,20 @@
       var x = h('button', 'actx', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
       var hd = h('div', 'actph'); add(hd, h('b', null, started ? actName(n) + ' Activity Score' : 'Activity Score'), h('span', null, started ? actRange(n) : 'Season 01 starts Jan 1, 2027'), x);
       pop.appendChild(hd);
-      if (!started) pop.appendChild(h('p', 'actnote', 'From January 1, 2027 your Score is all about what you do on stream, not the nuts you hold, so spend away. It starts over every season, and Season 01 runs ' + actRange(1) + '. Here’s how you earn points:'));
-      else if (!A) pop.appendChild(h('p', 'actnote', 'No points yet this season. Come to a stream, chat, redeem rewards and help with quests to get on the board.'));
+      if (!started) pop.appendChild(h('p', 'actnote', 'Your Score will count what you do on stream, not the nuts you hold. It starts over every season. Points:'));
+      else if (!A) pop.appendChild(h('p', 'actnote', 'No points yet this season. Points:'));
       else {
         var top = h('div', 'actbig'), sp = spot(A.r, ME.nac);
         add(top, h('b', null, fmt(A.s)), h('span', null, 'points'), sp ? h('em', null, sp) : null); pop.appendChild(top);
         var b = A.b, hp = Math.max(0, A.s - (10 * b[0] + b[2] + b[3] + 5 * b[4] + 15 * b[5]));
-        var g = h('div', 'actgrid');
-        [['Streams', fmt(b[0]), 10 * b[0]], ['Hours', (Math.round(b[1] * 10) / 10).toLocaleString('en-US') + ' h', hp], ['Chat', '', b[2]], ['Redemptions', '', b[3]], ['Medals', fmt(b[4]), 5 * b[4]], ['Quests', fmt(b[5]), 15 * b[5]]]
-          .forEach(function (r) { var c = h('div'); add(c, h('span', null, r[0]), h('b', null, '+' + fmt(r[2])), r[1] ? h('small', null, r[1]) : null); g.appendChild(c); });
+        var g = h('div', 'actgrid actgsm');
+        [['Streams', fmt(b[0]), 10 * b[0]], ['Hours', (Math.round(b[1] * 10) / 10).toLocaleString('en-US'), hp], ['Chat', '', b[2]], ['Redeems', '', b[3]], ['Medals', fmt(b[4]), 5 * b[4]], ['Quests', fmt(b[5]), 15 * b[5]]]
+          .forEach(function (r) { var c = h('div'); add(c, h('span', null, r[0] + (r[1] ? ' ' + r[1] : '')), h('b', null, '+' + fmt(r[2]))); g.appendChild(c); });
         pop.appendChild(g);
-        pop.appendChild(h('p', 'actsub', 'How you earn points:'));
+        pop.appendChild(h('p', 'actsub', 'Points:'));
       }
-      actHow(pop);
-      pop.appendChild(h('p', 'actfoot', 'Points start over every season. The top 3 each season win prizes. Type !topscore in chat for the top 10.'));
+      actHowSmall(pop);
+      pop.appendChild(h('p', 'actfoot', 'Top 3 each season win prizes · !topscore for the top 10'));
       st.appendChild(pop); btn.setAttribute('aria-expanded', 'true'); try { x.focus({ preventScroll: true }); pop.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
       function close() { if (pop.parentNode) pop.remove(); btn.setAttribute('aria-expanded', 'false'); off(); }
       function onDoc(e) { if (!pop.contains(e.target) && e.target !== btn) close(); }
