@@ -293,3 +293,12 @@
 .twm .actsm b{flex:0 0 20px;text-align:right;font:13px/1 Pixel,monospace;color:var(--gold)}
 .twm .actsm span{color:var(--text)}
 .twm .actpop .actfoot{margin:6px 0 0;font-size:10.5px}
+/* the season's top 10 in the popup (Andrew 18:00) */
+.twm .acttop{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:2px 8px;margin:0;padding:0;list-style:none}
+.twm .acttop li{display:flex;align-items:baseline;gap:5px;min-width:0;padding:2px 5px;border-radius:6px;font-size:11.5px;line-height:1.3}
+.twm .acttop li i{flex:0 0 14px;text-align:right;font:normal 11px/1 Pixel,monospace;color:var(--muted)}
+.twm .acttop li:nth-child(-n+3) i{color:var(--gold)}
+.twm .acttop li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.twm .acttop li b{font:12px/1 Pixel,monospace;color:var(--gold)}
+.twm .acttop li.me{background:rgba(45,212,191,.14);outline:1px solid rgba(45,212,191,.45)}
+.twm .actpop .actyou{margin:3px 5px 0;font-size:11px;color:var(--teal)}

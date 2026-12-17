@@ -539,6 +539,18 @@
       ACT_HOW.forEach(function (x) { var r = h('div'); add(r, h('span', null, x[0]), h('b', null, x[1]), h('small', null, x[2])); t.appendChild(r); });
       s.appendChild(t);
     }
+    function actTop(pop, started, A) {   /* the season's top 10 (Andrew 18:00: on the profile instead of !topscore) */
+      pop.appendChild(h('p', 'actsub', 'Top 10'));
+      var T = (ME && ME.act) || [];
+      if (!started || !T.length) { pop.appendChild(h('p', 'actnote', started ? 'Nobody has points yet this season.' : 'The season’s top 10 shows here once Season 01 starts.')); return; }
+      var g = h('ol', 'acttop');
+      T.slice(0, 10).forEach(function (r) {
+        var li = h('li', A && A.r && r[2] === A.r ? 'me' : null);
+        add(li, h('i', null, String(r[2])), h('span', null, String(r[0])), h('b', null, fmt(r[1]))); g.appendChild(li);
+      });
+      pop.appendChild(g);
+      if (A && A.r > 10) pop.appendChild(h('p', 'actyou', 'You: ' + spot(A.r, ME.nac) + ' with ' + fmt(A.s)));
+    }
     function actPop(st, btn, P, started) {
       var old = st.querySelector('.actpop');
       if (old) { old.remove(); btn.setAttribute('aria-expanded', 'false'); if (actPop.off) actPop.off(); return; }
@@ -547,8 +559,8 @@
       var x = h('button', 'actx', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
       var hd = h('div', 'actph'); add(hd, h('b', null, started ? actName(n) + ' Activity Score' : 'Activity Score'), h('span', null, started ? actRange(n) : 'Season 01 starts Jan 1, 2027'), x);
       pop.appendChild(hd);
-      if (!started) pop.appendChild(h('p', 'actnote', 'Your Score will count what you do on stream, not the nuts you hold. It starts over every season. Points:'));
-      else if (!A) pop.appendChild(h('p', 'actnote', 'No points yet this season. Points:'));
+      if (!started) pop.appendChild(h('p', 'actnote', 'Your Score will count what you do on stream, not the nuts you hold. It starts over every season.'));
+      else if (!A) pop.appendChild(h('p', 'actnote', 'No points yet this season.'));
       else {
         var top = h('div', 'actbig'), sp = spot(A.r, ME.nac);
         add(top, h('b', null, fmt(A.s)), h('span', null, 'points'), sp ? h('em', null, sp) : null); pop.appendChild(top);
@@ -557,10 +569,10 @@
         [['Streams', fmt(b[0]), 10 * b[0]], ['Hours', (Math.round(b[1] * 10) / 10).toLocaleString('en-US'), hp], ['Chat', '', b[2]], ['Redeems', '', b[3]], ['Medals', fmt(b[4]), 5 * b[4]], ['Quests', fmt(b[5]), 15 * b[5]]]
           .forEach(function (r) { var c = h('div'); add(c, h('span', null, r[0] + (r[1] ? ' ' + r[1] : '')), h('b', null, '+' + fmt(r[2]))); g.appendChild(c); });
         pop.appendChild(g);
-        pop.appendChild(h('p', 'actsub', 'Points:'));
       }
+      actTop(pop, started, A);
+      pop.appendChild(h('p', 'actsub', 'How to earn points'));
       actHowSmall(pop);
-      pop.appendChild(h('p', 'actfoot', 'Type !topscore in chat for the top 10'));
       st.appendChild(pop); btn.setAttribute('aria-expanded', 'true'); try { x.focus({ preventScroll: true }); pop.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
       function close() { if (pop.parentNode) pop.remove(); btn.setAttribute('aria-expanded', 'false'); off(); }
       function onDoc(e) { if (!pop.contains(e.target) && e.target !== btn) close(); }
@@ -591,7 +603,7 @@
       rows.forEach(function (x) { var c = h('div'); add(c, h('span', null, x[0]), h('b', null, '+' + fmt(x[2])), x[1] ? h('small', null, x[1] + (x[0] === 'Hours' ? ' h' : '')) : null); g.appendChild(c); });
       s.appendChild(g);
       var more = h('details', 'acthd'); add(more, h('summary', null, 'How points work')); actHow(more); s.appendChild(more);
-      s.appendChild(h('p', 'actfoot', 'Points start over every season. Type !topscore in chat for the top 10.'));
+      s.appendChild(h('p', 'actfoot', 'Points start over every season.'));
       box.appendChild(s);
     }
     /* ---------- Attack / Healing levels (SAMMI's RPG: EXP from summons and attacks, !rpglevel in chat) ---------- */

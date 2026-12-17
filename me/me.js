@@ -239,7 +239,7 @@
     hex16(w.login).then(function (k) {
       return getJSON(PROFILE_BASE + k.charAt(0) + '.json?t=' + Math.floor(Date.now() / 6e4)).catch(function (e) { if (String(e && e.message) === '404') return {}; throw e; }).then(function (shard) {   // no file yet = no profile yet
         var raw = shard && shard.u && typeof shard.u === 'object' ? shard.u[k] : null;
-        ME = { who: w, p: PROF.valid(raw), np: num(shard && shard.np), nh: num(shard && shard.nh), nq: num(shard && shard.nq), nm: num(shard && shard.nm), nac: num(shard && shard.nac), acs: num(shard && shard.acs), acf: num(shard && shard.acf), na: num(shard && shard.na), nx: num(shard && shard.nx),
+        ME = { who: w, p: PROF.valid(raw), np: num(shard && shard.np), nh: num(shard && shard.nh), nq: num(shard && shard.nq), nm: num(shard && shard.nm), nac: num(shard && shard.nac), acs: num(shard && shard.acs), acf: num(shard && shard.acf), act: (shard && Array.isArray(shard.act)) ? shard.act : [], na: num(shard && shard.na), nx: num(shard && shard.nx),
           lv: shard && Array.isArray(shard.lv) ? shard.lv.slice(0, 60).map(num) : [], t: str(shard && shard.t, 40) };
         if (MODAL) drawMe();
       });
