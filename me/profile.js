@@ -783,7 +783,7 @@
       loadShop();
       var bar = backBar(box, 'Profile', 'profile');
       var purse = P.p != null ? P.p : P.g;   /* nuts and Gil are the same purse (GilSync) */
-      if (purse != null) bar.appendChild(h('span', null, fmt(purse) + ' Gil'));
+      if (purse != null) { var gs = h('span', 'shopgil', fmt(purse) + ' Gil'), gc = h('img', 'shopcoin'); gc.src = SITE + 'img/gil_coin.png'; gc.alt = ''; gs.appendChild(gc); bar.appendChild(gs); }   /* coin right of "Gil" (Andrew 02:09) */
       var sec = section('Item Shop', SHOP && SHOP.sale ? 'Sale on now!' : '', 'shopsec');
       if (!SHOP) { sec.appendChild(h('p', 'mempty', 'Loading the shop…')); box.appendChild(sec); return; }
       if (!SHOP.items.length) { sec.appendChild(h('p', 'mempty', 'The shop isn’t available right now. Try again later.')); box.appendChild(sec); return; }
