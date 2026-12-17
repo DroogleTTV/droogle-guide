@@ -189,7 +189,7 @@
     var API = cfg.api || null, SHOP = null, SHOPAT = 0, MINE = null, ORD = {}, QTY = {}, PICK = null, PICKMSG = '';
     var SHOPQ = '', SHOPFOC = null, ITEMD = null;
     var INV = null, INVAT = 0;
-    var SHOPMODE = 'buy', SQTY = {}, SELLCONF = null;   /* Item Shop: Buy or Sell (sell back at half the regular price; Andrew 2026-12-17 11:34) */   /* live Gil + item counts from Droogle's stream PC (inventory.ini), newer than the 20-minute profile (Andrew 2026-12-17 11:03) */   /* ITEMD: item id → what it does, from ext/items.json (Andrew 2026-12-17 10:02) */   /* Item Shop search text (kept through redraws) and the caret to restore if a redraw lands mid-typing (Andrew 2026-12-17 10:01) */
+    var SHOPMODE = 'buy', SQTY = {}, SELLCONF = null, SCART = null;   /* Item Shop: Buy or Sell (sell back at half the regular price; Andrew 2026-12-17 11:34) */   /* live Gil + item counts from Droogle's stream PC (inventory.ini), newer than the 20-minute profile (Andrew 2026-12-17 11:03) */   /* ITEMD: item id → what it does, from ext/items.json (Andrew 2026-12-17 10:02) */   /* Item Shop search text (kept through redraws) and the caret to restore if a redraw lands mid-typing (Andrew 2026-12-17 10:01) */
     function shopKey(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }   /* "Hi-Potion", "hi potion", "Maiden’s" all compare alike */
     function shopHit(name, q) { var k = shopKey(name); return String(q).toLowerCase().split(/\s+/).every(function (w) { w = shopKey(w); return !w || k.indexOf(w) >= 0; }); }
     function apiReq(method, path, body) {
@@ -288,17 +288,19 @@
       if (P.g != null) P.g = Math.max(0, P.g - amt);   /* nuts and Gil are one purse (GilSync) */
     }
     var CART = null;   /* the "Buy all" request while it's being sent, or its error (Andrew 2026-12-17 02:12) */
-    function cartBuy(lines, P) {
-      if (CART && CART.st === 'send') return;
-      CART = { st: 'send' }; redraw();
-      apiReq('POST', '/v1/orders', { kind: 'shop', items: lines.map(function (l) { return { item: l.it.id, qty: l.q }; }) }).then(function (j) {
-        CART = null;
+    function cartSend(kind, lines, P) {   /* Buy all / Sell all: one order per item, the stream PC takes them in turn */
+      var sell = kind === 'sell', C = sell ? SCART : CART;
+      if (C && C.st === 'send') return;
+      C = { st: 'send' }; if (sell) SCART = C; else CART = C; redraw();
+      apiReq('POST', '/v1/orders', { kind: sell ? 'sell' : 'shop', items: lines.map(function (l) { return { item: l.it.id, qty: l.q }; }) }).then(function (j) {
+        if (sell) SCART = null; else CART = null;
         (j.orders || []).forEach(function (o) {
           var l = lines.filter(function (x) { return x.it.id === o.item; })[0]; if (!l) return;
-          QTY[o.item] = 0; track('s:' + o.item, o.id, function (exact) { bumpInv(P, l.it.n, l.q); if (!exact) spendGil(P, l.q * l.it.p); });
+          if (sell) { SQTY[o.item] = 0; track('x:' + o.item, o.id, function (exact) { bumpInv(P, l.it.n, -l.q); if (!exact) gainGil(P, l.q * l.it.s); }); }
+          else { QTY[o.item] = 0; track('s:' + o.item, o.id, function (exact) { bumpInv(P, l.it.n, l.q); if (!exact) spendGil(P, l.q * l.it.p); }); }
         });
         redraw();
-      }, function (e) { CART = { st: 'fail', msg: errText(e) }; redraw(); });
+      }, function (e) { var f = { st: 'fail', msg: errText(e) }; if (sell) SCART = f; else CART = f; redraw(); });
     }
     function ordLine(key) {
       var o = ORD[key]; if (!o) return null;
@@ -867,36 +869,42 @@
       var bar = backBar(box, 'Profile', 'profile');
       var purse = P.p != null ? P.p : P.g;   /* nuts and Gil are the same purse (GilSync) */
       if (purse != null) { var gs = h('span', 'shopgil', fmt(purse) + ' Gil'), gc = h('img', 'shopcoin'); gc.src = SITE + 'img/gil_coin.png'; gc.alt = ''; gs.appendChild(gc); bar.appendChild(gs); }   /* coin right of "Gil" (Andrew 02:09) */
-      var sec = section('Item Shop', SHOP && SHOP.sale ? 'Sale on now!' : '', 'shopsec');
-      if (!SHOP) { sec.appendChild(h('p', 'mempty', 'Loading the shop…')); box.appendChild(sec); return; }
-      if (!SHOP.items.length) { sec.appendChild(h('p', 'mempty', 'The shop isn’t available right now. Try again later.')); box.appendChild(sec); return; }
       var selling = SHOPMODE === 'sell';
+      bar.classList.add('shopbar');
       var mt = h('div', 'shopmode'); mt.setAttribute('role', 'group'); mt.setAttribute('aria-label', 'Buy or sell');
       [['buy', 'Buy'], ['sell', 'Sell']].forEach(function (m) {
         var b = h('button', SHOPMODE === m[0] ? 'on' : '', m[1]); b.type = 'button'; b.setAttribute('aria-pressed', SHOPMODE === m[0] ? 'true' : 'false');
         b.addEventListener('click', function () { if (SHOPMODE === m[0]) return; SHOPMODE = m[0]; SELLCONF = null; redraw(); var nb = document.querySelector('.shopmode .on'); if (nb) nb.focus(); });
         mt.appendChild(b);
       });
-      sec.appendChild(mt);
+      bar.insertBefore(mt, bar.children[1] || null);   /* centred between "‹ Profile" and the Gil (Andrew 12:19) */
+      var sec = section('Item Shop', SHOP && SHOP.sale ? 'Sale on now!' : '', 'shopsec');
+      if (!SHOP) { sec.appendChild(h('p', 'mempty', 'Loading the shop…')); box.appendChild(sec); return; }
+      if (!SHOP.items.length) { sec.appendChild(h('p', 'mempty', 'The shop isn’t available right now. Try again later.')); box.appendChild(sec); return; }
       sec.appendChild(h('p', 'shopnote', selling ? 'The Item Shop buys items back for half their regular price. Sales go through while Droogle’s stream tools are running.' : 'Items cost Gil, the same as the Item Shop redemption. Orders go through while Droogle is live.'));
       var down = !SHOP.bot;
       if (down) { var dn = h('p', 'shopdown', (selling ? 'Selling is' : 'Purchases are') + ' paused: Mog_B0T, the bot that keeps everyone’s nuts, isn’t running right now. Check back in a bit.'); dn.setAttribute('role', 'status'); sec.appendChild(dn); }
-      if (!selling) {
-      var lines = SHOP.items.filter(function (it) { var o = ORD['s:' + it.id]; return (QTY[it.id] || 0) > 0 && !(o && (o.st === 'send' || o.st === 'wait')); }).map(function (it) { return { it: it, q: QTY[it.id] }; });
-      var total = lines.reduce(function (t, l) { return t + l.q * l.it.p; }, 0), count = lines.reduce(function (t, l) { return t + l.q; }, 0);
-      var cart = h('div', 'shopcart'), ct = h('div', 'shopct');
-      if (lines.length) add(ct, h('b', null, count + (count === 1 ? ' item' : ' items') + ' · ' + fmt(total) + ' Gil'), purse != null && total > purse ? h('small', 'bad', 'More than your Gil') : h('small', null, lines.length === 1 ? '1 kind' : lines.length + ' kinds'));
-      else ct.appendChild(h('span', null, 'Use + on several items, then buy them all at once.'));
-      var all = h('button', 'shopbuy', CART && CART.st === 'send' ? 'Buying…' : 'Buy all'); all.type = 'button'; all.disabled = down || !lines.length || (CART && CART.st === 'send');
-      all.setAttribute('aria-label', lines.length ? 'Buy all ' + count + ' items for ' + fmt(total) + ' Gil' : 'Buy all (nothing chosen yet)');
-      all.addEventListener('click', function () { cartBuy(lines, P); });
+      var have = {}; P.i.forEach(function (x) { var k = x[0].toLowerCase(); have[k] = (have[k] || 0) + x[1]; });   /* inventory can hold "Hi-Potion" and "Hi-potion" */
+      var QQ = selling ? SQTY : QTY, CC = selling ? SCART : CART, pfx = selling ? 'x:' : 's:';
+      var lines = SHOP.items.filter(function (it) { var o = ORD[pfx + it.id]; return (QQ[it.id] || 0) > 0 && !(o && (o.st === 'send' || o.st === 'wait')) && (!selling || have[it.n.toLowerCase()] > 0); })
+        .map(function (it) { return { it: it, q: selling ? Math.min(QQ[it.id], have[it.n.toLowerCase()]) : QQ[it.id] }; });
+      var total = lines.reduce(function (t, l) { return t + l.q * (selling ? l.it.s : l.it.p); }, 0), count = lines.reduce(function (t, l) { return t + l.q; }, 0);
+      var cart = h('div', 'shopcart'), ct = h('div', 'shopct'), cconf = selling && SELLCONF === '*';
+      if (lines.length) add(ct, h('b', null, count + (count === 1 ? ' item' : ' items') + ' · ' + fmt(total) + ' Gil'), !selling && purse != null && total > purse ? h('small', 'bad', 'More than your Gil') : h('small', null, (lines.length === 1 ? '1 kind' : lines.length + ' kinds') + (selling ? ' · half price' : '')));
+      else ct.appendChild(h('span', null, selling ? 'Use + on several items, then sell them all at once.' : 'Use + on several items, then buy them all at once.'));
+      var sending = CC && CC.st === 'send';
+      var all = h('button', 'shopbuy' + (selling ? ' shopsell' + (cconf ? ' conf' : '') : ''), sending ? (selling ? 'Selling…' : 'Buying…') : selling ? (cconf ? 'Tap to confirm' : 'Sell all') : 'Buy all'); all.type = 'button'; all.disabled = down || !lines.length || sending;
+      all.setAttribute('aria-label', !lines.length ? (selling ? 'Sell all (nothing chosen yet)' : 'Buy all (nothing chosen yet)') : (selling ? (cconf ? 'Confirm: sell all ' : 'Sell all ') + count + ' items for ' + fmt(total) + ' Gil' : 'Buy all ' + count + ' items for ' + fmt(total) + ' Gil'));
+      all.addEventListener('click', function () {
+        if (selling && SELLCONF !== '*') { askSell('*'); return; }   /* a second tap sells */
+        SELLCONF = null; cartSend(selling ? 'sell' : 'shop', lines, P);
+      });
       add(cart, ct, all);
-      if (lines.length) { var clr = h('button', 'pickalt shopclr', 'Clear'); clr.type = 'button'; clr.addEventListener('click', function () { lines.forEach(function (l) { QTY[l.it.id] = 0; }); CART = null; redraw(); }); cart.insertBefore(clr, all); }
+      if (lines.length) { var clr = h('button', 'pickalt shopclr', 'Clear'); clr.type = 'button'; clr.addEventListener('click', function () { lines.forEach(function (l) { QQ[l.it.id] = 0; }); if (selling) { SCART = null; SELLCONF = null; } else CART = null; redraw(); }); cart.insertBefore(clr, all); }
       sec.appendChild(cart);
       requestAnimationFrame(function () { var hd = box.querySelector('.mhead'); cart.style.top = (hd ? hd.offsetHeight : 0) + 'px'; });   /* stays in view under the header while scrolling the list */
-      if (CART && CART.st === 'fail') { var cm = h('p', 'ordmsg bad', CART.msg); cm.setAttribute('role', 'status'); sec.appendChild(cm); }
-      }
-      var have = {}; P.i.forEach(function (x) { var k = x[0].toLowerCase(); have[k] = (have[k] || 0) + x[1]; });   /* inventory can hold "Hi-Potion" and "Hi-potion" */
+      if (CC && CC.st === 'fail') { var cm = h('p', 'ordmsg bad', CC.msg); cm.setAttribute('role', 'status'); sec.appendChild(cm); }
+      function askSell(k) { SELLCONF = k; clearTimeout(drawShop.ct); drawShop.ct = setTimeout(function () { if (SELLCONF === k) { SELLCONF = null; redraw(); } }, 4000); redraw(); var nb = document.querySelector('.shopsell.conf'); if (nb) nb.focus(); }
       var list = h('div', 'shoplist');
       SHOP.items.forEach(function (it) {
         if (selling && !(have[it.n.toLowerCase()] > 0) && !ORD['x:' + it.id]) return;   /* only what they have (or just sold) */
@@ -916,20 +924,20 @@
         var nm = h('div', 'shopn'), hv = have[it.n.toLowerCase()];
         add(nm, h('b', null, it.n), hv ? h('span', null, 'You have ' + fmt(hv)) : null);
         if (selling) {
-          var mx = Math.max(1, Math.min(99, hv || 0)), sq = Math.max(1, Math.min(SQTY[it.id] || 1, mx)), conf = SELLCONF === it.id;
+          var mx = Math.min(99, hv || 0), sq = Math.min(SQTY[it.id] || 0, mx), sn = Math.max(1, sq), conf = SELLCONF === it.id;
           var spr = h('div', 'shopp'); add(spr, h('b', null, fmt(it.s)), h('small', null, 'Gil each'));
           var sqt = h('div', 'shopq'), smi = h('button', null, '−'), spl = h('button', null, '+'), sqv = h('span', null, String(sq));
           smi.type = spl.type = 'button'; smi.setAttribute('aria-label', 'Sell one fewer ' + it.n); spl.setAttribute('aria-label', 'Sell one more ' + it.n);
-          smi.disabled = sq <= 1 || busy || !hv; spl.disabled = sq >= mx || busy || !hv; sqv.setAttribute('aria-label', 'Selling ' + sq + ' ' + it.n);
-          smi.addEventListener('click', function () { SQTY[it.id] = Math.max(1, sq - 1); SELLCONF = null; redraw(); });
+          smi.disabled = sq <= 0 || busy; spl.disabled = sq >= mx || busy; sqv.setAttribute('aria-label', sq + ' ' + it.n + ' to sell');
+          smi.addEventListener('click', function () { SQTY[it.id] = Math.max(0, sq - 1); SELLCONF = null; redraw(); });
           spl.addEventListener('click', function () { SQTY[it.id] = Math.min(mx, sq + 1); SELLCONF = null; redraw(); });
           add(sqt, smi, sqv, spl);
-          var sb = h('button', 'shopbuy shopsell' + (conf ? ' conf' : ''), busy ? 'Selling…' : conf ? 'Tap to confirm' : 'Sell for ' + fmt(sq * it.s)); sb.type = 'button'; sb.disabled = busy || down || !hv;
-          sb.setAttribute('aria-label', conf ? 'Confirm: sell ' + sq + ' ' + it.n + ' for ' + fmt(sq * it.s) + ' Gil' : 'Sell ' + sq + ' ' + it.n + ' for ' + fmt(sq * it.s) + ' Gil');
+          var sb = h('button', 'shopbuy shopsell' + (conf ? ' conf' : ''), busy ? 'Selling…' : conf ? 'Tap to confirm' : 'Sell for ' + fmt(sn * it.s)); sb.type = 'button'; sb.disabled = busy || down || !hv;
+          sb.setAttribute('aria-label', (conf ? 'Confirm: sell ' : 'Sell ') + sn + ' ' + it.n + ' for ' + fmt(sn * it.s) + ' Gil');
           sb.addEventListener('click', function () {
-            if (SELLCONF !== it.id) { SELLCONF = it.id; clearTimeout(drawShop.ct); drawShop.ct = setTimeout(function () { if (SELLCONF === it.id) { SELLCONF = null; redraw(); } }, 4000); redraw(); var nb = document.querySelector('.shopsell.conf'); if (nb) nb.focus(); return; }   /* a second tap sells: nothing goes by accident */
-            SELLCONF = null; SQTY[it.id] = 1;
-            order(key, 'sell', it.id, sq, function (exact) { bumpInv(P, it.n, -sq); if (!exact) gainGil(P, sq * it.s); });
+            if (SELLCONF !== it.id) { askSell(it.id); return; }   /* a second tap sells: nothing goes by accident */
+            SELLCONF = null; SQTY[it.id] = 0;
+            order(key, 'sell', it.id, sn, function (exact) { bumpInv(P, it.n, -sn); if (!exact) gainGil(P, sn * it.s); });
           });
           add(row, ic, nm, spr, sqt, sb, ordLine(key));
           list.appendChild(row);
