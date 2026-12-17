@@ -503,11 +503,20 @@
     function drawStats(box, P) {
       var st = h('div', 'mstats'), nuts = P.p != null ? P.p : P.g;        /* nuts and gil are the same purse: one tile */
       var tiles = [['Nuts / Gil', nuts != null ? fmt(nuts) : null, spot(P.pr, ME.np)], ['Hours Watched', P.h != null ? fmt(P.h) : null, spot(P.hr, ME.nh)]];
+      /* the seasonal Activity Score: a tile with an (i) for the details (Andrew 2026-12-17 17:47; "Soon" until Season 01 starts) */
+      var A = P.ac, an = A ? A.n : (ME && ME.acs) || 0, started = an > 0 && streamDay() >= ACT_S1;
+      tiles.push(['Activity Score', started ? fmt(A ? A.s : 0) : 'Soon', started && A ? spot(A.r, ME.nac) : '', 'act']);
       if (P.fd) tiles.push(['Following', followAge(P.fd), 'since ' + new Date(P.fd * 864e5).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', year: 'numeric' })]);
       tiles.forEach(function (x) {
-        if (x[1] == null) return; var d = h('div', 'mstat'); add(d, h('span', 'k', x[0]), h('b', null, x[1]), x[2] ? h('span', 's', x[2]) : null); st.appendChild(d);
+        if (x[1] == null) return; var d = h('div', 'mstat' + (x[3] ? ' mstat' + x[3] : '')), k = h('span', 'k', x[0]);
+        if (x[3] === 'act') {
+          var ib = h('button', 'mstati', 'i'); ib.type = 'button'; ib.setAttribute('aria-label', 'How the Activity Score works'); ib.setAttribute('aria-expanded', 'false'); ib.title = 'How the Activity Score works';
+          ib.addEventListener('click', function (e) { e.stopPropagation(); actPop(st, ib, P, started); });
+          k.appendChild(ib); if (!started) d.classList.add('soon');
+        }
+        add(d, k, h('b', null, x[1]), x[2] ? h('span', 's', x[2]) : null); st.appendChild(d);
       });
-      if (st.firstChild) box.appendChild(st);
+      if (st.firstChild) { st.classList.add('n' + st.children.length); box.appendChild(st); }
     }
     /* ---------- Activity Score (Andrew 2026-12-17 17:10): the seasonal Score from Jan 1, 2027; no nuts in it ----------
        10 a stream attended, 2 an hour watched, 1 per 10 chat messages (up to 10 a stream), 1 a redemption (up to 10 a stream),
@@ -525,6 +534,36 @@
       var t = h('div', 'acthow');
       ACT_HOW.forEach(function (x) { var r = h('div'); add(r, h('span', null, x[0]), h('b', null, x[1]), h('small', null, x[2])); t.appendChild(r); });
       s.appendChild(t);
+    }
+    function actPop(st, btn, P, started) {
+      var old = st.querySelector('.actpop');
+      if (old) { old.remove(); btn.setAttribute('aria-expanded', 'false'); if (actPop.off) actPop.off(); return; }
+      var A = P.ac, n = A ? A.n : (ME && ME.acs) || 1;
+      var pop = h('div', 'actpop'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Activity Score');
+      var x = h('button', 'actx', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+      var hd = h('div', 'actph'); add(hd, h('b', null, started ? actName(n) + ' Activity Score' : 'Activity Score'), h('span', null, started ? actRange(n) : 'Season 01 starts Jan 1, 2027'), x);
+      pop.appendChild(hd);
+      if (!started) pop.appendChild(h('p', 'actnote', 'From January 1, 2027 your Score is all about what you do on stream, not the nuts you hold, so spend away. It starts over every season, and Season 01 runs ' + actRange(1) + '. Here’s how you earn points:'));
+      else if (!A) pop.appendChild(h('p', 'actnote', 'No points yet this season. Come to a stream, chat, redeem rewards and help with quests to get on the board.'));
+      else {
+        var top = h('div', 'actbig'), sp = spot(A.r, ME.nac);
+        add(top, h('b', null, fmt(A.s)), h('span', null, 'points'), sp ? h('em', null, sp) : null); pop.appendChild(top);
+        var b = A.b, hp = Math.max(0, A.s - (10 * b[0] + b[2] + b[3] + 5 * b[4] + 15 * b[5]));
+        var g = h('div', 'actgrid');
+        [['Streams', fmt(b[0]), 10 * b[0]], ['Hours', (Math.round(b[1] * 10) / 10).toLocaleString('en-US') + ' h', hp], ['Chat', '', b[2]], ['Redemptions', '', b[3]], ['Medals', fmt(b[4]), 5 * b[4]], ['Quests', fmt(b[5]), 15 * b[5]]]
+          .forEach(function (r) { var c = h('div'); add(c, h('span', null, r[0]), h('b', null, '+' + fmt(r[2])), r[1] ? h('small', null, r[1]) : null); g.appendChild(c); });
+        pop.appendChild(g);
+        pop.appendChild(h('p', 'actsub', 'How you earn points:'));
+      }
+      actHow(pop);
+      pop.appendChild(h('p', 'actfoot', 'Points start over every season. The top 3 each season win prizes. Type !topscore in chat for the top 10.'));
+      st.appendChild(pop); btn.setAttribute('aria-expanded', 'true'); try { x.focus({ preventScroll: true }); pop.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+      function close() { if (pop.parentNode) pop.remove(); btn.setAttribute('aria-expanded', 'false'); off(); }
+      function onDoc(e) { if (!pop.contains(e.target) && e.target !== btn) close(); }
+      function onKey(e) { if (e.key === 'Escape') { close(); try { btn.focus(); } catch (er) {} } }
+      function off() { document.removeEventListener('click', onDoc, true); document.removeEventListener('keydown', onKey, true); actPop.off = null; }
+      x.addEventListener('click', function () { close(); try { btn.focus(); } catch (er) {} });
+      setTimeout(function () { document.addEventListener('click', onDoc, true); document.addEventListener('keydown', onKey, true); }, 0); actPop.off = off;
     }
     function drawActivity(box, P) {
       var A = P.ac, n = A ? A.n : (ME && ME.acs) || 0;
@@ -1276,7 +1315,6 @@
       if (API) { loadMine(); if (Date.now() - (loadInv.last || 0) > 60000) loadInv(); }   /* live items + Gil for the profile tab too, at most once a minute (Andrew 2026-12-17 11:26) */
       if (info) drawRankCard(box, P, info, states);
       drawStats(box, P);
-      drawActivity(box, P);
       drawAttendance(box, P);
       drawBattle(box, P);
       if (ready) drawRecent(box, P, states);
