@@ -62,8 +62,7 @@
     /* the Display Case: three favorites under spotlights; the whole cabinet opens the full case */
     var sec = h('section', 'msec clsec');
     var top = h('div', 'mh clcabtop');
-    var openBtn = h('button', 'clopen', 'Open case ›'); openBtn.type = 'button';
-    add(top, h('h3', null, 'Display Case'), openBtn);
+    add(top, h('h3', null, 'Display Case'));   /* the cabinet itself opens the full case; the old "Open case ›" button made way for "Choose" (Andrew 2026-12-17 09:16) */
     /* the case is a window cut into the page: a rounded brass bezel, recessed glass, the lit cabinet behind it */
     var cab = h('button', 'clcab'); cab.type = 'button';
     cab.setAttribute('aria-label', 'Display Case, ' + own.length + ' collected. Open your full Collectible Case');
@@ -80,7 +79,10 @@
     }
     add(vit, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe'));
     var foot = h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1');
-    if (ctx.saveFavs && own.length) { var chs = h('button', 'shpick', 'Choose favorites'); chs.type = 'button'; chs.addEventListener('click', function () { PICK = shown.map(function (x) { return x.id; }); PMSG = ''; VIEW = 'pick'; ctx.redraw(); }); foot.appendChild(chs); }
+    if (ctx.saveFavs && own.length) {   /* top right, where "Open case ›" was: choose the 3 pieces on display */
+      var chs = h('button', 'clopen', 'Choose favorites ›'); chs.type = 'button'; chs.setAttribute('aria-label', 'Choose the 3 collectibles in your Display Case');
+      chs.addEventListener('click', function () { PICK = shown.map(function (x) { return x.id; }); PMSG = ''; VIEW = 'pick'; ctx.redraw(); }); top.appendChild(chs);
+    }
     add(sec, top, cab, foot);
     box.appendChild(sec);
 
@@ -147,7 +149,7 @@
     how.appendChild(ul); box.appendChild(how);
 
     var toCase = function () { VIEW = 'case'; ctx.redraw(); };
-    cab.addEventListener('click', toCase); openBtn.addEventListener('click', toCase);
+    cab.addEventListener("click", toCase);
   }
 
   /* ---------- the full Collectible Case: one shelf per season ---------- */
