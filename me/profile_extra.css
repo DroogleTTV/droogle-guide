@@ -192,3 +192,5 @@
 .twm .pktip .pkrl{display:inline-block;margin-top:2px;font-size:10px;font-weight:700;text-transform:none;opacity:.9}
 .twm .pktip .pkrl.bronze{color:#d79a63}.twm .pktip .pkrl.silver{color:#c9d3df}.twm .pktip .pkrl.gold{color:#f5c84c}.twm .pktip .pkrl.platinum{color:#9fe8ff}
 .twm .pktip p{margin:4px 0 0;font-size:11.5px;line-height:1.35;color:var(--muted)}
+/* breathing room between a section title and its count, e.g. "Items  583 total" (2026-12-17 09:20) */
+.twm .mh{column-gap:10px}
