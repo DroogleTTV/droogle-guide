@@ -235,7 +235,13 @@
         if (ORD[k] !== o) return;
         apiReq('GET', '/v1/order/' + o.id).then(function (r) {
           if (ORD[k] !== o) return;
-          if (r.state === 'ok' || r.state === 'fail') { ORD[k] = { st: r.state, msg: str(r.msg, 200) }; if (r.state === 'ok') { if (onOk) onOk(); loadShop(true); } redraw(); return; }
+          if (r.state === 'ok' || r.state === 'fail') {
+            var g = typeof r.gil === 'number' && isFinite(r.gil) && r.gil >= 0 ? Math.floor(r.gil) : null;   /* Droogle's stream PC sends the Gil left after the order (2026-12-17 10:19) */
+            ORD[k] = { st: r.state, msg: str(r.msg, 200) };
+            if (r.state === 'ok') { if (onOk) onOk(g != null); loadShop(true); }
+            if (g != null && ME && ME.p) setGil(ME.p, g);
+            redraw(); return;
+          }
           if (!o.slow && Date.now() - o.at > 30000) { o.slow = true; redraw(); }
           poll(k, onOk);
         }, function () { poll(k, onOk); });
@@ -252,6 +258,7 @@
       if (x) x[1] += q; else P.i.push([name, q]);
     }
     /* take a finished order's cost off the Gil shown, so it's right until the next profile update brings the exact figure (Andrew 2026-12-17 10:12) */
+    function setGil(P, g) { if (P.p != null || P.g == null) P.p = g; if (P.g != null) P.g = g; }   /* the exact figure from the stream PC */
     function spendGil(P, amt) {
       if (!P || !(amt > 0)) return;
       if (P.p != null) P.p = Math.max(0, P.p - amt);
@@ -265,7 +272,7 @@
         CART = null;
         (j.orders || []).forEach(function (o) {
           var l = lines.filter(function (x) { return x.it.id === o.item; })[0]; if (!l) return;
-          QTY[o.item] = 0; track('s:' + o.item, o.id, function () { bumpInv(P, l.it.n, l.q); spendGil(P, l.q * l.it.p); });
+          QTY[o.item] = 0; track('s:' + o.item, o.id, function (exact) { bumpInv(P, l.it.n, l.q); if (!exact) spendGil(P, l.q * l.it.p); });
         });
         redraw();
       }, function (e) { CART = { st: 'fail', msg: errText(e) }; redraw(); });
@@ -883,7 +890,7 @@
         add(qt, mi, qv, pl);
         var buy = h('button', 'shopbuy', busy ? 'Buying…' : 'Buy for ' + fmt(n * it.p)); buy.type = 'button'; buy.disabled = busy;
         buy.setAttribute('aria-label', 'Buy ' + n + ' ' + it.n + ' for ' + fmt(n * it.p) + ' Gil');
-        buy.addEventListener('click', function () { QTY[it.id] = 0; order(key, 'shop', it.id, n, function () { bumpInv(P, it.n, n); spendGil(P, n * it.p); }); });
+        buy.addEventListener('click', function () { QTY[it.id] = 0; order(key, 'shop', it.id, n, function (exact) { bumpInv(P, it.n, n); if (!exact) spendGil(P, n * it.p); }); });
         add(row, ic, nm, pr, qt, buy, ordLine(key));
         list.appendChild(row);
       });
@@ -908,7 +915,7 @@
       applyQ();
       box.appendChild(sec);
       if (SHOPFOC) { try { si.focus({ preventScroll: true }); si.setSelectionRange(SHOPFOC[0], SHOPFOC[1]); } catch (e) {} SHOPFOC = null; }
-      box.appendChild(h('p', CLS.foot || 'foot', 'Your Gil above is from your last profile update, minus what you’ve bought here since. Type !inventory in chat for your exact Gil and items.'));
+      box.appendChild(h('p', CLS.foot || 'foot', 'Your Gil above is from your last profile update until you buy something here; after each purchase it shows exactly what you have left. Type !inventory in chat for your Gil and items any time.'));
     }
     /* the medal's description in a small popup over it while it's highlighted (hover, keyboard focus, or just tapped; Andrew 2026-12-17 09:14) */
     var PKTIP = null;
@@ -992,7 +999,7 @@
       if (MEVIEW === 'collect' && cfg.collect && window.DroogleCollect) {
         if (API) { loadShop(); loadMine(); }
         window.DroogleCollect.draw(box, { site: SITE, p: P, api: !!API, live: SHOP && SHOP.season, favs: myFavs(P),
-          buy: API ? function (id, onOk) { var cp = SHOP && SHOP.season && SHOP.season.items[id] ? SHOP.season.items[id].price : 0; order('c:' + id, 'collect', id, 1, function () { spendGil(P, cp); if (P) { if (!P.cl) P.cl = { own: [], fav: [] }; if (P.cl.own.indexOf(id) < 0) P.cl.own.push(id); } if (onOk) onOk(); }); } : null,
+          buy: API ? function (id, onOk) { var cp = SHOP && SHOP.season && SHOP.season.items[id] ? SHOP.season.items[id].price : 0; order('c:' + id, 'collect', id, 1, function (exact) { if (!exact) spendGil(P, cp); if (P) { if (!P.cl) P.cl = { own: [], fav: [] }; if (P.cl.own.indexOf(id) < 0) P.cl.own.push(id); } if (onOk) onOk(); }); } : null,
           ord: function (id) { return ordLine('c:' + id); }, busy: function (id) { var o = ORD['c:' + id]; return !!o && (o.st === 'send' || o.st === 'wait'); },
           saveFavs: API ? function (ids) { return apiReq('POST', '/v1/picks', { favs: ids }).then(function () { if (!MINE) MINE = { medals: null, favs: null }; MINE.favs = ids.slice(); }); } : null,
           redraw: function () { redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0; } });
