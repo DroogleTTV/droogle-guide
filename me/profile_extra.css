@@ -235,3 +235,9 @@
 .twm .shopsell.conf{background:#ff7a59;color:#2a0d05}
 .twm .shopq button.shopmax{width:auto;padding:0 8px;margin-left:4px;font-size:12px;letter-spacing:.02em}
 .twm .shopq button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* selling Queen's Blood cards (2026-12-17 14:02) */
+.twm .qbrow .qbic{width:28px;height:38px;object-fit:cover;border-radius:4px}
+.twm .qbrow{grid-template-columns:28px 1fr auto}
+.twm .qbwarn{color:#ffb36b!important;font-weight:700}
+.twm .qbextra{display:flex;align-items:center;gap:7px;margin:2px 2px 8px;font-size:12px;color:var(--muted);cursor:pointer}
+.twm .qbextra input{width:16px;height:16px;accent-color:var(--teal);margin:0}

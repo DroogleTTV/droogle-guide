@@ -188,7 +188,8 @@
        Orders queue on the server; the Quest Engine on Droogle's PC does the purchase (Gil, stock, inventory) and answers. */
     var API = cfg.api || null, SHOP = null, SHOPAT = 0, MINE = null, ORD = {}, QTY = {}, PICK = null, PICKMSG = '';
     var SHOPQ = '', SHOPFOC = null, ITEMD = null;
-    var INV = null, INVAT = 0;
+    var INV = null, INVAT = 0, QBNAME = /^[^<>"\\]{1,40}$/;
+    var QBQ = '', QBQTY = {}, QBCONF = null, QBCART = null, QBEXTRA = false;   /* selling Queen's Blood cards (2026-12-17 14:02) */
     var SHOPMODE = 'buy', SQTY = {}, SELLCONF = null, SCART = null;   /* Item Shop: Buy or Sell (sell back at half the regular price; Andrew 2026-12-17 11:34) */   /* live Gil + item counts from Droogle's stream PC (inventory.ini), newer than the 20-minute profile (Andrew 2026-12-17 11:03) */   /* ITEMD: item id → what it does, from ext/items.json (Andrew 2026-12-17 10:02) */   /* Item Shop search text (kept through redraws) and the caret to restore if a redraw lands mid-typing (Andrew 2026-12-17 10:01) */
     function shopKey(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }   /* "Hi-Potion", "hi potion", "Maiden’s" all compare alike */
     function shopHit(name, q) { var k = shopKey(name); return String(q).toLowerCase().split(/\s+/).every(function (w) { w = shopKey(w); return !w || k.indexOf(w) >= 0; }); }
@@ -210,6 +211,10 @@
         o.season = { id: str(d.season.id, 20), items: {} };
         d.season.items.slice(0, 40).forEach(function (x) { if (x && /^[a-z0-9_]{1,30}$/.test(String(x.id))) o.season.items[x.id] = { price: num(x.price), stock: x.stock == null ? null : num(x.stock), left: x.left == null ? null : num(x.left) }; });
       }
+      o.qb = [];   /* Queen's Blood cards the card shop buys: [number, name, Gil, points] (2026-12-17 14:02) */
+      if (d && Array.isArray(d.qb)) d.qb.slice(0, 200).forEach(function (x) {
+        if (Array.isArray(x) && /^\d{1,3}[A-Z]?$/.test(String(x[0])) && typeof x[1] === 'string' && QBNAME.test(x[1]) && num(x[2]) > 0) o.qb.push({ id: String(x[0]), n: x[1], v: num(x[2]), pt: num(x[3]) });
+      });
       return o;
     }
     function loadShop(force) {
@@ -257,6 +262,10 @@
       apiReq('POST', '/v1/order', { kind: kind, item: item, qty: qty }).then(function (j) { track(key, j.id, onOk); },
         function (e) { ORD[key] = { st: 'fail', msg: errText(e) }; redraw(); });
     }
+    function bumpQb(P, name, q) {   /* the same guess for a Queen's Blood card */
+      if (!P.q || !P.q.c) return; var x = P.q.c.filter(function (y) { return y[0] === name; })[0];
+      if (x) { x[1] = Math.max(0, x[1] + q); if (!x[1]) P.q.c.splice(P.q.c.indexOf(x), 1); }
+    }
     function bumpInv(P, name, q) {   /* a guess until the exact counts arrive; never below 0 (Andrew 12:42 saw -2 right after a sale) */
       var x = P.i.filter(function (y) { return y[0].toLowerCase() === name.toLowerCase(); })[0];
       if (x) { x[1] = Math.max(0, x[1] + q); if (!x[1]) P.i.splice(P.i.indexOf(x), 1); }
@@ -265,12 +274,15 @@
     /* take a finished order's cost off the Gil shown, so it's right until the next profile update brings the exact figure (Andrew 2026-12-17 10:12) */
     function useInv(P) {   /* put the live counts on the profile if they're newer than it */
       if (!P || !INV || !(INVAT > (ME && ME.t ? Date.parse(ME.t) || 0 : 0))) return false;
-      P.i = INV.i.map(function (x) { return [x[0], x[1]]; }); if (INV.g != null) setGil(P, INV.g); return true;   /* copies: a guess must never change the exact counts */
+      P.i = INV.i.map(function (x) { return [x[0], x[1]]; }); if (INV.g != null) setGil(P, INV.g);   /* copies: a guess must never change the exact counts */
+      if (INV.q) { if (!P.q) P.q = { c: [], le: [], r: '', s: null, qr: null }; P.q.c = INV.q.map(function (x) { return [x[0], x[1]]; }); }
+      return true;
     }
     function takeInv(r) {
       if (!r || !r.inv || !Array.isArray(r.inv.i) || !(num(r.at) >= INVAT)) return false;   /* the same snapshot again still wins over the guesses made since */
       var i = []; r.inv.i.slice(0, 120).forEach(function (x) { if (Array.isArray(x) && typeof x[0] === 'string' && /^[A-Za-z0-9' .\-]{1,40}$/.test(x[0]) && num(x[1]) > 0) i.push([x[0], num(x[1])]); });
-      INV = { g: typeof r.inv.g === 'number' && r.inv.g >= 0 ? Math.floor(r.inv.g) : null, i: i }; INVAT = num(r.at);
+      var qc = null; if (Array.isArray(r.inv.q)) { qc = []; r.inv.q.slice(0, 200).forEach(function (x) { if (Array.isArray(x) && typeof x[0] === 'string' && QBNAME.test(x[0]) && num(x[1]) > 0) qc.push([x[0], num(x[1])]); }); }
+      INV = { g: typeof r.inv.g === 'number' && r.inv.g >= 0 ? Math.floor(r.inv.g) : null, i: i, q: qc }; INVAT = num(r.at);
       if (useInv(ME && ME.p)) redraw(); return true;
     }
     function fetchInv() { if (API) apiReq('GET', '/v1/inv').then(takeInv, function () {}); }
@@ -327,7 +339,7 @@
     }
     function ordLine(key) {
       var o = ORD[key]; if (!o) return null;
-      var t = o.st === 'send' ? 'Sending your order…' : o.st === 'wait' ? (o.slow ? 'Waiting for Droogle’s stream PC. Orders go through while he’s live; if it isn’t picked up within 15 minutes it’s cancelled and nothing is charged.' : key.charAt(0) === 'x' ? 'Selling…' : 'Buying…') : o.msg || (o.st === 'ok' ? 'Done!' : 'That didn’t go through.');
+      var t = o.st === 'send' ? 'Sending your order…' : o.st === 'wait' ? (o.slow ? 'Waiting for Droogle’s stream PC. Orders go through while he’s live; if it isn’t picked up within 15 minutes it’s cancelled and nothing is charged.' : key.charAt(0) === 'x' || key.charAt(0) === 'q' ? 'Selling…' : 'Buying…') : o.msg || (o.st === 'ok' ? 'Done!' : 'That didn’t go through.');
       var p = h('p', 'ordmsg ' + (o.st === 'ok' ? 'ok' : o.st === 'fail' ? 'bad' : 'busy'), t); p.setAttribute('role', 'status'); return p;
     }
     function myShowcase(P) { var x = MINE && MINE.medals ? MINE.medals : (P && P.sc ? P.sc : null); return x || []; }
@@ -360,7 +372,7 @@
       var sw = h('div', 'mswitch'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Show');
       var tabs = [['profile', 'Profile'], ['medals', 'Medals']];
       if (cfg.collect && window.DroogleCollect) tabs.push(['collect', 'Collectibles']);   /* Dashboard only (Andrew 2026-12-14 11:50) */
-      var cur = MEVIEW === 'shop' || MEVIEW === 'pickmedals' || MEVIEW === 'ranks' ? 'profile' : MEVIEW;
+      var cur = MEVIEW === 'shop' || MEVIEW === 'qbsell' || MEVIEW === 'pickmedals' || MEVIEW === 'ranks' ? 'profile' : MEVIEW;
       tabs.forEach(function (x) {
         var b = h('button', cur === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', cur === x[0] ? 'true' : 'false');
         if (x[0] === 'medals' && nAll) b.appendChild(h('span', 'cnt', nE + '/' + nAll));
@@ -378,6 +390,7 @@
       if (filter) MFILTER = filter;
       if (v === 'collect' && MEVIEW !== 'collect' && window.DroogleCollect) window.DroogleCollect.home();
       if (v === 'shop' && MEVIEW !== 'shop') { SHOPQ = ''; SHOPMODE = 'buy'; SELLCONF = null; loadInv(); }
+      if (v === 'qbsell' && MEVIEW !== 'qbsell') { QBQ = ''; QBCONF = null; QBEXTRA = false; loadInv(); }
       if (MEVIEW !== v) { MEVIEW = v; if (v === 'profile' || v === 'medals' || v === 'collect') try { sessionStorage.setItem('droogleMeView', v); } catch (e) {} }
       redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0;
       if (MJUMP) {
@@ -569,6 +582,7 @@
       var qs = section('Queen’s Blood', Q && Q.qr ? spot(Q.qr, ME.nq) : '');
       var LE = Q && Q.le ? Q.le : [];
       if (!Q || (!Q.c.length && !LE.length)) { qs.appendChild(h('p', 'mempty', 'No Queen’s Blood cards yet. Redeem Queen’s Blood with Pom Poms to draw your first.')); box.appendChild(qs); return; }
+      if (API && Q.c.length) { var qsb = h('button', 'shopgo', 'Sell cards ›'); qsb.type = 'button'; qsb.setAttribute('aria-label', 'Sell Queen’s Blood cards for Gil'); qsb.addEventListener('click', function () { setView('qbsell'); }); qs.querySelector('.mh').appendChild(qsb); }
       var copies = Q.c.reduce(function (s, x) { return s + x[1]; }, 0);
       var qh = h('div', 'qbh'); add(qh, Q.r ? h('span', 'rank', Q.r) : null, Q.s != null ? h('span', 'qpts', fmt(Q.s) + ' pts') : null); qs.appendChild(qh);
       var prog = h('div', 'qprog'), pl = h('div', 'spl'), total = QBCARDS ? QBCARDS.cards.length : 152;
@@ -1011,6 +1025,112 @@
         ? 'Your Gil and item counts are live from Droogle’s stream PC (as of ' + new Date(INVAT).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ').'
         : 'Your Gil and item counts are from your last profile update; they turn live a few seconds after you open the shop while Droogle’s stream tools are running.'));
     }
+    /* ---------- selling Queen's Blood cards (Andrew 2026-12-17 14:02): the same Gil as !qbsell in chat; Limited Edition can't be sold;
+       the last copy can be, with a warning that its points go (Andrew 14:24). Droogle's stream PC checks the deck again before paying. ---------- */
+    function qbCartSend(lines, P) {
+      if (QBCART && QBCART.st === 'send') return;
+      QBCART = { st: 'send' }; redraw();
+      apiReq('POST', '/v1/orders', { kind: 'qbsell', items: lines.map(function (l) { return { item: l.c.id.toLowerCase(), qty: l.q }; }) }).then(function (j) {
+        QBCART = null;
+        (j.orders || []).forEach(function (o) {
+          var l = lines.filter(function (x) { return x.c.id.toLowerCase() === String(o.item).toLowerCase(); })[0]; if (!l) return;
+          QBQTY[l.c.id] = 0; track('q:' + l.c.id, o.id, function (exact) { bumpQb(P, l.c.n, -l.q); if (!exact) gainGil(P, l.q * l.c.v); });
+        });
+        redraw();
+      }, function (e) { QBCART = { st: 'fail', msg: errText(e) }; redraw(); });
+    }
+    function drawQbSell(box, P) {
+      loadShop();
+      var bar = backBar(box, 'Profile', 'profile');
+      var purse = P.p != null ? P.p : P.g;
+      if (purse != null) { var gs = h('span', 'shopgil', fmt(purse) + ' Gil'), gc = h('img', 'shopcoin'); gc.src = SITE + 'img/gil_coin.png'; gc.alt = ''; gs.appendChild(gc); bar.appendChild(gs); }
+      var sec = section('Sell Queen’s Blood cards', '', 'shopsec qbsellsec');
+      if (!SHOP) { sec.appendChild(h('p', 'mempty', 'Loading the card shop…')); box.appendChild(sec); return; }
+      if (!SHOP.qb.length) { sec.appendChild(h('p', 'mempty', 'Selling cards isn’t available right now. Try again later.')); box.appendChild(sec); return; }
+      sec.appendChild(h('p', 'shopnote', 'Each card sells for its value in Gil, the same as !qbsell in chat. Limited Edition cards can’t be sold. Sales go through while Droogle’s stream tools are running.'));
+      var down = !SHOP.bot;
+      if (down) { var dn = h('p', 'shopdown', 'Selling is paused: Mog_B0T, the bot that keeps everyone’s nuts, isn’t running right now. Check back in a bit.'); dn.setAttribute('role', 'status'); sec.appendChild(dn); }
+      var have = {}; ((P.q && P.q.c) || []).forEach(function (x) { have[x[0]] = (have[x[0]] || 0) + x[1]; });
+      var cards = SHOP.qb.filter(function (c) { return have[c.n] > 0 || ORD['q:' + c.id]; })
+        .filter(function (c) { return !QBEXTRA || have[c.n] > 1 || ORD['q:' + c.id]; })
+        .sort(function (a, b) { return b.v - a.v || (a.n < b.n ? -1 : 1); });   /* the most valuable first */
+      /* Sell all: the cards with a count set */
+      var lines = cards.filter(function (c) { var o = ORD['q:' + c.id]; return (QBQTY[c.id] || 0) > 0 && have[c.n] > 0 && !(o && (o.st === 'send' || o.st === 'wait')); })
+        .map(function (c) { return { c: c, q: Math.min(QBQTY[c.id], have[c.n]) }; });
+      var total = lines.reduce(function (t, l) { return t + l.q * l.c.v; }, 0), count = lines.reduce(function (t, l) { return t + l.q; }, 0);
+      var lost = lines.reduce(function (t, l) { return t + (l.q >= have[l.c.n] ? l.c.pt : 0); }, 0);
+      var cart = h('div', 'shopcart'), ct = h('div', 'shopct'), cconf = QBCONF === '*';
+      if (lines.length) add(ct, h('b', null, count + (count === 1 ? ' card' : ' cards') + ' · ' + fmt(total) + ' Gil'), lost ? h('small', 'qbwarn', 'Last copies: −' + lost + (lost === 1 ? ' pt' : ' pts')) : h('small', null, (lines.length === 1 ? '1 kind' : lines.length + ' kinds')));
+      else ct.appendChild(h('span', null, 'Use + on several cards, then sell them all at once.'));
+      var sending = QBCART && QBCART.st === 'send';
+      var all = h('button', 'shopbuy shopsell' + (cconf ? ' conf' : ''), sending ? 'Selling…' : cconf ? 'Tap to confirm' : 'Sell all'); all.type = 'button'; all.disabled = down || !lines.length || sending;
+      all.setAttribute('aria-label', !lines.length ? 'Sell all (nothing chosen yet)' : (cconf ? 'Confirm: sell ' : 'Sell ') + count + ' cards for ' + fmt(total) + ' Gil' + (lost ? '; your Queen’s Blood points go down by ' + lost : ''));
+      all.addEventListener('click', function () { if (QBCONF !== '*') { askConf('*'); return; } QBCONF = null; qbCartSend(lines, P); });
+      add(cart, ct, all);
+      if (lines.length) { var clr = h('button', 'pickalt shopclr', 'Clear'); clr.type = 'button'; clr.addEventListener('click', function () { lines.forEach(function (l) { QBQTY[l.c.id] = 0; }); QBCART = null; QBCONF = null; redraw(); }); cart.insertBefore(clr, all); }
+      sec.appendChild(cart);
+      requestAnimationFrame(function () { var hd = box.querySelector('.mhead'); cart.style.top = (hd ? hd.offsetHeight : 0) + 'px'; });
+      if (QBCART && QBCART.st === 'fail') { var cm = h('p', 'ordmsg bad', QBCART.msg); cm.setAttribute('role', 'status'); sec.appendChild(cm); }
+      function askConf(k) { QBCONF = k; clearTimeout(drawQbSell.ct); drawQbSell.ct = setTimeout(function () { if (QBCONF === k) { QBCONF = null; redraw(); } }, 4000); redraw(); var nb = document.querySelector('.qbsellsec .shopsell.conf'); if (nb) nb.focus(); }
+      /* only extra copies */
+      var ex = h('label', 'qbextra'), exc = h('input'); exc.type = 'checkbox'; exc.checked = QBEXTRA;
+      exc.addEventListener('change', function () { QBEXTRA = exc.checked; redraw(); var c2 = document.querySelector('.qbextra input'); if (c2) c2.focus(); });
+      add(ex, exc, h('span', null, 'Only cards I have extra copies of')); sec.appendChild(ex);
+      var list = h('div', 'shoplist');
+      cards.forEach(function (c) {
+        var key = 'q:' + c.id, o = ORD[key], busy = !!o && (o.st === 'send' || o.st === 'wait'), hv = have[c.n] || 0;
+        var mx = Math.min(99, hv), sq = Math.min(QBQTY[c.id] || 0, mx), sn = Math.max(1, sq), conf = QBCONF === c.id, last = hv > 0 && sn >= hv && c.pt > 0;
+        var row = h('div', 'shoprow qbrow'); row.setAttribute('data-n', c.n + ' #' + c.id);
+        var ic = h('img', 'shopic qbic'); ic.src = SITE + 'qb/s/' + c.id + '.webp'; ic.alt = ''; ic.loading = 'lazy';
+        ic.addEventListener('error', function () { ic.replaceWith(h('span', 'iph shopic', '#')); });
+        var nm = h('div', 'shopn'); add(nm, h('b', null, c.n), h('span', null, '#' + c.id + (hv ? ' · You have ' + fmt(hv) : '')), last ? h('span', 'qbwarn', 'Your last one: −' + c.pt + (c.pt === 1 ? ' pt' : ' pts')) : null);
+        var pr = h('div', 'shopp'); add(pr, h('b', null, fmt(c.v)), h('small', null, 'Gil each'));
+        var qt = h('div', 'shopq'), mi = h('button', null, '−'), pl = h('button', null, '+'), qv = h('span', null, String(sq));
+        mi.type = pl.type = 'button'; mi.setAttribute('aria-label', 'Sell one fewer ' + c.n + ' (hold for 10)'); pl.setAttribute('aria-label', 'Sell one more ' + c.n + ' (hold for 10)'); mi.title = pl.title = 'Tap for 1, hold for 10';
+        mi.disabled = sq <= 0 || busy; pl.disabled = sq >= mx || busy; qv.setAttribute('aria-label', sq + ' ' + c.n + ' to sell');
+        var step = function (d) { return function (n) { var cu = Math.min(QBQTY[c.id] || 0, mx), v = Math.max(0, Math.min(mx, cu + d * n)); if (v === cu) return false; QBQTY[c.id] = v; QBCONF = null; redraw(); }; };
+        holdBtn(mi, step(-1)); holdBtn(pl, step(1));
+        var mxb = h('button', 'shopmax', 'Max'); mxb.type = 'button'; mxb.disabled = sq >= mx || busy; mxb.setAttribute('aria-label', 'Sell all ' + mx + ' ' + c.n);
+        mxb.addEventListener('click', function () { QBQTY[c.id] = mx; QBCONF = null; redraw(); });
+        add(qt, mi, qv, pl, mxb);
+        var sb = h('button', 'shopbuy shopsell' + (conf ? ' conf' : ''), busy ? 'Selling…' : conf ? 'Tap to confirm' : 'Sell for ' + fmt(sn * c.v)); sb.type = 'button'; sb.disabled = busy || down || !hv;
+        sb.setAttribute('aria-label', (conf ? 'Confirm: sell ' : 'Sell ') + sn + ' ' + c.n + ' for ' + fmt(sn * c.v) + ' Gil' + (last ? '; it’s your last one, so your Queen’s Blood points go down by ' + c.pt : ''));
+        sb.addEventListener('click', function () {
+          if (QBCONF !== c.id) { askConf(c.id); return; }   /* a second tap sells */
+          QBCONF = null; QBQTY[c.id] = 0;
+          order(key, 'qbsell', c.id.toLowerCase(), sn, function (exact) { bumpQb(P, c.n, -sn); if (!exact) gainGil(P, sn * c.v); });
+        });
+        add(row, ic, nm, pr, qt, sb, ordLine(key));
+        list.appendChild(row);
+      });
+      sec.appendChild(list);
+      if (!cards.length) list.appendChild(h('p', 'mempty', QBEXTRA ? 'You don’t have extra copies of any card.' : 'You don’t have any Queen’s Blood cards the card shop buys.'));
+      /* search on the title line (like the Item Shop) */
+      var sw = h('label', 'shopsrch'), si = h('input', 'shopsi'), sx = h('button', 'shopsx'), none = h('p', 'mempty shopnone');
+      si.type = 'search'; si.placeholder = 'Search cards'; si.value = QBQ; si.autocomplete = 'off'; si.spellcheck = false;
+      si.setAttribute('aria-label', 'Search your cards by name or number'); si.setAttribute('enterkeyhint', 'search');
+      sx.type = 'button'; sx.setAttribute('aria-label', 'Clear the search'); sx.title = 'Clear';
+      none.setAttribute('role', 'status');
+      add(sw, h('i', 'msicon'), si, sx);
+      sec.querySelector('.mh').appendChild(sw);
+      list.parentNode.insertBefore(none, list.nextSibling);
+      function applyQ() {
+        var q = QBQ.trim(), n = 0;
+        var rows = [].filter.call(list.children, function (r) { return r.hasAttribute('data-n'); });
+        rows.forEach(function (r) { var ok = !q || shopHit(r.getAttribute('data-n'), q); r.hidden = !ok; if (ok) n++; });
+        if (!rows.length) n = 1;
+        sw.classList.toggle('has', !!QBQ); none.hidden = !!n; none.textContent = n ? '' : 'No cards match “' + q + '”.';
+      }
+      si.addEventListener('input', function () { QBQ = si.value; applyQ(); });
+      si.addEventListener('keydown', function (e) { if (e.key === 'Escape' && QBQ) { e.stopPropagation(); e.preventDefault(); si.value = QBQ = ''; applyQ(); } if (e.key === 'Enter') { e.preventDefault(); si.blur(); } });
+      sx.addEventListener('click', function () { si.value = QBQ = ''; applyQ(); si.focus(); });
+      applyQ();
+      box.appendChild(sec);
+      if (SHOPFOC) { try { si.focus({ preventScroll: true }); si.setSelectionRange(SHOPFOC[0], SHOPFOC[1]); } catch (e) {} SHOPFOC = null; }
+      box.appendChild(h('p', CLS.foot || 'foot', (INVAT && INVAT > (ME.t ? Date.parse(ME.t) || 0 : 0)
+        ? 'Your cards and Gil are live from Droogle’s stream PC (as of ' + new Date(INVAT).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '). '
+        : 'Your cards and Gil are from your last profile update; they turn live a few seconds after you open this while Droogle’s stream tools are running. ') + 'Your points and rank update on your profile within about 20 minutes.'));
+    }
     /* the medal's description in a small popup over it while it's highlighted (hover, keyboard focus, or just tapped; Andrew 2026-12-17 09:14) */
     var PKTIP = null;
     function pkTip(grid, btn, m) {
@@ -1080,7 +1200,7 @@
     /* ---------- the whole thing ---------- */
     function redraw() {
       var box = cfg.box(); if (!box || !ME) return;
-      var ae = document.activeElement; SHOPFOC = ae && ae.classList && ae.classList.contains('shopsi') && box.contains(ae) ? [ae.selectionStart, ae.selectionEnd] : null;
+      var ae = document.activeElement; SHOPFOC = ae && ae.classList && ae.classList.contains('shopsi') && box.contains(ae) ? [ae.selectionStart, ae.selectionEnd] : null;   /* the Item Shop's and the card shop's search */
       box.textContent = '';
       loadAll();
       var P = ME.p, ready = MEDALS && !MEDALS.failed && MEDALS.medals.length, states = ready ? allStates(P) : {};
@@ -1105,6 +1225,7 @@
       }
       if (MEVIEW === 'ranks' && info) { drawRanks(box, P, info, states); return; }
       if (MEVIEW === 'shop' && API) { drawShop(box, P); return; }
+      if (MEVIEW === 'qbsell' && API) { drawQbSell(box, P); return; }
       if (MEVIEW === 'pickmedals' && API && ready) { drawPickMedals(box, P, states); return; }
       if (API) { loadMine(); if (Date.now() - (loadInv.last || 0) > 60000) loadInv(); }   /* live items + Gil for the profile tab too, at most once a minute (Andrew 2026-12-17 11:26) */
       if (info) drawRankCard(box, P, info, states);
