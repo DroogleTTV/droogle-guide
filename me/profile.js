@@ -931,7 +931,9 @@
           smi.disabled = sq <= 0 || busy; spl.disabled = sq >= mx || busy; sqv.setAttribute('aria-label', sq + ' ' + it.n + ' to sell');
           smi.addEventListener('click', function () { SQTY[it.id] = Math.max(0, sq - 1); SELLCONF = null; redraw(); });
           spl.addEventListener('click', function () { SQTY[it.id] = Math.min(mx, sq + 1); SELLCONF = null; redraw(); });
-          add(sqt, smi, sqv, spl);
+          var smx = h('button', 'shopmax', 'Max'); smx.type = 'button'; smx.disabled = sq >= mx || busy; smx.setAttribute('aria-label', 'Sell all ' + mx + ' ' + it.n);   /* one tap to all of them (Andrew 12:27) */
+          smx.addEventListener('click', function () { SQTY[it.id] = mx; SELLCONF = null; redraw(); });
+          add(sqt, smi, sqv, spl, smx);
           var sb = h('button', 'shopbuy shopsell' + (conf ? ' conf' : ''), busy ? 'Selling…' : conf ? 'Tap to confirm' : 'Sell for ' + fmt(sn * it.s)); sb.type = 'button'; sb.disabled = busy || down || !hv;
           sb.setAttribute('aria-label', (conf ? 'Confirm: sell ' : 'Sell ') + sn + ' ' + it.n + ' for ' + fmt(sn * it.s) + ' Gil');
           sb.addEventListener('click', function () {

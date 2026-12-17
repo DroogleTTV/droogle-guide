@@ -233,3 +233,4 @@
 .twm .shopsell{background:#f0b24a;color:#2a1a02}
 .twm .shopsell:hover{background:#ffc566}
 .twm .shopsell.conf{background:#ff7a59;color:#2a0d05}
+.twm .shopq button.shopmax{width:auto;padding:0 8px;margin-left:4px;font-size:12px;letter-spacing:.02em}
