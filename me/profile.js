@@ -187,7 +187,8 @@
        cfg.api = { base: 'https://…', auth: function () { return headers or null } }. Only signed-in viewers get one.
        Orders queue on the server; the Quest Engine on Droogle's PC does the purchase (Gil, stock, inventory) and answers. */
     var API = cfg.api || null, SHOP = null, SHOPAT = 0, MINE = null, ORD = {}, QTY = {}, PICK = null, PICKMSG = '';
-    var SHOPQ = '', SHOPFOC = null, ITEMD = null;   /* ITEMD: item id → what it does, from ext/items.json (Andrew 2026-12-17 10:02) */   /* Item Shop search text (kept through redraws) and the caret to restore if a redraw lands mid-typing (Andrew 2026-12-17 10:01) */
+    var SHOPQ = '', SHOPFOC = null, ITEMD = null;
+    var INV = null, INVAT = 0;   /* live Gil + item counts from Droogle's stream PC (inventory.ini), newer than the 20-minute profile (Andrew 2026-12-17 11:03) */   /* ITEMD: item id → what it does, from ext/items.json (Andrew 2026-12-17 10:02) */   /* Item Shop search text (kept through redraws) and the caret to restore if a redraw lands mid-typing (Andrew 2026-12-17 10:01) */
     function shopKey(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }   /* "Hi-Potion", "hi potion", "Maiden’s" all compare alike */
     function shopHit(name, q) { var k = shopKey(name); return String(q).toLowerCase().split(/\s+/).every(function (w) { w = shopKey(w); return !w || k.indexOf(w) >= 0; }); }
     function apiReq(method, path, body) {
@@ -241,6 +242,7 @@
             if (r.state === 'ok') { if (onOk) onOk(g != null); }
             loadShop(true);   /* fresh stock, and the 'bot not running' notice if that's why it failed */
             if (g != null && ME && ME.p) setGil(ME.p, g);
+            setTimeout(fetchInv, 1200);   /* the result's inventory snapshot (exact counts) */
             redraw(); return;
           }
           if (!o.slow && Date.now() - o.at > 30000) { o.slow = true; redraw(); }
@@ -259,6 +261,24 @@
       if (x) x[1] += q; else P.i.push([name, q]);
     }
     /* take a finished order's cost off the Gil shown, so it's right until the next profile update brings the exact figure (Andrew 2026-12-17 10:12) */
+    function useInv(P) {   /* put the live counts on the profile if they're newer than it */
+      if (!P || !INV || !(INVAT > (ME && ME.t ? Date.parse(ME.t) || 0 : 0))) return false;
+      P.i = INV.i.slice(); if (INV.g != null) setGil(P, INV.g); return true;
+    }
+    function takeInv(r) {
+      if (!r || !r.inv || !Array.isArray(r.inv.i) || !(num(r.at) > INVAT)) return false;
+      var i = []; r.inv.i.slice(0, 120).forEach(function (x) { if (Array.isArray(x) && typeof x[0] === 'string' && /^[A-Za-z0-9' .\-]{1,40}$/.test(x[0]) && num(x[1]) > 0) i.push([x[0], num(x[1])]); });
+      INV = { g: typeof r.inv.g === 'number' && r.inv.g >= 0 ? Math.floor(r.inv.g) : null, i: i }; INVAT = num(r.at);
+      if (useInv(ME && ME.p)) redraw(); return true;
+    }
+    function fetchInv() { if (API) apiReq('GET', '/v1/inv').then(takeInv, function () {}); }
+    function loadInv() {   /* ask the stream PC for a fresh copy (answered within a few seconds while Streamer.bot runs) */
+      if (!API || loadInv.busy) return; loadInv.busy = 1;
+      apiReq('POST', '/v1/inv').then(function (j) {
+        var want = num(j && j.req_at), n = 0;
+        (function tick() { setTimeout(function () { apiReq('GET', '/v1/inv').then(function (r) { if (r && num(r.at) >= want && want) { takeInv(r); loadInv.busy = 0; return; } if (++n < 8) tick(); else loadInv.busy = 0; }, function () { if (++n < 8) tick(); else loadInv.busy = 0; }); }, 2000); })();
+      }, function () { loadInv.busy = 0; });
+    }
     function setGil(P, g) { if (P.p != null || P.g == null) P.p = g; if (P.g != null) P.g = g; }   /* the exact figure from the stream PC */
     function spendGil(P, amt) {
       if (!P || !(amt > 0)) return;
@@ -330,7 +350,7 @@
     function setView(v, filter) {
       if (filter) MFILTER = filter;
       if (v === 'collect' && MEVIEW !== 'collect' && window.DroogleCollect) window.DroogleCollect.home();
-      if (v === 'shop' && MEVIEW !== 'shop') SHOPQ = '';
+      if (v === 'shop' && MEVIEW !== 'shop') { SHOPQ = ''; loadInv(); }
       if (MEVIEW !== v) { MEVIEW = v; if (v === 'profile' || v === 'medals' || v === 'collect') try { sessionStorage.setItem('droogleMeView', v); } catch (e) {} }
       redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0;
       if (MJUMP) {
@@ -918,7 +938,9 @@
       applyQ();
       box.appendChild(sec);
       if (SHOPFOC) { try { si.focus({ preventScroll: true }); si.setSelectionRange(SHOPFOC[0], SHOPFOC[1]); } catch (e) {} SHOPFOC = null; }
-      box.appendChild(h('p', CLS.foot || 'foot', 'Your Gil above is from your last profile update until you buy something here; after each purchase it shows exactly what you have left. Type !inventory in chat for your Gil and items any time.'));
+      box.appendChild(h('p', CLS.foot || 'foot', INVAT && INVAT > (ME.t ? Date.parse(ME.t) || 0 : 0)
+        ? 'Your Gil and item counts are live from Droogle’s stream PC (as of ' + new Date(INVAT).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ').'
+        : 'Your Gil and item counts are from your last profile update; they turn live a few seconds after you open the shop while Droogle’s stream tools are running.'));
     }
     /* the medal's description in a small popup over it while it's highlighted (hover, keyboard focus, or just tapped; Andrew 2026-12-17 09:14) */
     var PKTIP = null;
@@ -1036,6 +1058,6 @@
         show: showcase(P, states).list.map(function (m) { var r = rarity(m); return { n: m.n, t: m.t, r: r ? r.label : '', pc: r ? r.pc : null }; }),
         nuts: P.p, hours: P.h, streams: P.a ? P.a.n : 0, streak: P.a ? P.a.b : 0, chatRank: P.r, img: IMG };
     }
-    return { valid: validProfile, draw: function (me) { ME = me; redraw(); }, redraw: redraw, TIER: TIER };
+    return { valid: validProfile, draw: function (me) { ME = me; if (me) useInv(me.p); redraw(); }, redraw: redraw, TIER: TIER };
   };
 })();
