@@ -257,17 +257,18 @@
       apiReq('POST', '/v1/order', { kind: kind, item: item, qty: qty }).then(function (j) { track(key, j.id, onOk); },
         function (e) { ORD[key] = { st: 'fail', msg: errText(e) }; redraw(); });
     }
-    function bumpInv(P, name, q) {
+    function bumpInv(P, name, q) {   /* a guess until the exact counts arrive; never below 0 (Andrew 12:42 saw -2 right after a sale) */
       var x = P.i.filter(function (y) { return y[0].toLowerCase() === name.toLowerCase(); })[0];
-      if (x) x[1] += q; else P.i.push([name, q]);
+      if (x) { x[1] = Math.max(0, x[1] + q); if (!x[1]) P.i.splice(P.i.indexOf(x), 1); }
+      else if (q > 0) P.i.push([name, q]);
     }
     /* take a finished order's cost off the Gil shown, so it's right until the next profile update brings the exact figure (Andrew 2026-12-17 10:12) */
     function useInv(P) {   /* put the live counts on the profile if they're newer than it */
       if (!P || !INV || !(INVAT > (ME && ME.t ? Date.parse(ME.t) || 0 : 0))) return false;
-      P.i = INV.i.slice(); if (INV.g != null) setGil(P, INV.g); return true;
+      P.i = INV.i.map(function (x) { return [x[0], x[1]]; }); if (INV.g != null) setGil(P, INV.g); return true;   /* copies: a guess must never change the exact counts */
     }
     function takeInv(r) {
-      if (!r || !r.inv || !Array.isArray(r.inv.i) || !(num(r.at) > INVAT)) return false;
+      if (!r || !r.inv || !Array.isArray(r.inv.i) || !(num(r.at) >= INVAT)) return false;   /* the same snapshot again still wins over the guesses made since */
       var i = []; r.inv.i.slice(0, 120).forEach(function (x) { if (Array.isArray(x) && typeof x[0] === 'string' && /^[A-Za-z0-9' .\-]{1,40}$/.test(x[0]) && num(x[1]) > 0) i.push([x[0], num(x[1])]); });
       INV = { g: typeof r.inv.g === 'number' && r.inv.g >= 0 ? Math.floor(r.inv.g) : null, i: i }; INVAT = num(r.at);
       if (useInv(ME && ME.p)) redraw(); return true;
