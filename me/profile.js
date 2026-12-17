@@ -187,6 +187,9 @@
        cfg.api = { base: 'https://…', auth: function () { return headers or null } }. Only signed-in viewers get one.
        Orders queue on the server; the Quest Engine on Droogle's PC does the purchase (Gil, stock, inventory) and answers. */
     var API = cfg.api || null, SHOP = null, SHOPAT = 0, MINE = null, ORD = {}, QTY = {}, PICK = null, PICKMSG = '';
+    var SHOPQ = '', SHOPFOC = null, ITEMD = null;   /* ITEMD: item id → what it does, from ext/items.json (Andrew 2026-12-17 10:02) */   /* Item Shop search text (kept through redraws) and the caret to restore if a redraw lands mid-typing (Andrew 2026-12-17 10:01) */
+    function shopKey(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }   /* "Hi-Potion", "hi potion", "Maiden’s" all compare alike */
+    function shopHit(name, q) { var k = shopKey(name); return String(q).toLowerCase().split(/\s+/).every(function (w) { w = shopKey(w); return !w || k.indexOf(w) >= 0; }); }
     function apiReq(method, path, body) {
       var hd = API && API.auth ? API.auth() : null; if (!hd) return Promise.reject({ code: 'auth' });
       var o = { method: method, headers: {}, credentials: 'omit', cache: 'no-store' };
@@ -313,6 +316,7 @@
     function setView(v, filter) {
       if (filter) MFILTER = filter;
       if (v === 'collect' && MEVIEW !== 'collect' && window.DroogleCollect) window.DroogleCollect.home();
+      if (v === 'shop' && MEVIEW !== 'shop') SHOPQ = '';
       if (MEVIEW !== v) { MEVIEW = v; if (v === 'profile' || v === 'medals' || v === 'collect') try { sessionStorage.setItem('droogleMeView', v); } catch (e) {} }
       redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0;
       if (MJUMP) {
@@ -800,8 +804,30 @@
       var b = h('div', 'clcbar'), bk = h('button', 'clback', '‹ ' + label); bk.type = 'button';
       bk.addEventListener('click', function () { setView(to); }); b.appendChild(bk); box.appendChild(b); return b;
     }
+    function loadItemDesc() {
+      if (ITEMD || loadItemDesc.busy) return; loadItemDesc.busy = 1;
+      getJSON(SITE + 'ext/items.json').then(function (d) { var o = {}; if (d && d.items && typeof d.items === 'object') Object.keys(d.items).slice(0, 200).forEach(function (k) { if (/^[a-z0-9_]{1,40}$/.test(k)) o[k] = str(d.items[k], 200); }); ITEMD = o; },
+        function () { ITEMD = {}; }).then(function () { loadItemDesc.busy = 0; if (MEVIEW === 'shop') redraw(); });
+    }
+    /* what an item does, in a small popup over its icon: hover or keyboard focus shows it; a tap pins it for a few seconds, tapping again closes it */
+    function itTip(list, btn, it, pin) {
+      var tip = list.querySelector('.pktip');
+      clearTimeout(itTip.t);
+      if (!btn) { if (tip) tip.remove(); itTip.on = null; return; }
+      if (!tip) { tip = h('div', 'pktip ittip'); tip.setAttribute('role', 'tooltip'); tip.id = 'shoptip'; list.appendChild(tip); }
+      tip.textContent = ''; add(tip, h('b', null, it.n), h('p', null, ITEMD[it.id]));
+      var W = list.clientWidth, tw = Math.min(230, W - 8); tip.style.width = tw + 'px';
+      var cx = btn.offsetLeft + btn.offsetWidth / 2, left = Math.max(4, Math.min(W - tw - 4, cx - tw / 2));
+      tip.style.left = left + 'px'; tip.style.top = '0px';
+      var th = tip.offsetHeight, top = btn.offsetTop - th - 6;
+      if (top < 0) { top = btn.offsetTop + btn.offsetHeight + 6; tip.className = 'pktip ittip below'; } else tip.className = 'pktip ittip';
+      tip.style.top = top + 'px'; tip.style.setProperty('--ax', Math.round(cx - left) + 'px');
+      itTip.on = btn; itTip.pin = !!pin;
+      if (pin) itTip.t = setTimeout(function () { itTip(list, null); }, 4000);
+    }
     function drawShop(box, P) {
-      loadShop();
+      loadShop(); loadItemDesc();
+      clearTimeout(itTip.t); itTip.on = null; itTip.pin = false;   /* a redraw drops any open popup */
       var bar = backBar(box, 'Profile', 'profile');
       var purse = P.p != null ? P.p : P.g;   /* nuts and Gil are the same purse (GilSync) */
       if (purse != null) { var gs = h('span', 'shopgil', fmt(purse) + ' Gil'), gc = h('img', 'shopcoin'); gc.src = SITE + 'img/gil_coin.png'; gc.alt = ''; gs.appendChild(gc); bar.appendChild(gs); }   /* coin right of "Gil" (Andrew 02:09) */
@@ -826,8 +852,18 @@
       var list = h('div', 'shoplist');
       SHOP.items.forEach(function (it) {
         var key = 's:' + it.id, q = QTY[it.id] || 0, n = Math.max(1, q), o = ORD[key], busy = !!o && (o.st === 'send' || o.st === 'wait');
-        var row = h('div', 'shoprow'), ic = h('img', 'shopic'); ic.src = SITE + 'img/it_' + slug(it.n) + '.png'; ic.alt = ''; ic.loading = 'lazy';
+        var row = h('div', 'shoprow'), ic = h('img', 'shopic'); row.setAttribute('data-n', it.n); ic.src = SITE + 'img/it_' + slug(it.n) + '.png'; ic.alt = ''; ic.loading = 'lazy';
         ic.addEventListener('error', function () { ic.replaceWith(h('span', 'iph shopic', it.n.charAt(0))); });
+        if (ITEMD && ITEMD[it.id]) {
+          var ib = h('button', 'shopicb'); ib.type = 'button'; ib.setAttribute('aria-label', 'What ' + it.n + ' does'); ib.setAttribute('aria-describedby', 'shoptip');
+          ib.appendChild(ic); ic = ib;
+          ib.addEventListener('mouseenter', function () { if (!itTip.pin) itTip(list, ib, it); });
+          ib.addEventListener('mouseleave', function () { if (!itTip.pin) itTip(list, null); });
+          ib.addEventListener('focus', function () { if (!itTip.pin) itTip(list, ib, it); });
+          ib.addEventListener('blur', function () { if (!itTip.pin) itTip(list, null); });
+          ib.addEventListener('click', function () { if (itTip.on === ib && itTip.pin) itTip(list, null); else itTip(list, ib, it, true); });
+          ib.addEventListener('keydown', function (e) { if (e.key === 'Escape' && itTip.on) { e.stopPropagation(); itTip(list, null); } });
+        }
         var nm = h('div', 'shopn'), hv = have[it.n.toLowerCase()];
         add(nm, h('b', null, it.n), hv ? h('span', null, 'You have ' + fmt(hv)) : null);
         var pr = h('div', 'shopp');
@@ -846,7 +882,26 @@
         list.appendChild(row);
       });
       sec.appendChild(list);
+      /* search on the title line, right-aligned; filters the rows in place so typing never rebuilds the page (Andrew 2026-12-17 10:01) */
+      var sw = h('label', 'shopsrch'), si = h('input', 'shopsi'), sx = h('button', 'shopsx'), none = h('p', 'mempty shopnone');
+      si.type = 'search'; si.placeholder = 'Search items'; si.value = SHOPQ; si.autocomplete = 'off'; si.spellcheck = false;
+      si.setAttribute('aria-label', 'Search the Item Shop'); si.setAttribute('enterkeyhint', 'search');
+      sx.type = 'button'; sx.setAttribute('aria-label', 'Clear the search'); sx.title = 'Clear';
+      none.setAttribute('role', 'status');
+      add(sw, h('i', 'msicon'), si, sx);
+      sec.querySelector('.mh').appendChild(sw);
+      list.parentNode.insertBefore(none, list.nextSibling);
+      function applyQ() {
+        var q = SHOPQ.trim(), n = 0; itTip(list, null);
+        [].forEach.call(list.children, function (r) { var ok = !q || shopHit(r.getAttribute('data-n'), q); r.hidden = !ok; if (ok) n++; });
+        sw.classList.toggle('has', !!SHOPQ); none.hidden = !!n; none.textContent = n ? '' : 'No items match “' + q + '”.';
+      }
+      si.addEventListener('input', function () { SHOPQ = si.value; applyQ(); });
+      si.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SHOPQ) { e.stopPropagation(); e.preventDefault(); si.value = SHOPQ = ''; applyQ(); } if (e.key === 'Enter') { e.preventDefault(); si.blur(); } });   /* Enter just closes a phone keyboard */
+      sx.addEventListener('click', function () { si.value = SHOPQ = ''; applyQ(); si.focus(); });
+      applyQ();
       box.appendChild(sec);
+      if (SHOPFOC) { try { si.focus({ preventScroll: true }); si.setSelectionRange(SHOPFOC[0], SHOPFOC[1]); } catch (e) {} SHOPFOC = null; }
       box.appendChild(h('p', CLS.foot || 'foot', 'Your Gil above is from your last profile update. Type !inventory in chat for your exact Gil and items.'));
     }
     /* the medal's description in a small popup over it while it's highlighted (hover, keyboard focus, or just tapped; Andrew 2026-12-17 09:14) */
@@ -918,6 +973,7 @@
     /* ---------- the whole thing ---------- */
     function redraw() {
       var box = cfg.box(); if (!box || !ME) return;
+      var ae = document.activeElement; SHOPFOC = ae && ae.classList && ae.classList.contains('shopsi') && box.contains(ae) ? [ae.selectionStart, ae.selectionEnd] : null;
       box.textContent = '';
       loadAll();
       var P = ME.p, ready = MEDALS && !MEDALS.failed && MEDALS.medals.length, states = ready ? allStates(P) : {};
