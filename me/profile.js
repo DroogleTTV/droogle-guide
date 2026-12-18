@@ -1151,7 +1151,7 @@
       var bar = backBar(box, 'Profile', 'profile');
       var purse = P.p != null ? P.p : P.g;
       if (purse != null) { var gs = h('span', 'shopgil', fmt(purse) + ' Gil'), gc = h('img', 'shopcoin'); gc.src = SITE + 'img/gil_coin.png'; gc.alt = ''; gs.appendChild(gc); bar.appendChild(gs); }
-      var sec = section('Sell Queen’s Blood cards', '', 'shopsec qbsellsec');
+      var sec = section('Sell QB Cards', '', 'shopsec qbsellsec');   /* short so the title and search fit on one line in the panel (Andrew 2026-12-18) */
       if (!SHOP) { sec.appendChild(h('p', 'mempty', 'Loading the card shop…')); box.appendChild(sec); return; }
       if (!SHOP.qb.length) { sec.appendChild(h('p', 'mempty', 'Selling cards isn’t available right now. Try again later.')); box.appendChild(sec); return; }
       sec.appendChild(h('p', 'shopnote', 'Each card sells for its value in Gil, the same as !qbsell in chat. Limited Edition cards can’t be sold. Sales go through while Droogle’s stream tools are running.'));
