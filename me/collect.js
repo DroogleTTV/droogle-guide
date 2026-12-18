@@ -64,21 +64,13 @@
     var top = h('div', 'mh clcabtop');
     add(top, h('h3', null, 'Display Case'));   /* the cabinet itself opens the full case; the old "Open case ›" button made way for "Choose" (Andrew 2026-12-17 09:16) */
     /* the case is a window cut into the page: a rounded brass bezel, recessed glass, the lit cabinet behind it */
-    var cab = h('button', 'clcab'); cab.type = 'button';
-    cab.setAttribute('aria-label', 'Display Case, ' + own.length + ' collected. Open your full Collectible Case');
-    /* the vitrine is a rendered photo (me/img/display_case_*.jpg); each favorite stands on a pedestal top.
-       SPOTS = pedestal top centre (x) and top edge (y), in % of the image, measured from the render. */
-    var vit = cab;
-    var SPOTS = [[23.3, 79.3], [50, 72.8], [76.6, 79.3]], shown = favPieces(ctx, own);
-    var ORDER = [1, 0, 2];   /* first favorite on the tall centre pedestal */
-    for (var i = 0; i < 3; i++) {
-      var spot = h('div', 'clspot' + (i === 1 ? ' mid' : '')), pc = shown[ORDER.indexOf(i)];
-      spot.style.left = SPOTS[i][0] + '%'; spot.style.bottom = (100 - SPOTS[i][1]) + '%';
-      if (pc && pc.img) { var pim = h('img'); pim.src = ctx.site + pc.img; pim.alt = pc.n || ''; pim.title = pc.n || ''; spot.appendChild(pim); }
-      vit.appendChild(spot);
-    }
-    add(vit, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe'));
+    var shown = favPieces(ctx, own), cab = vitrine(ctx, shown, 'Display Case, ' + own.length + ' collected. Open your full Collectible Case');
     var foot = h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1');
+    if (ctx.visit) {   /* top right: visit other viewers' Display Cases, and make yours private (Andrew 2026-12-18 11:18) */
+      var vb = h('button', 'clvisit'); vb.type = 'button'; vb.setAttribute('aria-label', 'Visit other Display Cases');
+      add(vb, h('i', 'clvsi'), h('span', null, 'Visit'));
+      vb.addEventListener('click', function () { VIEW = 'visit'; VQ = ''; ctx.redraw(); }); top.appendChild(vb);
+    }
     if (ctx.saveFavs && own.length) {   /* top right, where "Open case ›" was: choose the 3 pieces on display */
       var chs = h('button', 'clopen', 'Choose favorites ›'); chs.type = 'button'; chs.setAttribute('aria-label', 'Choose the 3 collectibles in your Display Case');
       chs.addEventListener('click', function () { PICK = shown.map(function (x) { return x.id; }); PMSG = ''; VIEW = 'pick'; ctx.redraw(); }); top.appendChild(chs);
@@ -154,15 +146,15 @@
   }
 
   /* ---------- the full Collectible Case: one shelf per season ---------- */
-  function drawCase(box, ctx) {
-    var S = DATA.season, own = (ctx.p && ctx.p.cl && Array.isArray(ctx.p.cl.own)) ? ctx.p.cl.own : [];
+  function drawCase(box, ctx, who) {   /* who: another viewer's case entry (visits), else your own */
+    var S = DATA.season, own = who ? who.o : (ctx.p && ctx.p.cl && Array.isArray(ctx.p.cl.own)) ? ctx.p.cl.own : [];
     var bar = h('div', 'clcbar');
-    var back = h('button', 'clback', '‹ Collectibles'); back.type = 'button';
-    back.addEventListener('click', function () { VIEW = 'home'; ctx.redraw(); });
+    var back = h('button', 'clback', who ? '‹ ' + who.n + '’s Display Case' : '‹ Collectibles'); back.type = 'button';
+    back.addEventListener('click', function () { VIEW = who ? 'other' : 'home'; ctx.redraw(); });
     add(bar, back, h('span', null, own.length + ' collected'));
     box.appendChild(bar);
     var sec = h('section', 'msec clsec clcwrap');
-    var hd = h('div', 'mh'); add(hd, h('h3', null, 'Collectible Case'), h('span', null, 'every piece you own, season by season')); sec.appendChild(hd);
+    var hd = h('div', 'mh'); add(hd, h('h3', null, who ? who.n + '’s Collectible Case' : 'Collectible Case'), who ? null : h('span', null, 'every piece you own, season by season')); sec.appendChild(hd);
 
     /* the same kind of window as the Display Case, as tall as it needs: a brass plaque per season,
        then shelves of four lit pedestals (me/img/case_shelf_*.jpg). SHELF = pedestal centres (x %), top (y %). */
@@ -193,17 +185,116 @@
     win.appendChild(shelf([], true));
     add(win, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe9'), h('i', 'clacc top'), h('i', 'clacc bot'));
     sec.appendChild(win);
-    sec.appendChild(h('p', 'clnote', own.length ? '' : 'Your case is empty for now. The first collectibles go on sale when ' + (S ? S.n + ' opens' + (S.from != null ? ' on ' + dayText(S.from, true) : '') : 'the first season opens') + '.'));
+    sec.appendChild(h('p', 'clnote', own.length || who ? '' : 'Your case is empty for now. The first collectibles go on sale when ' + (S ? S.n + ' opens' + (S.from != null ? ' on ' + dayText(S.from, true) : '') : 'the first season opens') + '.'));
     box.appendChild(sec);
   }
 
   /* ---------- favorites: the 3 pieces on the Display Case (Andrew 2026-12-17) ---------- */
   function pieceById(id) { var S = DATA && DATA.season; return S ? S.items.filter(function (x) { return x.id === id; })[0] || null : null; }
-  function favPieces(ctx, own) {     // their picks they still own, topped up with their other pieces
-    var fav = (ctx.favs || []).filter(function (id) { return own.indexOf(id) >= 0; });
+  function favPieces(ctx, own, favs) {     // their picks they still own, topped up with their other pieces
+    var fav = (favs || ctx.favs || []).filter(function (id) { return own.indexOf(id) >= 0; });
     own.forEach(function (id) { if (fav.length < 3 && fav.indexOf(id) < 0) fav.push(id); });
     return fav.slice(0, 3).map(pieceById).filter(function (x) { return x; });
   }
+  /* the vitrine is a rendered photo (me/img/display_case_*.jpg); each favorite stands on a pedestal top.
+     SPOTS = pedestal top centre (x) and top edge (y), in % of the image, measured from the render. */
+  function vitrine(ctx, shown, label) {
+    var cab = h('button', 'clcab'); cab.type = 'button'; cab.setAttribute('aria-label', label);
+    var SPOTS = [[23.3, 79.3], [50, 72.8], [76.6, 79.3]], ORDER = [1, 0, 2];   /* first favorite on the tall centre pedestal */
+    for (var i = 0; i < 3; i++) {
+      var spot = h('div', 'clspot' + (i === 1 ? ' mid' : '')), pc = shown[ORDER.indexOf(i)];
+      spot.style.left = SPOTS[i][0] + '%'; spot.style.bottom = (100 - SPOTS[i][1]) + '%';
+      if (pc && pc.img) { var pim = h('img'); pim.src = ctx.site + pc.img; pim.alt = pc.n || ''; pim.title = pc.n || ''; spot.appendChild(pim); }
+      cab.appendChild(spot);
+    }
+    add(cab, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe'));
+    return cab;
+  }
+
+  /* ---------- visiting other viewers' Display Cases (Andrew 2026-12-18 11:18) ----------
+     data/profiles/cases.json, from the Quest Engine with the profiles (about every 20 minutes): every collector who owns a piece and
+     hasn't made their case private: { t, c: [ { l: login, n: display name, f: [favorites], o: [pieces] } ] }. Public by default. */
+  var CASES = null, CASESAT = 0, CLOAD = false, VQ = '', WHO = null, PRIVMSG = '', PRIVBUSY = false;
+  function loadCases(site, done) {
+    if (CLOAD || (CASES && Date.now() - CASESAT < 300000)) return; CLOAD = true;
+    fetch(site + 'data/profiles/cases.json', { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var l = [];
+        if (j && Array.isArray(j.c)) j.c.slice(0, 2000).forEach(function (x) {
+          if (!x || !/^[a-z0-9_]{1,25}$/.test(String(x.l))) return;
+          var ok = function (a, n) { return Array.isArray(a) ? a.slice(0, n).map(String).filter(function (id) { return /^[a-z0-9_]{1,30}$/.test(id); }) : []; };
+          var o = ok(x.o, 300); if (!o.length) return;
+          l.push({ l: x.l, n: str(x.n, 40) || x.l, f: ok(x.f, 3), o: o });
+        });
+        l.sort(function (a, b) { return b.o.length - a.o.length || a.n.toLowerCase().localeCompare(b.n.toLowerCase()); });
+        CASES = l;
+      }).catch(function () { if (!CASES) CASES = []; }).then(function () { CASESAT = Date.now(); CLOAD = false; done(); });
+  }
+  function drawVisit(box, ctx) {
+    var bar = h('div', 'clcbar'), back = h('button', 'clback', '‹ Collectibles'); back.type = 'button';
+    back.addEventListener('click', function () { VIEW = 'home'; ctx.redraw(); });
+    add(bar, back); box.appendChild(bar);
+    var sec = h('section', 'msec clsec'), hd = h('div', 'mh'); add(hd, h('h3', null, 'Visit a Display Case')); sec.appendChild(hd);
+    /* yours: public (default) or private */
+    var pv = h('div', 'clpriv' + (ctx.priv ? ' on' : ''));
+    add(pv, add(h('div', 'clprivt'), h('b', null, ctx.priv ? 'Your Display Case is private' : 'Your Display Case is public'),
+      h('span', null, ctx.priv ? 'No one else can find or visit it.' : 'Anyone on the Dashboard can find and visit it.')));
+    if (ctx.setPriv) {
+      var sw = h('button', 'clsw' + (ctx.priv ? ' on' : '')); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', ctx.priv ? 'true' : 'false');
+      sw.setAttribute('aria-label', 'Make my Display Case private'); add(sw, h('i'), h('span', null, 'Private')); sw.disabled = PRIVBUSY;
+      sw.addEventListener('click', function () {
+        PRIVBUSY = true; PRIVMSG = ''; ctx.redraw();
+        ctx.setPriv(!ctx.priv).then(function () { PRIVBUSY = false; PRIVMSG = 'Saved. It can take up to 20 minutes to show for everyone else.'; ctx.redraw(); },
+          function () { PRIVBUSY = false; PRIVMSG = 'Couldn’t save that. Try again in a minute.'; ctx.redraw(); });
+      });
+      pv.appendChild(sw);
+    }
+    sec.appendChild(pv);
+    if (PRIVMSG) { var pm = h('p', 'ordmsg' + (/Couldn/.test(PRIVMSG) ? ' bad' : ''), PRIVMSG); pm.setAttribute('role', 'status'); sec.appendChild(pm); }
+    /* the search */
+    var sr = h('label', 'shopsrch clvsrch' + (VQ ? ' has' : '')), si = h('input', 'shopsi'); si.type = 'search'; si.placeholder = 'Search viewers'; si.value = VQ;
+    si.setAttribute('aria-label', 'Search for a viewer'); si.setAttribute('enterkeyhint', 'search'); si.autocomplete = 'off'; si.spellcheck = false;
+    add(sr, h('i', 'msicon'), si); sec.appendChild(sr);
+    var list = h('div', 'clvlist'); list.setAttribute('role', 'list'); sec.appendChild(list);
+    function fill() {
+      list.textContent = '';
+      if (!CASES) { list.appendChild(h('p', 'clnote', 'Loading Display Cases…')); return; }
+      var q = VQ.trim().toLowerCase(), hits = CASES.filter(function (x) { return !q || x.n.toLowerCase().indexOf(q) >= 0 || x.l.indexOf(q) >= 0; });
+      if (!CASES.length) {
+        var S = DATA.season, early = S && S.from != null && S.from > etDay(Date.now());
+        list.appendChild(h('p', 'clnote', early ? 'No Display Cases to visit yet. Everyone’s first pieces arrive when ' + S.n + ' opens on ' + dayText(S.from, true) + '.' : 'No public Display Cases yet. Once viewers collect pieces, their cases show up here.'));
+        return;
+      }
+      if (!hits.length) { list.appendChild(h('p', 'clnote', 'No public Display Case for “' + VQ.trim() + '”.')); return; }
+      hits.slice(0, 60).forEach(function (x) {
+        var r = h('button', 'clvrow'); r.type = 'button'; r.setAttribute('role', 'listitem');
+        var th = h('span', 'clvth'); favPieces(ctx, x.o, x.f).forEach(function (pc) { if (pc.img) { var im = h('img'); im.src = ctx.site + pc.img; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); } });
+        add(r, h('b', null, x.n), th, h('span', 'clvn', x.o.length + ' collected'), h('i', 'clvgo', '›'));
+        r.setAttribute('aria-label', x.n + '’s Display Case, ' + x.o.length + ' collected');
+        r.addEventListener('click', function () { WHO = x; VIEW = 'other'; ctx.redraw(); });
+        list.appendChild(r);
+      });
+      if (hits.length > 60) list.appendChild(h('p', 'clnote', 'Showing 60 of ' + hits.length + '. Search to narrow it down.'));
+    }
+    si.addEventListener('input', function () { VQ = si.value; sr.classList.toggle('has', !!VQ); fill(); });
+    fill();
+    sec.appendChild(h('p', 'clnote', 'Private cases never show here. The list updates about every 20 minutes.'));
+    box.appendChild(sec);
+    loadCases(ctx.site, function () { if (VIEW === 'visit') fill(); });
+  }
+  function drawOther(box, ctx) {
+    var x = WHO; if (!x) { VIEW = 'visit'; drawVisit(box, ctx); return; }
+    var bar = h('div', 'clcbar'), back = h('button', 'clback', '‹ Visit'); back.type = 'button';
+    back.addEventListener('click', function () { VIEW = 'visit'; ctx.redraw(); });
+    add(bar, back, h('span', null, x.o.length + ' collected')); box.appendChild(bar);
+    var sec = h('section', 'msec clsec'), top = h('div', 'mh clcabtop'); add(top, h('h3', null, x.n + '’s Display Case'));
+    var cab = vitrine(ctx, favPieces(ctx, x.o, x.f), x.n + '’s Display Case, ' + x.o.length + ' collected. Open their full Collectible Case');
+    cab.addEventListener('click', function () { VIEW = 'othercase'; ctx.redraw(); });
+    var names = favPieces(ctx, x.o, x.f).map(function (pc) { return pc.n; }).filter(function (n) { return n; });
+    add(sec, top, cab, h('div', 'clcabfoot', names.length ? 'On display: ' + names.join(', ') : x.o.length + ' collected'));
+    box.appendChild(sec);
+  }
+
   function drawPick(box, ctx) {
     var own = (ctx.p && ctx.p.cl && Array.isArray(ctx.p.cl.own)) ? ctx.p.cl.own : [];
     PICK = PICK.filter(function (id) { return own.indexOf(id) >= 0; });
@@ -238,7 +329,9 @@
   window.DroogleCollect = {
     draw: function (box, ctx) {
       if (!DATA) { box.appendChild(h('p', 'clnote', 'Loading collectibles…')); load(ctx.site, ctx.redraw); return; }
-      if (VIEW === 'case') drawCase(box, ctx); else if (VIEW === 'pick' && ctx.saveFavs) drawPick(box, ctx); else drawHome(box, ctx);
+      if (VIEW === 'case') drawCase(box, ctx); else if (VIEW === 'pick' && ctx.saveFavs) drawPick(box, ctx);
+      else if (VIEW === 'visit' && ctx.visit) drawVisit(box, ctx); else if (VIEW === 'other' && ctx.visit) drawOther(box, ctx);
+      else if (VIEW === 'othercase' && ctx.visit && WHO) drawCase(box, ctx, WHO); else drawHome(box, ctx);
     },
     home: function () { VIEW = 'home'; },
     soon: function (site, done) {   /* the tab's "Soon" badge: until the season opens (loads the data once) */

@@ -71,7 +71,7 @@
         while (o.ac.b.length < 6) o.ac.b.push(0);
       }
       if (Array.isArray(r.sc)) o.sc = r.sc.slice(0, 3).map(String).filter(function (x) { return /^[a-z0-9_]{1,30}$/.test(x); });   /* showcase medals they picked (2026-12-17) */
-      if (r.cl && typeof r.cl === 'object') { o.cl = { own: [], fav: [] }; ['own', 'fav'].forEach(function (k) { if (Array.isArray(r.cl[k])) o.cl[k] = r.cl[k].slice(0, 300).filter(function (x) { return /^[a-z0-9_]{1,30}$/.test(String(x)); }); }); }
+      if (r.cl && typeof r.cl === 'object') { o.cl = { own: [], fav: [] }; ['own', 'fav'].forEach(function (k) { if (Array.isArray(r.cl[k])) o.cl[k] = r.cl[k].slice(0, 300).filter(function (x) { return /^[a-z0-9_]{1,30}$/.test(String(x)); }); }); if (r.cl.p === 1) o.cl.p = 1; }   /* p: their Display Case is private (2026-12-18) */
       if (r.m && typeof r.m === 'object') Object.keys(r.m).slice(0, 200).forEach(function (k) { if (/^[a-z0-9_]{1,30}$/.test(k) && num(r.m[k]) > 0) o.m[k] = num(r.m[k]); });
       if (r.me && typeof r.me === 'object') Object.keys(r.me).slice(0, 400).forEach(function (k) { var d = num(r.me[k]); if (/^[a-z0-9_]{1,30}$/.test(k) && d > 15000 && d < 40000) o.me[k] = Math.floor(d); });
       if (r.a && typeof r.a === 'object') {
@@ -230,7 +230,7 @@
     }
     function loadMine() {          // their latest picks, newer than the 20-minute profile data
       if (!API || MINE || loadMine.busy) return; loadMine.busy = 1;
-      apiReq('GET', '/v1/me').then(function (j) { MINE = { medals: null, favs: null }; if (j && j.picks) { MINE.medals = Array.isArray(j.picks.medals) ? j.picks.medals : null; MINE.favs = Array.isArray(j.picks.favs) ? j.picks.favs : null; } },
+      apiReq('GET', '/v1/me').then(function (j) { MINE = { medals: null, favs: null, priv: null }; if (j && j.picks) { MINE.medals = Array.isArray(j.picks.medals) ? j.picks.medals : null; MINE.favs = Array.isArray(j.picks.favs) ? j.picks.favs : null; MINE.priv = typeof j.picks.priv === 'boolean' ? j.picks.priv : null; } },
         function () { MINE = { medals: null, favs: null }; }).then(function () { loadMine.busy = 0; redraw(); });
     }
     var ERRS = { busy: 'You have 5 orders waiting already. Let those finish first.', slow: 'One moment between orders, then try again.',
@@ -348,6 +348,7 @@
     }
     function myShowcase(P) { var x = MINE && MINE.medals ? MINE.medals : (P && P.sc ? P.sc : null); return x || []; }
     function myFavs(P) { var x = MINE && MINE.favs ? MINE.favs : (P && P.cl && P.cl.fav ? P.cl.fav : null); return x || []; }
+    function myPriv(P) { return MINE && MINE.priv != null ? MINE.priv : !!(P && P.cl && P.cl.p); }   /* Display Case private (Andrew 2026-12-18) */
     function showcase(P, states) {   // their picks (earned ones only), topped up with their rarest
       var by = {}; MEDALS.medals.forEach(function (m) { by[m.id] = m; });
       var picked = myShowcase(P).map(function (id) { return by[id]; }).filter(function (m) { return m && states[m.id] && states[m.id].earned; });
@@ -1322,6 +1323,8 @@
         window.DroogleCollect.draw(box, { site: SITE, p: P, api: !!API, live: SHOP && SHOP.season, paused: !!(SHOP && !SHOP.bot), favs: myFavs(P),
           buy: API ? function (id, onOk) { var cp = SHOP && SHOP.season && SHOP.season.items[id] ? SHOP.season.items[id].price : 0; order('c:' + id, 'collect', id, 1, function (exact) { if (!exact) spendGil(P, cp); if (P) { if (!P.cl) P.cl = { own: [], fav: [] }; if (P.cl.own.indexOf(id) < 0) P.cl.own.push(id); } if (onOk) onOk(); }); } : null,
           ord: function (id) { return ordLine('c:' + id); }, busy: function (id) { var o = ORD['c:' + id]; return !!o && (o.st === 'send' || o.st === 'wait'); },
+          visit: !!cfg.visit, priv: myPriv(P),   /* visiting other Display Cases, Dashboard only (Andrew 2026-12-18) */
+          setPriv: API && cfg.visit ? function (v) { return apiReq('POST', '/v1/picks', { priv: !!v }).then(function () { if (!MINE) MINE = { medals: null, favs: null, priv: null }; MINE.priv = !!v; }); } : null,
           saveFavs: API ? function (ids) { return apiReq('POST', '/v1/picks', { favs: ids }).then(function () { if (!MINE) MINE = { medals: null, favs: null }; MINE.favs = ids.slice(); }); } : null,
           redraw: function () { redraw(); var sc = cfg.scroll && cfg.scroll(); if (sc) sc.scrollTop = 0; } });
         return;
