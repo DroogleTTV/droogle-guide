@@ -29,7 +29,7 @@ a:focus-visible{outline:2px solid #25d6c8;outline-offset:2px;border-radius:3px}
 </head><body><main>
 <div class="top"><a href="../" aria-label="Droogle Dashboard"><img src="../img/logo_nav.png" alt="Droogle"></a><a class="back" href="../">Back to the Dashboard</a></div>
 <h1>Privacy</h1>
-<p class="date">Last updated November 13, 2026</p>
+<p class="date">Last updated December 18, 2026</p>
 
 <p class="lead">This page covers the <b>Droogle Dashboard</b> website and the <b>Droogle panel</b> on Droogle&rsquo;s Twitch channel. Both are run by Droogle, a Twitch streamer (<a href="https://www.twitch.tv/droogle">twitch.tv/droogle</a>). They are a fan-made community feature and are not run by Twitch.</p>
 
@@ -39,6 +39,7 @@ a:focus-visible{outline:2px solid #25d6c8;outline-offset:2px;border-radius:3px}
 <li>Logging in only tells the site your Twitch name and avatar. No email address and no password ever reach it.</li>
 <li>There are no ads, no analytics and no tracking cookies.</li>
 <li>Treat what is on your profile as public, like a leaderboard.</li>
+<li>If you buy or sell Item Shop items, buy collectibles or choose your Showcase medals and Display Case favorites, a small order server run by Droogle keeps that request so the stream tools can carry it out.</li>
 <li>You can ask for your profile to be removed.</li>
 </ul>
 
@@ -53,10 +54,13 @@ a:focus-visible{outline:2px solid #25d6c8;outline-offset:2px;border-radius:3px}
 <p>The profiles are published as data files in a public GitHub repository so the Dashboard and the panel can read them. Each profile is filed under a code made from your Twitch username instead of the name itself. That code can be worked out by anyone who knows your username, so please treat your profile as public information.</p>
 
 <h2>Logging in on the Dashboard</h2>
-<p>&ldquo;Log in with Twitch&rdquo; uses Twitch&rsquo;s own login page and asks for no extra permissions. Twitch tells the site your <b>username, display name and avatar</b>, and gives your browser a login token. The token stays in your browser. It is only ever sent to Twitch, and logging out cancels it and clears it.</p>
+<p>&ldquo;Log in with Twitch&rdquo; uses Twitch&rsquo;s own login page and asks for no extra permissions. Twitch tells the site your <b>username, display name and avatar</b>, and gives your browser a login token. The token stays in your browser. It is sent to Twitch, and to Droogle&rsquo;s order server only when you use the Item Shop or choose your Showcase or Display Case favorites, so that server can ask Twitch who you are. The order server does not keep the token. Logging out cancels it and clears it.</p>
 
 <h2>The Twitch panel</h2>
-<p>The Quests, SFX and Games tabs work without knowing who you are. The <b>Me</b> tab asks you to share your Twitch ID first, using Twitch&rsquo;s own prompt. If you agree, the panel receives your Twitch user ID, asks Twitch for your username, and loads your profile. It only ever shows your own profile. You can stop sharing at any time from the panel&rsquo;s menu on Twitch.</p>
+<p>The Quests, SFX and Games tabs work without knowing who you are. The <b>Me</b> tab asks you to share your Twitch ID first, using Twitch&rsquo;s own prompt. If you agree, the panel receives your Twitch user ID, asks Twitch for your username, and loads your profile. It only ever shows your own profile. When you use the Item Shop or the pickers in the panel, it sends Twitch&rsquo;s signed extension token to Droogle&rsquo;s order server, which checks it and asks Twitch for your username. You can stop sharing at any time from the panel&rsquo;s menu on Twitch.</p>
+
+<h2>Orders and choices</h2>
+<p>From your profile on the Dashboard or in the panel you can buy and sell Item Shop items with your channel Gil, buy seasonal collectibles, and choose your three Showcase medals and Display Case favorites. Nothing is bought with real money or Bits. These requests go to a small order server run by Droogle on Cloudflare. For each one it keeps your <b>Twitch user ID, username and display name</b>, what you asked for and when, and whether it went through, so the stream tools can carry it out and the page can show you the result. It also keeps a copy of your current Gil and item counts so the shop can show them. A finished purchase is announced in Droogle&rsquo;s chat under your name, like the channel&rsquo;s other redemptions.</p>
 
 <h2>What is stored in your browser</h2>
 <p>Your login token, your name and avatar (so the page loads faster), and a few preferences such as preview volume and the mature-sounds setting. Nothing else, and no cookies.</p>
@@ -65,11 +69,12 @@ a:focus-visible{outline:2px solid #25d6c8;outline-offset:2px;border-radius:3px}
 <ul>
 <li><b>Twitch</b> handles login and serves avatars.</li>
 <li><b>GitHub</b> hosts the website and the data files. Like any web host, GitHub may log the IP address of visitors under its own privacy policy.</li>
+<li><b>Cloudflare</b> runs the order server and its database. It may log the IP address of requests under its own privacy policy.</li>
 </ul>
 <p>Your information is not sold or shared with anyone else.</p>
 
 <h2>Having your profile removed</h2>
-<p>Send Droogle a whisper on Twitch (<a href="https://www.twitch.tv/droogle">twitch.tv/droogle</a>) from the account in question and ask for your profile to be removed. It will be taken out of the published files and will no longer be updated.</p>
+<p>Send Droogle a whisper on Twitch (<a href="https://www.twitch.tv/droogle">twitch.tv/droogle</a>) from the account in question and ask for your profile to be removed. It will be taken out of the published files and will no longer be updated, and your entries on the order server will be deleted.</p>
 
 <h2>Age</h2>
 <p>Twitch requires its users to be at least 13. The Dashboard and the panel are meant for Twitch users.</p>
