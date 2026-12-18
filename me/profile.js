@@ -379,7 +379,7 @@
       var cur = MEVIEW === 'shop' || MEVIEW === 'qbsell' || MEVIEW === 'pickmedals' || MEVIEW === 'ranks' ? 'profile' : MEVIEW;
       tabs.forEach(function (x) {
         var b = h('button', cur === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', cur === x[0] ? 'true' : 'false');
-        if (x[0] === 'medals' && nAll) b.appendChild(h('span', 'cnt', nE + '/' + nAll));
+        /* no earned/total count on the Medals switch: just "Medals" (Andrew 2026-12-18) */
         if (x[0] === 'collect' && (!window.DroogleCollect.soon || window.DroogleCollect.soon(SITE, redraw))) b.appendChild(h('span', 'cnt soon', 'Soon'));
         b.addEventListener('click', function () { setView(x[0]); });
         sw.appendChild(b);
