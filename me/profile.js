@@ -505,12 +505,12 @@
       var tiles = [['Nuts / Gil', nuts != null ? fmt(nuts) : null, spot(P.pr, ME.np)], ['Hours Watched', P.h != null ? fmt(P.h) : null, spot(P.hr, ME.nh)]];
       /* the seasonal Activity Score: a tile with an (i) for the details (Andrew 2026-12-17 17:47; "Soon" until Season 01 starts) */
       var A = P.ac, an = A ? A.n : (ME && ME.acs) || 0, started = an > 0 && streamDay() >= ACT_S1;
-      tiles.push(['Activity Score', started ? fmt(A ? A.s : 0) : 'Soon', started && A ? spot(A.r, ME.nac) : '', 'act']);
+      tiles.push(['Activity Rank', !started ? 'Soon' : A && A.r ? '#' + fmt(A.r) : '–', !started ? '' : A && A.r ? (ME.nac ? 'of ' + fmt(ME.nac) + ' · ' : '') + fmt(A.s) + ' pts' : 'no points yet', 'act']);   /* Andrew 19:46: a rank tile; the (i) has the score details */
       if (P.fd) tiles.push(['Following', followAge(P.fd), 'since ' + new Date(P.fd * 864e5).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', year: 'numeric' })]);
       tiles.forEach(function (x) {
         if (x[1] == null) return; var d = h('div', 'mstat' + (x[3] ? ' mstat' + x[3] : '')), k = h('span', 'k', x[0]);
         if (x[3] === 'act') {
-          var ib = h('button', 'mstati', 'i'); ib.type = 'button'; ib.setAttribute('aria-label', 'How the Activity Score works'); ib.setAttribute('aria-expanded', 'false'); ib.title = 'How the Activity Score works';
+          var ib = h('button', 'mstati', 'i'); ib.type = 'button'; ib.setAttribute('aria-label', 'Activity Rank details'); ib.setAttribute('aria-expanded', 'false'); ib.title = 'Your score, the top 10 and how points work';
           ib.addEventListener('click', function (e) { e.stopPropagation(); actPop(st, ib, P, started); });
           k.appendChild(ib); if (!started) d.classList.add('soon');
         }
@@ -555,9 +555,9 @@
       var old = st.querySelector('.actpop');
       if (old) { old.remove(); btn.setAttribute('aria-expanded', 'false'); if (actPop.off) actPop.off(); return; }
       var A = P.ac, n = A ? A.n : (ME && ME.acs) || 1;
-      var pop = h('div', 'actpop'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Activity Score');
+      var pop = h('div', 'actpop'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Activity Rank');
       var x = h('button', 'actx', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
-      var hd = h('div', 'actph'); add(hd, h('b', null, started ? actName(n) + ' Activity Score' : 'Activity Score'), h('span', null, started ? actRange(n) : 'Season 01 starts Jan 1, 2027'), x);
+      var hd = h('div', 'actph'); add(hd, h('b', null, started ? actName(n) + ' Activity Rank' : 'Activity Rank'), h('span', null, started ? actRange(n) : 'Season 01 starts Jan 1, 2027'), x);
       pop.appendChild(hd);
       if (!started) pop.appendChild(h('p', 'actnote', 'Your Score will count what you do on stream, not the nuts you hold. It starts over every season.'));
       else if (!A) pop.appendChild(h('p', 'actnote', 'No points yet this season.'));
