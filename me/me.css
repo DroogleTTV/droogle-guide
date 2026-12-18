@@ -85,7 +85,7 @@ body.twm-open{overflow:hidden}
 @keyframes bwalk{to{transform:translateX(-100%)}}
 @media (prefers-reduced-motion:reduce){.twm .bird2:hover .bwalk img{animation:none}}
 .twm .bird2{padding:6px 9px;gap:9px}
-.twm .bsex{flex:0 0 auto;font:700 15px/1 "Segoe UI Symbol","DejaVu Sans",system-ui,sans-serif}
+.twm .bsex{flex:0 0 auto;display:inline-flex;align-items:center;line-height:0}.twm .bsex svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .twm .bsex.f{color:#ff8fc8}.twm .bsex.m{color:#6fc3ff}
 .twm .bspv{margin-left:auto;flex:0 0 auto;display:flex;align-items:baseline;gap:3px;white-space:nowrap}
 .twm .bspv b{font:17px/1 Pixel,monospace;color:var(--text)}

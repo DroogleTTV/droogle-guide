@@ -646,8 +646,14 @@
         im.src = IMG + 'choco_' + c + '_walk.png'; wk.appendChild(im);
         var cap = CLASS_CAP[b.cls] || 255, maxed = b.speed >= cap;
         var bi = h('div', 'bi'), top = h('div', 'bt');
-        var sx = b.sex ? h('span', 'bsex ' + (b.sex === 'Female' ? 'f' : 'm'), b.sex === 'Female' ? '\u2640' : '\u2642') : null;
-        if (sx) { sx.title = b.sex; sx.setAttribute('aria-label', b.sex); }
+        var sx = null;   /* drawn as an icon, not the text symbol, so it sits level with the name on every phone (Andrew 19:24, iPhone) */
+        if (b.sex) {
+          var fem = b.sex === 'Female', NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), sp = document.createElementNS(NS, 'path');
+          sx = h('span', 'bsex ' + (fem ? 'f' : 'm')); sx.title = b.sex; sx.setAttribute('role', 'img'); sx.setAttribute('aria-label', b.sex);
+          sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true');
+          sp.setAttribute('d', fem ? 'M12 15a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM12 15v7M8.5 18.5h7' : 'M10 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM14.3 9.7L20 4M14.5 4H20v5.5');
+          sv.appendChild(sp); sx.appendChild(sv);
+        }
         var spv = h('span', 'bspv'); add(spv, h('b', null, String(b.speed)), h('small', null, maxed ? (cap === 255 ? 'max' : 'class max') : '/ ' + cap));
         spv.title = 'Speed ' + b.speed + (maxed ? ', at its ' + b.cls + ' max of ' + cap : ' of its ' + b.cls + ' max ' + cap);
         add(top, h('b', null, b.name && b.name !== 'Unnamed' ? b.name : 'Unnamed'), sx, b.primary ? h('span', 'ptag', 'Primary') : null, spv);
