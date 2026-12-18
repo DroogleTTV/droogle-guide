@@ -431,6 +431,20 @@
 ]
 },
 {
+"id":"insertcoin",
+"c":"rpg",
+"t":"s",
+"n":"Insert Coin",
+"d":"Your Continue? coin or credit saves Droogle from a GAME OVER",
+"r":[
+[
+"continue_save",
+1
+]
+],
+"paid":1
+},
+{
 "id":"lucky7",
 "c":"riddle",
 "t":"p",
@@ -4367,5 +4381,5 @@
 "s":1
 }
 ],
-"max":1859
+"max":1862
 }
