@@ -780,7 +780,7 @@
     }
     /* a single-choice dropdown (View, Category): key = its MOPEN name; opts = [[value, label, extra]] */
     function pickDrop(key, aria, cur, opts, isDefault, onPick) {
-      var open = MOPEN === key, w = h('div', 'mdd' + (open ? ' open' : '')), sel = opts.filter(function (o) { return o[0] === cur; })[0] || opts[0];
+      var open = MOPEN === key, w = h('div', 'mdd mdk-' + key + (open ? ' open' : '')), sel = opts.filter(function (o) { return o[0] === cur; })[0] || opts[0];
       var b = h('button', isDefault ? '' : 'on'); b.type = 'button'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', open ? 'true' : 'false');
       b.setAttribute('aria-label', aria + ': ' + sel[1]); b.setAttribute('data-dd', key);
       add(b, h('span', null, sel[3] || sel[1]), h('i', 'mtcaret'));   /* sel[3]: a shorter closed label ("Views" for All Views; Andrew 2026-12-20) */

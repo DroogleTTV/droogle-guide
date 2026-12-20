@@ -205,7 +205,8 @@ body.twm-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.twm .mchips.mdrops .mdd,.twm .msearch{transition:none}}
 .twm .mchips .mdd>button{display:inline-flex;align-items:center;gap:6px}
 .twm .mchips.mdrops{min-width:0;max-width:100%;box-sizing:border-box}
-.twm .mchips.mdrops .mdd{flex:0 1 auto;min-width:0}   /* dropdowns shrink and cut their label with an ellipsis instead of making the row scroll sideways (Andrew 2026-12-20) */
+.twm .mchips.mdrops .mdd{flex:0 .02 auto;min-width:0}   /* dropdowns shrink and cut their label with an ellipsis instead of making the row scroll sideways; the category one gives way first (Andrew 2026-12-20) */
+.twm .mchips.mdrops .mdd.mdk-cat{flex-shrink:1}
 .twm .mchips.mdrops .mdd.mpaid{flex:0 0 auto}
 .twm .mchips.mdrops .mdd>button{max-width:100%;min-width:0}
 .twm .mchips.mdrops .mdd>button>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
