@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1660,
+1690,
 "Moogle Monarch"
 ]
 ],
@@ -443,6 +443,19 @@
 ]
 ],
 "paid":1
+},
+{
+"id":"waitmode",
+"c":"rpg",
+"t":"b",
+"n":"Wait Mode",
+"d":"Get turned away for an empty ATB gauge 3 times in one stream",
+"r":[
+[
+"atb_refused_night",
+3
+]
+]
 },
 {
 "id":"lucky7",
@@ -941,6 +954,20 @@
 ]
 },
 {
+"id":"doubledecker",
+"c":"qb",
+"t":"s",
+"n":"Double Deck-er",
+"d":"Open 2 Queen’s Blood Starter Packs in one stream",
+"r":[
+[
+"qb_starter_night",
+2
+]
+],
+"paid":1
+},
+{
 "id":"shop",
 "c":"items",
 "t":"b",
@@ -1080,6 +1107,32 @@
 [
 "gil_spent",
 1000000
+]
+]
+},
+{
+"id":"hastydecision",
+"c":"items",
+"t":"b",
+"n":"Hasty Decision",
+"d":"Drink a Speed Drink",
+"r":[
+[
+"speed_drinks",
+1
+]
+]
+},
+{
+"id":"hastegalavista",
+"c":"items",
+"t":"b",
+"n":"Haste-ga La Vista",
+"d":"Drink 2 Speed Drinks in one stream",
+"r":[
+[
+"speed_drink_night",
+2
 ]
 ]
 },
@@ -1909,6 +1962,20 @@
 ]
 },
 {
+"id":"barretage",
+"c":"loyal",
+"t":"b",
+"n":"Barret-age",
+"d":"Cheer 10 separate times within 5 minutes",
+"r":[
+[
+"cheer_burst",
+1
+]
+],
+"paid":1
+},
+{
 "id":"kupo1",
 "c":"games",
 "t":"b",
@@ -2372,6 +2439,19 @@
 ]
 },
 {
+"id":"treasurechest",
+"c":"games",
+"t":"b",
+"n":"Walking Treasure Chest",
+"d":"Get robbed with !steal 5 times in one stream",
+"r":[
+[
+"stolen_night",
+5
+]
+]
+},
+{
 "id":"quest1",
 "c":"quests",
 "t":"b",
@@ -2789,6 +2869,45 @@
 "r":[
 [
 "perfect_week",
+1
+]
+]
+},
+{
+"id":"terraforming",
+"c":"quests",
+"t":"g",
+"n":"Terra-forming",
+"d":"Dig 10 squares in one stream (Chocobo Hot & Cold or the Bone Village Dig)",
+"r":[
+[
+"dig_night",
+10
+]
+]
+},
+{
+"id":"strikestwice",
+"c":"quests",
+"t":"s",
+"n":"Lightning Strikes Twice",
+"d":"Find the buried treasure twice in one week (Chocobo Hot & Cold or the Bone Village Dig)",
+"r":[
+[
+"treasure_week",
+2
+]
+]
+},
+{
+"id":"goodchemistry",
+"c":"quests",
+"t":"b",
+"n":"Good Chemistry",
+"d":"Throw PuPu an Elixir on a flyby when someone else throws one too",
+"r":[
+[
+"pupu_tag",
 1
 ]
 ]
@@ -4348,6 +4467,20 @@
 "h":"LggQAhtEE08XAgUAQR0RBk8ZA0kFQTgRAgBQIxwQQRcWHR9QGQEFFVMMExxQWUkLE1MJHR0VTQ4LDRdEHBoEHkc="
 },
 {
+"id":"echoscreen",
+"c":"riddle",
+"t":"b",
+"n":"Echo Screen",
+"d":"Some scenes call for silence. You had notes",
+"r":[
+[
+"story_chat",
+1
+]
+],
+"h":"JgsJG1MUGgwJC0UwHAABGlIoCgoAQyQZXUNARQwdRQwGQQ=="
+},
+{
 "id":"santa",
 "c":"season",
 "t":"p",
@@ -4381,5 +4514,5 @@
 "s":1
 }
 ],
-"max":1862
+"max":1885
 }
