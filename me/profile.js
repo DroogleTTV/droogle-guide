@@ -814,6 +814,11 @@
       if (MEDALS.failed || !MEDALS.medals.length) { box.appendChild(h('p', 'mnone', 'The Moogle Medals couldn’t be loaded. Close and reopen this to try again.')); return; }
       var all = MEDALS.medals.filter(paidOk), per = { b: [0, 0], s: [0, 0], g: [0, 0], p: [0, 0] };
       all.forEach(function (m) { if (m.s) return; per[m.t][1]++; if (states[m.id].earned) per[m.t][0]++; });
+      /* a thin bar for all the medals earned so far, over the tier tiles (Andrew 2026-12-20) */
+      var tE = per.b[0] + per.s[0] + per.g[0] + per.p[0], tA = per.b[1] + per.s[1] + per.g[1] + per.p[1];
+      var tb = h('div', 'mtotal'), tf = h('i'); tf.style.width = (tA ? Math.min(100, tE / tA * 100) : 0).toFixed(1) + '%'; tb.appendChild(tf);
+      tb.setAttribute('role', 'img'); tb.setAttribute('aria-label', tE + ' of ' + tA + ' medals earned'); tb.title = fmt(tE) + ' of ' + fmt(tA) + ' medals earned';
+      box.appendChild(tb);
       var tiers = h('div', 'mtiers');
       ['b', 's', 'g', 'p'].forEach(function (t) {
         var d = h('div', 'mtier'); add(d, medalImg(t, 'tm'), h('b', null, String(per[t][0])), h('span', null, 'of ' + per[t][1]));
