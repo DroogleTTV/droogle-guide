@@ -184,9 +184,9 @@ body.twm-open{overflow:hidden}
 .twm .mchips button.on{background:var(--c,var(--teal));border-color:var(--c,var(--teal));color:#071220}
 /* medal tier dropdown (Andrew 2026-11-14): a chip like the others; its menu has a checkbox per tier */
 .twm .mdd{position:relative;flex:0 0 auto}   /* View / Category / Tier dropdowns, all left-aligned (Andrew 2026-11-16) */
-.twm .mchips.mdrops{gap:6px;flex-wrap:nowrap;justify-content:flex-start;align-items:center}   /* search button, then the dropdowns right next to it: no gap between them (Andrew 2026-12-18) */
+.twm .mchips.mdrops{gap:6px;flex-wrap:nowrap;justify-content:flex-start;align-items:center}   /* search button pinned left, the dropdowns and $ pushed right (Andrew 2026-12-20) */
 /* the search: a round magnifying-glass button; clicked, it grows to the right over the three dropdowns (Andrew 16:00) */
-.twm .msearch{position:relative;flex:0 0 26px;min-width:26px;display:flex;align-items:center;cursor:pointer;transition:flex-grow .24s ease}
+.twm .msearch{position:relative;flex:0 0 26px;min-width:26px;margin-right:auto;display:flex;align-items:center;cursor:pointer;transition:flex-grow .24s ease}
 .twm .msearch input{width:100%;height:26px;padding:0;border:1px solid #2a416c;border-radius:13px;background:#0a1529;color:transparent;font:600 12px/1 inherit;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none}
 .twm .msearch input::placeholder{color:transparent}
 .twm .msearch input::-webkit-search-cancel-button{display:none}

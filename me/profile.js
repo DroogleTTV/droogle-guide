@@ -783,7 +783,7 @@
       var open = MOPEN === key, w = h('div', 'mdd' + (open ? ' open' : '')), sel = opts.filter(function (o) { return o[0] === cur; })[0] || opts[0];
       var b = h('button', isDefault ? '' : 'on'); b.type = 'button'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', open ? 'true' : 'false');
       b.setAttribute('aria-label', aria + ': ' + sel[1]); b.setAttribute('data-dd', key);
-      add(b, h('span', null, sel[1]), h('i', 'mtcaret'));
+      add(b, h('span', null, sel[3] || sel[1]), h('i', 'mtcaret'));   /* sel[3]: a shorter closed label ("Views" for All Views; Andrew 2026-12-20) */
       b.addEventListener('click', function (e) { e.stopPropagation(); MOPEN = open ? '' : key; redraw(); if (MOPEN) focusPick(key); });
       w.appendChild(b);
       if (open) {
@@ -840,8 +840,8 @@
           }, 0);
         });
         add(sl, h('i', 'msicon'), si); ch.appendChild(sl);
-        ch.appendChild(pickDrop('view', 'View', MFILTER, [['all', 'All Views']].concat(VIEWS.slice(1)), MFILTER === 'all', function (v) { MFILTER = v; }));
-        var copts = [['', 'All Categories']].concat(MEDALS.cats.filter(function (c) { return all.some(function (m) { return m.c === c.id; }); }).map(function (c) {
+        ch.appendChild(pickDrop('view', 'View', MFILTER, [['all', 'All Views', null, 'Views']].concat(VIEWS.slice(1)), MFILTER === 'all', function (v) { MFILTER = v; }));
+        var copts = [['', 'All Categories', null, 'Categories']].concat(MEDALS.cats.filter(function (c) { return all.some(function (m) { return m.c === c.id; }); }).map(function (c) {
           var l = all.filter(function (m) { return m.c === c.id; }); return [c.id, c.n, l.filter(function (m) { return states[m.id].earned; }).length + '/' + l.length];
         }));
         ch.appendChild(pickDrop('cat', 'Category', MCAT, copts, !MCAT, function (v) { MCAT = v; }));
