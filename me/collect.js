@@ -26,7 +26,7 @@
       if (Array.isArray(s.items)) s.items.slice(0, 40).forEach(function (it) {
         if (!it || typeof it !== 'object' || !/^[a-z0-9_]{1,30}$/.test(String(it.id))) return;
         o.season.items.push({ id: it.id, n: str(it.n, 50), g: str(it.g, 50), img: /^[a-z0-9_\-\/]+\.(png|webp|jpg)$/i.test(String(it.img || '')) ? it.img : '', price: it.price == null ? null : num(it.price),
-          stock: it.stock == null ? null : Math.max(0, num(it.stock)), left: it.left == null ? null : Math.max(0, num(it.left)), tag: str(it.tag, 24) });
+          stock: it.stock == null ? null : Math.max(0, num(it.stock)), left: it.left == null ? null : Math.max(0, num(it.left)), tag: str(it.tag, 24), special: it.special ? 1 : 0, note: str(it.note, 40) });
       });
     }
     return o;
@@ -106,6 +106,13 @@
           var art = h('div', 'clcart'); if (it.img) { var im = h('img'); im.src = ctx.site + it.img; im.alt = ''; im.loading = 'lazy'; art.appendChild(im); }
           if (it.tag) art.appendChild(h('span', 'cltag', it.tag));
           /* prices and stock stay hidden until they're published (no price in the data yet) */
+          /* a special piece (Andrew 2026-12-19): shown in the season but never sold in the shop */
+          if (it.special) {
+            var sp = h('div', 'clprice'); add(sp, h('b', 'spec', 'Not for sale'));
+            var ss = h('div', 'clstock'); add(ss, h('span', null, 'Stock'), h('b', null, it.note || (it.stock != null ? fmt(it.stock) + ' of ' + fmt(it.stock) : 'Special')));
+            add(c, art, h('div', 'clcn', it.n), it.g ? h('div', 'clcg', it.g) : null, sp, ss, own.indexOf(it.id) >= 0 ? h('div', 'clown', 'In your case') : null);
+            c.className += ' special'; grid.appendChild(c); return;
+          }
           if (it.price == null) {
             var hp = h('div', 'clprice'); add(hp, coin(ctx), h('b', 'blur', '?,???'), h('small', null, DATA.currency));
             var hs = h('div', 'clstock'); add(hs, h('span', null, 'Stock'), h('b', null, S.from != null ? 'Revealed ' + dayText(S.from) : 'To be revealed'));
@@ -178,8 +185,11 @@
     }
     if (S) {
       win.appendChild(plaque(S.n, S.theme || seasonDates(S), 'first'));
-      var n = S.items.length || 12;
-      for (var i = 0; i < n; i += 4) win.appendChild(shelf(S.items.slice(i, i + 4), false));
+      /* shop pieces fill the season's shelves; special pieces get a shelf only in a case that holds one */
+      var reg = S.items.filter(function (x) { return !x.special; }), spc = S.items.filter(function (x) { return x.special && own.indexOf(x.id) >= 0; });
+      var n = reg.length || 12;
+      for (var i = 0; i < n; i += 4) win.appendChild(shelf(reg.slice(i, i + 4), false));
+      if (spc.length) win.appendChild(shelf(spc.length === 1 ? [null, spc[0]] : spc, false));
     }
     win.appendChild(plaque('Future seasons', 'a new shelf every season', 'future' + (S ? '' : ' first')));
     win.appendChild(shelf([], true));
