@@ -4811,7 +4811,7 @@
 "c":"season",
 "t":"p",
 "n":"Ho-Ho-Holy",
-"d":"Be at a stream when Santa flies past the studio window (December 1-25)",
+"d":"Be at a stream when Santa flies past the studio window (in December)",
 "r":[
 [
 "santa",
@@ -4819,7 +4819,7 @@
 ]
 ],
 "from":"12-01",
-"until":"12-25",
+"until":"12-31",
 "s":1,
 "ann":"🎅 HO HO HO! Santa just flew past the studio window! The {n} viewers who were here earned the seasonal PLATINUM Moogle Medal: {name}!",
 "a":"2026-11-12"
