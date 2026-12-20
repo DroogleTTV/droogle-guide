@@ -80,15 +80,6 @@
 "n": "The Triforce",
 "g": "Zelda series",
 "img": "me/img/coll/s1/triforce.webp"
-},
-{
-"id": "mystery",
-"n": "???",
-"g": "Revealed at the season finale",
-"img": "me/img/coll/s1/mystery.webp",
-"special": 1,
-"stock": 1,
-"tag": "Mystery"
 }
 ]
 }
