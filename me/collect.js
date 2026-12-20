@@ -65,7 +65,7 @@
     add(top, h('h3', null, 'Display Case'));   /* the cabinet itself opens the full case; the old "Open case ›" button made way for "Choose" (Andrew 2026-12-17 09:16) */
     /* the case is a window cut into the page: a rounded brass bezel, recessed glass, the lit cabinet behind it */
     var shown = favPieces(ctx, own), cab = vitrine(ctx, shown, 'Display Case, ' + own.length + ' collected. Open your full Collectible Case');
-    var foot = h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 1');
+    var foot = h('div', 'clcabfoot', own.length ? own.length + ' collected' : 'Empty for now: your first collectible can be on display in Season 01');
     if (ctx.visit) {   /* top right: visit other viewers' Display Cases, and make yours private (Andrew 2026-12-18 11:18) */
       var vb = h('button', 'clvisit'); vb.type = 'button'; vb.setAttribute('aria-label', 'Visit other Display Cases');
       add(vb, h('i', 'clvsi'), h('span', null, 'Visit'));

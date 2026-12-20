@@ -41,6 +41,7 @@
   window.DroogleProfile = function (cfg) {
     var SITE = cfg.site, IMG = cfg.img, CLS = cfg.cls || {};
     var RARITY_URL = SITE + 'data/medal_rarity.json';   /* live data, copied onto the Dashboard site by its publish workflow */
+    var BTLB = false, BTLK = 'a';   /* Battle Levels leaderboard: open?, which board */
     var ME = null, MEDALS = null, RAR = null, QBCARDS = null, showAllCards = false, MEVIEW = 'profile', MFILTER = 'all';
     var MTIER = { b: 1, s: 1, g: 1, p: 1 }, MOPEN = '';   /* tier dropdown (Dashboard only, cfg.tierFilter; Andrew 2026-11-14) */
     var MCAT = '';   /* Dashboard: View / Category / Tier dropdowns, left-aligned; MOPEN = the open one (Andrew 2026-11-16) */
@@ -613,7 +614,11 @@
     function drawBattle(box, P) {
       if (!cfg.rpg || !P.b) return;
       var lv = Array.isArray(ME.lv) ? ME.lv : [];
-      var bs = section('Battle Levels', 'type !rpglevel in chat');
+      var bs = section('Battle Levels', '');
+      /* a Leaderboards button in place of the chat hint: the top 10 for Attack and for Healing (Andrew 2026-12-20) */
+      var lbb = h('button', 'shopgo btlgo' + (BTLB ? ' on' : ''), 'Leaderboards'); lbb.type = 'button'; lbb.setAttribute('aria-expanded', BTLB ? 'true' : 'false');
+      lbb.addEventListener('click', function () { BTLB = !BTLB; redraw(); var nb = document.querySelector('.btlgo'); if (nb) nb.focus(); });
+      bs.querySelector('.mh').appendChild(lbb);
       [['a', 'Attack', '#ff7a59', ME.na, 'Damage you’ve dealt to Droogle.'], ['h', 'Healing', '#5fe08a', ME.nx, 'Healing you’ve given Droogle.']].forEach(function (k) {
         var x = P.b[k[0]], row = h('div', 'bird btl' + (x ? '' : ' none')); row.style.setProperty('--bc', k[2]);
         var ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ic.setAttribute('viewBox', '0 0 24 24'); ic.setAttribute('class', 'btli'); ic.setAttribute('aria-hidden', 'true');
@@ -621,7 +626,7 @@
         var bi = h('div', 'bi'), top = h('div', 'bt');
         if (!x) { add(top, h('b', null, k[1]), h('span', 'btlv', 'Lv 0')); add(bi, top, h('div', 'bs', k[4] + ' No EXP yet.')); add(row, ic, bi); bs.appendChild(row); return; }
         var l = lv.length > 1 ? btlLevel(x[0], lv) : null, max = l != null && l >= lv.length - 1;
-        add(top, h('b', null, k[1]), l != null ? h('span', 'btlv', 'Lv ' + l) : null, x[1] ? h('span', 'btsp', spot(x[1], k[3])) : null);
+        add(top, h('b', null, k[1]), l != null ? h('span', 'btlv', 'Lv ' + l) : null, x[1] ? h('span', 'btsp', 'Rank ' + spot(x[1], k[3])) : null);
         add(bi, top);
         if (l != null) {
           var lo = lv[l], hi = max ? lo : lv[l + 1], pc = max ? 100 : Math.max(0, Math.min(100, (x[0] - lo) / Math.max(1, hi - lo) * 100));
@@ -632,7 +637,30 @@
         } else add(bi, h('div', 'bs', fmt(x[0]) + ' EXP'));
         add(row, ic, bi); bs.appendChild(row);
       });
+      if (BTLB) bs.appendChild(btlBoard(P, lv));
       box.appendChild(bs);
+    }
+    function btlBoard(P, lv) {
+      var wrap = h('div', 'btlb'), mt = h('div', 'shopmode btlmode'); mt.setAttribute('role', 'group'); mt.setAttribute('aria-label', 'Leaderboard');
+      [['a', 'Attack'], ['h', 'Healing']].forEach(function (m) {
+        var b = h('button', BTLK === m[0] ? 'on' : '', m[1]); b.type = 'button'; b.setAttribute('aria-pressed', BTLK === m[0] ? 'true' : 'false');
+        b.addEventListener('click', function () { if (BTLK === m[0]) return; BTLK = m[0]; redraw(); var nb = document.querySelector('.btlmode .on'); if (nb) nb.focus(); });
+        mt.appendChild(b);
+      });
+      wrap.appendChild(mt);
+      var T = (BTLK === 'a' ? ME.ta : ME.th) || [], mine = P.b && P.b[BTLK], key = ME.who && ME.who.key, n = BTLK === 'a' ? ME.na : ME.nx;
+      wrap.style.setProperty('--bc', BTLK === 'a' ? '#ff7a59' : '#5fe08a');
+      if (!T.length) { wrap.appendChild(h('p', 'mempty', 'No one is on this board yet.')); return wrap; }
+      var ol = h('ol', 'btltop'); ol.setAttribute('aria-label', (BTLK === 'a' ? 'Attack' : 'Healing') + ' top 10');
+      T.slice(0, 10).forEach(function (r) {
+        var li = h('li', key && r[3] === key ? 'me' : null), l = lv.length > 1 ? btlLevel(r[1], lv) : null;
+        add(li, h('i', null, String(r[2])), h('span', null, r[0]), l != null ? h('em', null, 'Lv ' + l) : null, h('b', null, fmt(r[1])));
+        ol.appendChild(li);
+      });
+      wrap.appendChild(ol);
+      if (mine && mine[1] > 10) wrap.appendChild(h('p', 'btlyou', 'You: Rank ' + spot(mine[1], n) + ' with ' + fmt(mine[0]) + ' EXP'));
+      wrap.appendChild(h('p', 'btlnote', 'EXP from summons and attacks (Attack) and from healing Droogle (Healing). Type !rpglevel in chat for yours.'));
+      return wrap;
     }
     function drawBirds(box, P) {
       /* 2026-12-13 Andrew: more detail, same size. Name, sex and speed on one line; class, colour, stall and race wins on the next;

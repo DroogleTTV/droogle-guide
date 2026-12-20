@@ -90,6 +90,8 @@
 .twm .clback:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .twm .clcbar span{font-size:12px;color:var(--muted)}
 .twm .clcwrap{container-type:inline-size}
+.twm .clcwrap>.mh h3{white-space:nowrap}
+@container (max-width:340px){.twm .clcwrap>.mh>span{display:none}}   /* the 318px panel: the title alone (Andrew 2026-12-20) */
 /* the window: same depth, glass and gold bezel as the Display Case, any height (9-slice bezel) */
 .twm .clwin{position:relative;isolation:isolate;border-radius:1.6cqw;overflow:hidden;padding:2.6cqw 2.6cqw 2.4cqw;
   background:#060c1a;box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.5)}

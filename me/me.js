@@ -40,6 +40,9 @@
   }
   function str(x, max) { return typeof x === 'string' ? x.slice(0, max || 400) : (typeof x === 'number' ? String(x) : ''); }
   function num(x) { var n = +x; return isFinite(n) ? n : 0; }
+  function btlTop(x) {   /* Battle Levels top 10: [name, EXP, spot, profile key] */
+    return Array.isArray(x) ? x.slice(0, 10).filter(function (r) { return Array.isArray(r) && typeof r[0] === 'string'; }).map(function (r) { return [String(r[0]).slice(0, 40), Math.max(0, +r[1] || 0), Math.max(0, +r[2] || 0), /^[0-9a-f]{16}$/.test(String(r[3])) ? String(r[3]) : '']; }) : [];
+  }
   function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
   function fmt(n) { return Math.round(num(n)).toLocaleString('en-US'); }
   function norm(t) { return String(t).toLowerCase().replace(/[‘’']/g, '').replace(/[^a-z0-9%]+/g, ' ').trim(); }
@@ -237,9 +240,10 @@
     if (ME && ME.who.login === w.login) { drawMe(); return; }
     msg('Your profile', 'Loading your profile…');
     hex16(w.login).then(function (k) {
+      w.key = k;   /* marks your row in the Battle Levels top 10 (2026-12-20) */
       return getJSON(PROFILE_BASE + k.charAt(0) + '.json?t=' + Math.floor(Date.now() / 6e4)).catch(function (e) { if (String(e && e.message) === '404') return {}; throw e; }).then(function (shard) {   // no file yet = no profile yet
         var raw = shard && shard.u && typeof shard.u === 'object' ? shard.u[k] : null;
-        ME = { who: w, p: PROF.valid(raw), np: num(shard && shard.np), nh: num(shard && shard.nh), nq: num(shard && shard.nq), nm: num(shard && shard.nm), nac: num(shard && shard.nac), acs: num(shard && shard.acs), acf: num(shard && shard.acf), act: (shard && Array.isArray(shard.act)) ? shard.act : [], na: num(shard && shard.na), nx: num(shard && shard.nx),
+        ME = { who: w, p: PROF.valid(raw), np: num(shard && shard.np), nh: num(shard && shard.nh), nq: num(shard && shard.nq), nm: num(shard && shard.nm), nac: num(shard && shard.nac), acs: num(shard && shard.acs), acf: num(shard && shard.acf), act: (shard && Array.isArray(shard.act)) ? shard.act : [], na: num(shard && shard.na), nx: num(shard && shard.nx), ta: btlTop(shard && shard.ta), th: btlTop(shard && shard.th),
           lv: shard && Array.isArray(shard.lv) ? shard.lv.slice(0, 60).map(num) : [], t: str(shard && shard.t, 40) };
         if (MODAL) drawMe();
       });

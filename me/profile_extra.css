@@ -110,11 +110,11 @@
 .twm .rkFacts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11.5px;color:var(--muted)}
 .twm .rkFacts span:first-child{color:#e9cf8a;font-weight:700}
 .twm .rkList{list-style:none;margin:8px 10px 4px;padding:0;display:flex;flex-direction:column;gap:5px}
-.twm .rk{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:9px;padding:7px 9px;border-radius:10px;background:rgba(6,12,24,.55);border:1px solid var(--line2)}
+.twm .rk{display:grid;grid-template-columns:34px auto minmax(0,1fr);align-items:center;column-gap:9px;padding:7px 9px;border-radius:10px;background:rgba(6,12,24,.55);border:1px solid var(--line2)}
 .twm .rkLv{width:34px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:7px 7px 11px 11px;border:1px solid #2c4372;background:#0b1424}
 .twm .rkLv b{font:19px/1 Pixel,monospace;color:#6f7d99}
 .twm .rkMain{min-width:0}
-.twm .rkMain b{display:block;font:16px/1.1 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;color:#8d99b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.twm .rkMain b{display:block;font:16px/1.1 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;color:#8d99b3;white-space:nowrap}
 .twm .rkMain span{font-size:11px;color:var(--muted)}
 .twm .rkInfo{text-align:right;min-width:0}
 .twm .rkInfo b{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
@@ -302,3 +302,19 @@
 .twm .acttop li b{font:12px/1 Pixel,monospace;color:var(--gold)}
 .twm .acttop li.me{background:rgba(45,212,191,.14);outline:1px solid rgba(45,212,191,.45)}
 .twm .actpop .actyou{margin:3px 5px 0;font-size:11px;color:var(--teal)}
+/* Battle Levels leaderboard (Andrew 2026-12-20): a Leaderboards button, then Attack | Healing top 10s */
+.twm .btlgo.on{background:var(--teal);color:#06201e}
+.twm .btlb{margin-top:8px;padding:10px;border-radius:12px;background:rgba(6,12,24,.55);border:1px solid color-mix(in srgb,var(--bc) 35%,var(--line2))}
+.twm .btlmode{margin:0 0 8px}
+.twm .btlmode button.on{background:var(--bc);color:#141018}
+.twm .btltop{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.twm .btltop li{display:flex;align-items:baseline;gap:7px;min-width:0;padding:5px 6px;border-radius:7px;font-size:12.5px;line-height:1.2}
+.twm .btltop li:nth-child(odd){background:rgba(255,255,255,.03)}
+.twm .btltop li i{flex:0 0 18px;text-align:right;font:normal 12px/1 Pixel,monospace;color:var(--muted)}
+.twm .btltop li:nth-child(-n+3) i{color:var(--gold)}
+.twm .btltop li span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--text)}
+.twm .btltop li em{flex:0 0 auto;font:normal 13px/1 Pixel,monospace;color:var(--bc)}
+.twm .btltop li b{flex:0 0 auto;min-width:52px;text-align:right;font:normal 13px/1 Pixel,monospace;color:var(--text)}
+.twm .btltop li.me{background:rgba(45,212,191,.14);outline:1px solid rgba(45,212,191,.45)}
+.twm .btlyou{margin:8px 2px 0;font-size:12px;font-weight:700;color:var(--teal)}
+.twm .btlnote{margin:6px 2px 0;font-size:11px;line-height:1.35;color:var(--muted)}
