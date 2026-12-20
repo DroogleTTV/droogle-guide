@@ -50,6 +50,10 @@
     function qOk(m) { return !MQ || m.n.toLowerCase().indexOf(MQ.toLowerCase()) >= 0; }
     function catOk(m) { return (!MCAT || m.c === MCAT) && qOk(m); }
     var MJUMP = null;   /* a medal to scroll to once the Medals view is drawn (cfg.medalJump; Andrew 2026-11-15) */
+    /* New view (Andrew 2026-12-20 12:55: "add New as a selection. It will show any medals that have been created in the last 10 days"):
+       medals.json "a" = the day a medal was added (YYYY-MM-DD) */
+    function addedDay(m) { return m.a == null ? null : m.a; }   // day number (validMedals turns "YYYY-MM-DD" into days)
+    function isNewMedal(m) { return m.a != null && today() - m.a <= 10; }
     function tierOk(m) { return !cfg.tierFilter || !!MTIER[m.t]; }
     /* Dashboard: the $ box hides medals that need a sub, bits or a tip (m.paid) and the counts follow; rank and score don't change.
        Remembered in this browser (Andrew 2026-11-17 08:41); $ tag on those medals (08:43) */
@@ -111,7 +115,7 @@
       if (!d || !Array.isArray(d.medals) || !Array.isArray(d.cats)) return null;
       var cats = d.cats.filter(function (c) { return c && typeof c.id === 'string' && typeof c.n === 'string'; }).map(function (c) { return { id: str(c.id, 20), n: str(c.n, 40) }; });
       var ms = d.medals.filter(function (m) { return m && TIER[m.t] && typeof m.id === 'string' && typeof m.n === 'string' && Array.isArray(m.r) && m.r.length; }).slice(0, 400).map(function (m) {
-        return { id: str(m.id, 30), c: str(m.c, 20), t: m.t, n: str(m.n, 60), d: str(m.d, 120), h: typeof m.h === 'string' ? m.h.slice(0, 600) : '', from: isoDay(m.from), until: isoDay(m.until), s: m.s === 1, paid: m.paid === 1,
+        return { id: str(m.id, 30), c: str(m.c, 20), t: m.t, n: str(m.n, 60), d: str(m.d, 120), h: typeof m.h === 'string' ? m.h.slice(0, 600) : '', from: isoDay(m.from), until: isoDay(m.until), a: isoDay(m.a), s: m.s === 1, paid: m.paid === 1,
           r: m.r.filter(function (x) { return Array.isArray(x) && typeof x[0] === 'string' && /^[a-z0-9_]{1,30}$/.test(x[0]) && num(x[1]) > 0; }).map(function (x) { return [x[0], num(x[1])]; }) };
       }).filter(function (m) { return m.r.length; });
       var pts = {}; ['b', 's', 'g', 'p'].forEach(function (t) { pts[t] = d.pts && num(d.pts[t]) > 0 ? num(d.pts[t]) : DEF_PTS[t]; });
@@ -854,7 +858,7 @@
       });
       box.appendChild(tiers);
       var ch = h('div', (CLS.chips || 'chips') + ' mfilter' + (cfg.tierFilter ? ' mdrops' + (MSF ? ' sfocus' : '') : '')); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Show medals');
-      var VIEWS = [['all', 'All'], ['earned', 'Earned'], ['next', 'Closest'], ['rare', 'Rarest'], ['locked', 'Locked']];
+      var VIEWS = [['all', 'All'], ['new', 'New'], ['earned', 'Earned'], ['next', 'Closest'], ['rare', 'Rarest'], ['locked', 'Locked']];
       if (cfg.tierFilter) {      /* Dashboard: search on the left, the three dropdowns right-aligned (Andrew 2026-11-16 15:31) */
         /* a magnifying-glass button; clicking it widens it into the search box over the dropdowns (Andrew 16:00) */
         var sl = h('label', 'msearch' + (MQ ? ' has' : '')), si = h('input'); si.type = 'search'; si.placeholder = 'Search medals'; si.value = MQ;
@@ -907,6 +911,7 @@
         if (rr && rr.n) { var rp = h('span', 'rl ' + rr.cls, rr.label); rp.title = rr.text; meta.appendChild(rp); }
         if (rr) meta.appendChild(h('span', 'rpc', rr.text));
         if (s.lim) meta.appendChild(h('span', 'ltag', s.lim));
+        if (MFILTER === 'new' && addedDay(m) != null) meta.appendChild(h('span', 'mdate', 'Added ' + dayText(addedDay(m))));
         if (meta.firstChild) b.appendChild(meta);
         r.appendChild(b);
         r.setAttribute('aria-label', m.n + ', ' + TIER[m.t][1] + (m.paid && cfg.tierFilter ? ', needs a sub, bits or a tip' : '') + (s.earned ? ', earned' + (s.day != null ? ' ' + dayText(s.day, true) : '') : ', not earned yet') + '. ' + (how ? how + ' ' : '') + m.d +
@@ -917,7 +922,10 @@
         var sec = section(title); list.forEach(function (m) { sec.appendChild(row(m)); }); shown = list.length;
         if (!list.length) sec.appendChild(h('p', 'mempty', MQ ? 'No medals match “' + MQ + '”.' : empty)); box.appendChild(sec);
       };
-      if (MFILTER === 'next') {
+      if (MFILTER === 'new') {
+        flat('New medals', all.filter(function (m) { return tierOk(m) && catOk(m) && isNewMedal(m); }).sort(function (a, b) { return addedDay(b) - addedDay(a) || TORD[a.t] - TORD[b.t]; }),
+          'No new medals in the last 10 days. Check back soon!');
+      } else if (MFILTER === 'next') {
         flat('Closest to earning', all.filter(function (m) { return tierOk(m) && catOk(m) && !states[m.id].earned && states[m.id].p > 0; }).sort(function (a, b) { return states[b.id].p - states[a.id].p; }).slice(0, 12),
           'Nothing in progress yet. Chat, play the mini-games and join in on stream to start earning!');
       } else if (MFILTER === 'rare') {
