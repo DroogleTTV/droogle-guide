@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1690,
+1710,
 "Moogle Monarch"
 ]
 ],
@@ -4840,7 +4840,78 @@
 "until":"12-31",
 "s":1,
 "a":"2026-12-03"
+},
+{
+"id":"needlegysahl",
+"c":"quests",
+"t":"g",
+"n":"Needle in a Gysahl Stack",
+"d":"Find a Chocobo Hot & Cold treasure on a 1,000x1,000 field",
+"r":[
+[
+"hc_1000",
+1
+]
+],
+"a":"2026-12-21"
+},
+{
+"id":"imatreasurehunter",
+"c":"quests",
+"t":"s",
+"n":"I’m a Treasure Hunter!",
+"d":"Find Chocobo Hot & Cold treasures in two different weeks",
+"r":[
+[
+"hc_weeks",
+2
+]
+],
+"a":"2026-12-21"
+},
+{
+"id":"daigoro",
+"c":"events",
+"t":"s",
+"n":"Daigoro’s Best Friend",
+"d":"Pay Yojimbo the most gil in one summon",
+"r":[
+[
+"yojimbo_top",
+1
+]
+],
+"paid":1,
+"a":"2026-12-21"
+},
+{
+"id":"lindblumlocal",
+"c":"quests",
+"t":"s",
+"n":"Lindblum Local",
+"d":"Join Festival of the Hunt battles at all three streams of a Festival week",
+"r":[
+[
+"fest_local",
+1
+]
+],
+"a":"2026-12-21"
+},
+{
+"id":"staggering",
+"c":"events",
+"t":"s",
+"n":"Stagger-ing Display",
+"d":"Deal the most damage in a Stagger (the board at the end of the Stagger)",
+"r":[
+[
+"stagger_top",
+1
+]
+],
+"a":"2026-12-21"
 }
 ],
-"max":1885
+"max":1907
 }
