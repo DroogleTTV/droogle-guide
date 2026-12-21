@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1710,
+1730,
 "Moogle Monarch"
 ]
 ],
@@ -4899,6 +4899,48 @@
 "a":"2026-12-21"
 },
 {
+"id":"mideelfinest",
+"c":"quests",
+"t":"s",
+"n":"Mideel’s Finest",
+"d":"Heal the most HP in a Mideel Clinic week",
+"r":[
+[
+"mideel_top",
+1
+]
+],
+"a":"2026-12-21"
+},
+{
+"id":"donwallmarket",
+"c":"quests",
+"t":"g",
+"n":"Don of Wall Market",
+"d":"Spend the most Gil in the Item Shop in a Wall Market Spree week",
+"r":[
+[
+"wm_top",
+1
+]
+],
+"a":"2026-12-21"
+},
+{
+"id":"zodiacspear",
+"c":"quests",
+"t":"g",
+"n":"Zodiac Spear",
+"d":"Be first to name 6 different zodiac signs on Stellazzio coins",
+"r":[
+[
+"zodiac_signs",
+6
+]
+],
+"a":"2026-12-21"
+},
+{
 "id":"staggering",
 "c":"events",
 "t":"s",
@@ -4913,5 +4955,5 @@
 "a":"2026-12-21"
 }
 ],
-"max":1907
+"max":1930
 }
