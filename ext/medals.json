@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1730,
+1740,
 "Moogle Monarch"
 ]
 ],
@@ -4953,7 +4953,64 @@
 ]
 ],
 "a":"2026-12-21"
+},
+{
+"id":"lightningreturns",
+"c":"quests",
+"t":"s",
+"n":"Lightning Returns",
+"d":"Land the dodge that clears a stream’s storm",
+"r":[
+[
+"dodge_clear",
+1
+]
+],
+"a":"2026-12-22"
+},
+{
+"id":"plainssailing",
+"c":"quests",
+"t":"b",
+"n":"Plains Sailing",
+"d":"Dodge lightning in 3 different storms in one stream",
+"r":[
+[
+"plains_sailing",
+1
+]
+],
+"a":"2026-12-22"
+},
+{
+"id":"stellarreflexes",
+"c":"quests",
+"t":"s",
+"n":"Stella-r Reflexes",
+"d":"Redeem a Stellazzio coin within 5 seconds of it appearing on stream",
+"r":[
+[
+"zod_quick",
+1
+]
+],
+"a":"2026-12-22"
+},
+{
+"id":"thirteenthsign",
+"c":"riddle",
+"t":"b",
+"n":"The Thirteenth Sign",
+"d":"Twelve signs never covered the whole sky, kupo",
+"r":[
+[
+"zod_13",
+1
+]
+],
+"h":"Jg0NFxEIRRocDVMmFwYdHQoaARZFPQANHwUGFA4BBlIXCgwAWg==",
+"a":"2026-12-22"
 }
 ],
-"max":1930
+"max":1938
 }
