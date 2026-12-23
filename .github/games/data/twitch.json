@@ -1,0 +1,562 @@
+{
+ "UNDERTALE": {
+  "cat": "UNDERTALE"
+ },
+ "DOOM (2016)": {
+  "cat": "DOOM"
+ },
+ "The Lion King (SNES)": {
+  "cat": "Retro",
+  "est": "2019-01-25"
+ },
+ "Resident Evil 2 Remake": {
+  "cat": "Resident Evil 2"
+ },
+ "Hollow Knight": {
+  "cat": "Hollow Knight"
+ },
+ "Titanfall 2 (Story)": {
+  "cat": "Titanfall 2"
+ },
+ "Kingdom Hearts III": {
+  "cat": "Kingdom Hearts III"
+ },
+ "Wolfenstein: The New Order": {
+  "cat": "Wolfenstein: The New Order"
+ },
+ "Aladdin (SNES)": {
+  "cat": "Retro",
+  "est": "2019-03-01"
+ },
+ "South Park: The Fractured But Whole": {
+  "cat": "South Park: The Fractured But Whole"
+ },
+ "Sekiro: Shadows Die Twice": {
+  "cat": " SEKIRO: SHADOWS DIE TWICE"
+ },
+ "The Last Guardian": {
+  "cat": "The Last Guardian"
+ },
+ "Bioshock": {
+  "cat": "BioShock"
+ },
+ "The Witcher 3: Wild Hunt": {
+  "cat": "The Witcher 3: Wild Hunt"
+ },
+ "A Plague Tale: Innocence": {
+  "cat": "A Plague Tale: Innocence"
+ },
+ "The Witcher 3: Hearts of Stone": {
+  "cat": "The Witcher 3: Wild Hunt",
+  "run": "2019-08-05"
+ },
+ "The Witcher 3: Blood and Wine": {
+  "cat": "The Witcher 3: Wild Hunt",
+  "run": "2019-08-05"
+ },
+ "Dead Cells": {
+  "cat": "Dead Cells"
+ },
+ "Outlast": {
+  "cat": "Outlast"
+ },
+ "The Last Of Us Remastered": {
+  "cat": "The Last of Us"
+ },
+ "Until Dawn": {
+  "cat": "Until Dawn"
+ },
+ "Bloodborne": {
+  "cat": "Bloodborne"
+ },
+ "Celeste": {
+  "cat": "Celeste"
+ },
+ "Gris": {
+  "cat": "GRIS"
+ },
+ "Star Wars Jedi: Fallen Order": {
+  "cat": "STAR WARS Jedi: Fallen Order™"
+ },
+ "Resident Evil 4": {
+  "cat": "Resident Evil 4"
+ },
+ "Dead Space 2": {
+  "cat": "Dead Space 2"
+ },
+ "Astro's Playroom": {
+  "cat": "ASTRO's PLAYROOM"
+ },
+ "Spider-Man: Miles Morales": {
+  "cat": "Marvel's Spider-Man: Miles Morales"
+ },
+ "Death Stranding": {
+  "cat": "Death Stranding"
+ },
+ "Control": {
+  "cat": "Control"
+ },
+ "Little Nightmares II": {
+  "cat": "Little Nightmares II"
+ },
+ "Animal Crossing: New Horizons": {
+  "cat": "Animal Crossing: New Horizons"
+ },
+ "It Takes Two": {
+  "cat": "It Takes Two"
+ },
+ "Returnal": {
+  "cat": "Returnal"
+ },
+ "Mass Effect": {
+  "cat": "Mass Effect Legendary Edition",
+  "run": "2021-06-02"
+ },
+ "Ratchet & Clank: Rift Apart": {
+  "cat": "Ratchet & Clank: Rift Apart"
+ },
+ "Mass Effect 2": {
+  "cat": "Mass Effect Legendary Edition",
+  "run": "2021-09-19"
+ },
+ "Kena: Bridge of Spirits": {
+  "cat": "Kena: Bridge of Spirits"
+ },
+ "Village: Resident Evil": {
+  "cat": "Resident Evil Village"
+ },
+ "Gone Home": {
+  "cat": "Gone Home"
+ },
+ "Guardians of the Galaxy": {
+  "cat": "Marvel's Guardians of the Galaxy"
+ },
+ "Mass Effect 3": {
+  "cat": "Mass Effect Legendary Edition",
+  "run": "2022-02-23"
+ },
+ "Elden Ring": {
+  "cat": "ELDEN RING"
+ },
+ "God Of War Ragnarok": {
+  "cat": "God of War Ragnarök"
+ },
+ "Persona 5 Royal": {
+  "cat": "Persona 5 Royal"
+ },
+ "Red Dead Redemption 2": {
+  "cat": "Red Dead Redemption II"
+ },
+ "The Last Of Us Remake": {
+  "cat": "The Last of Us Part I"
+ },
+ "The Last Of Us Part II": {
+  "cat": "The Last of Us Part II"
+ },
+ "Final Fantasy I PR": {
+  "cat": "FINAL FANTASY"
+ },
+ "Final Fantasy II PR": {
+  "cat": "FINAL FANTASY II"
+ },
+ "Final Fantasy III PR": {
+  "cat": "Final Fantasy III"
+ },
+ "Final Fantasy IV PR": {
+  "cat": "FINAL FANTASY IV"
+ },
+ "Final Fantasy V PR": {
+  "cat": "Final Fantasy V"
+ },
+ "Final Fantasy VI PR": {
+  "cat": "Final Fantasy VI"
+ },
+ "Final Fantasy Echo-S VII": {
+  "cat": "FINAL FANTASY VII"
+ },
+ "Final Fantasy VIII": {
+  "cat": "FINAL FANTASY VIII"
+ },
+ "Final Fantasy IX": {
+  "cat": "FINAL FANTASY IX"
+ },
+ "Final Fantasy X": {
+  "cat": "FINAL FANTASY X"
+ },
+ "Final Fantasy XII: Zodiac Age": {
+  "cat": "Final Fantasy XII: The Zodiac Age"
+ },
+ "Marvel's Spider-Man 2": {
+  "cat": "Marvel's Spider-Man 2"
+ },
+ "Final Fantasy VII Rebirth": {
+  "cat": "FINAL FANTASY VII REBIRTH"
+ },
+ "Crisis Core: FFVII Reunion": {
+  "cat": "CRISIS CORE: FINAL FANTASY VII - REUNION"
+ },
+ "Neva": {
+  "cat": "Neva"
+ },
+ "Dead Space Remake": {
+  "cat": "Dead Space"
+ },
+ "Resident Evil 4 Remake": {
+  "cat": "Resident Evil 4"
+ },
+ "Silent Hill 2 Remake": {
+  "cat": "Silent Hill 2"
+ },
+ "Astro Bot": {
+  "cat": "ASTRO BOT"
+ },
+ "Kingdom Hearts": {
+  "cat": "Kingdom Hearts HD 1.5 + 2.5 ReMIX",
+  "est": "2024-06-24",
+  "run": "2024-06-24"
+ },
+ "Kingdom Hearts: CoM": {
+  "cat": "Kingdom Hearts HD 1.5 + 2.5 ReMIX",
+  "est": "2024-07-29",
+  "run": "2024-07-29"
+ },
+ "Kingdom Hearts II": {
+  "cat": "Kingdom Hearts HD 1.5 + 2.5 ReMIX",
+  "est": "2024-10-11",
+  "run": "2024-10-11"
+ },
+ "Kingdom Hearts: Birth By Sleep": {
+  "cat": "Kingdom Hearts HD 1.5 + 2.5 ReMIX",
+  "est": "2024-11-11",
+  "run": "2024-11-11"
+ },
+ "The Legend of Zelda": {
+  "cat": "Retro",
+  "est": "2024-07-07"
+ },
+ "Zelda II - Adventure of Link": {
+  "cat": "Retro",
+  "est": "2024-07-21"
+ },
+ "TLoZ: A Link to the Past": {
+  "cat": "The Legend of Zelda: A Link to the Past"
+ },
+ "TLoZ: Link's Awakening (2019)": {
+  "cat": "The Legend of Zelda: Link's Awakening"
+ },
+ "TLoZ: Ocarina of Time": {
+  "cat": "The Legend of Zelda: Ocarina of Time",
+  "slug": "The_Legend_of_Zelda_Ocarina_of_Time"
+ },
+ "TLoZ: Majora's Mask": {
+  "cat": "The Legend of Zelda: Majora's Mask"
+ },
+ "TLoZ: Oracle of Seasons": {
+  "cat": "Retro",
+  "est": "2024-12-01"
+ },
+ "TLoZ: Oracle of Ages": {
+  "cat": "Retro",
+  "est": "2025-01-01"
+ },
+ "TLoZ: Minish Cap": {
+  "cat": "Retro",
+  "est": "2025-01-27"
+ },
+ "TLoZ: Wind Waker": {
+  "cat": "The Legend of Zelda: The Wind Waker HD",
+  "est": "2025-03-16"
+ },
+ "TLoZ: Twilight Princess": {
+  "cat": "The Legend of Zelda: Twilight Princess"
+ },
+ "TLoZ: Skyward Sword": {
+  "cat": "The Legend of Zelda: Skyward Sword HD"
+ },
+ "Chrono Trigger": {
+  "cat": "Chrono Trigger"
+ },
+ "Clair Obscur: Expedition 33": {
+  "cat": "Clair Obscur: Expedition 33"
+ },
+ "Chrono Cross": {
+  "cat": "Chrono Cross",
+  "est": "2025-06-16"
+ },
+ "Uncharted: Drake's Fortune": {
+  "cat": "Uncharted: Drake's Fortune"
+ },
+ "Uncharted 2: Among Thieves": {
+  "cat": "Uncharted 2: Among Thieves"
+ },
+ "Uncharted 3: Drake's Deception": {
+  "cat": "Uncharted 3: Drake's Deception"
+ },
+ "Metal Gear Solid Delta: Snake Eater": {
+  "cat": "METAL GEAR SOLID Δ: SNAKE EATER"
+ },
+ "Silent Hill f": {
+  "cat": "SILENT HILL ƒ"
+ },
+ "Hollow Knight: Silksong": {
+  "cat": "Hollow Knight: Silksong"
+ },
+ "Final Fantasy Tactics": {
+  "cat": "FINAL FANTASY TACTICS - The Ivalice Chronicles"
+ },
+ "Final Fantasy X-2": {
+  "cat": "FINAL FANTASY X-2"
+ },
+ "Dragon Quest I HD-2D": {
+  "cat": "Dragon Quest I & II HD-2D Remake"
+ },
+ "007: First Light": {
+  "cat": "007 First Light"
+ },
+ "Final Fantasy XV": {
+  "cat": "FINAL FANTASY XV"
+ },
+ "Super Mario RPG": {
+  "cat": "Retro",
+  "est": "2026-09-28"
+ },
+ "Resident Evil: Requiem": {
+  "cat": "RESIDENT EVIL: requiem"
+ },
+ "Journey": {
+  "cat": "Journey"
+ },
+ "Everybody's Gone to the Rapture": {
+  "cat": "Everybody's Gone to the Rapture"
+ },
+ "Tomb Raider": {
+  "cat": "Tomb Raider"
+ },
+ "Metal Gear Solid V: Ground Zeroes": {
+  "cat": "Metal Gear Solid V: Ground Zeroes"
+ },
+ "The Vanishing of Ethan Carter": {
+  "cat": "The Vanishing of Ethan Carter"
+ },
+ "Metal Gear Solid V: The Phantom Pain": {
+  "cat": "Metal Gear Solid V: The Phantom Pain"
+ },
+ "Tales from the Borderlands": {
+  "cat": "Tales from the Borderlands"
+ },
+ "Batman: Arkham Knight": {
+  "cat": "Batman: Arkham Knight"
+ },
+ "Beyond: Two Souls": {
+  "cat": "Beyond: Two Souls"
+ },
+ "Rocket League": {
+  "cat": "Rocket League"
+ },
+ "Life Is Strange": {
+  "cat": "Life Is Strange"
+ },
+ "Firewatch": {
+  "cat": "Firewatch"
+ },
+ "inFAMOUS: First Light": {
+  "cat": "inFAMOUS: First Light"
+ },
+ "Dead Nation": {
+  "cat": "Dead Nation"
+ },
+ "Ratchet & Clank (2016)": {
+  "cat": "Ratchet & Clank"
+ },
+ "Uncharted 4: A Thief's End": {
+  "cat": "Uncharted 4: A Thief's End"
+ },
+ "Alienation": {
+  "cat": "Alienation"
+ },
+ "Inside": {
+  "cat": "INSIDE"
+ },
+ "ABZÛ": {
+  "cat": "ABZÛ"
+ },
+ "No Man's Sky": {
+  "cat": "No Man's Sky"
+ },
+ "BioShock: The Collection": {
+  "cat": "BioShock: The Collection"
+ },
+ "Resident Evil": {
+  "cat": "Resident Evil"
+ },
+ "Resident Evil 7: Biohazard": {
+  "cat": "RESIDENT EVIL 7 biohazard"
+ },
+ "The Witness": {
+  "cat": "The Witness"
+ },
+ "What Remains of Edith Finch": {
+  "cat": "What Remains of Edith Finch"
+ },
+ "Horizon Zero Dawn": {
+  "cat": "Horizon Zero Dawn"
+ },
+ "RiME": {
+  "cat": "RiME"
+ },
+ "The Evil Within": {
+  "cat": "The Evil Within"
+ },
+ "Ori and the Blind Forest": {
+  "cat": "Ori and the Blind Forest"
+ },
+ "Rayman Origins": {
+  "cat": "Rayman Origins"
+ },
+ "World of Final Fantasy": {
+  "cat": "World of Final Fantasy"
+ },
+ "Rayman Legends": {
+  "cat": "Rayman Legends"
+ },
+ "Hellblade: Senua's Sacrifice": {
+  "cat": "Hellblade: Senua's Sacrifice"
+ },
+ "Uncharted: The Lost Legacy": {
+  "cat": "Uncharted: The Lost Legacy"
+ },
+ "Alien: Isolation": {
+  "cat": "Alien: Isolation"
+ },
+ "Super Mario World": {
+  "cat": "Super Mario World"
+ },
+ "The Evil Within 2": {
+  "cat": "The Evil Within 2"
+ },
+ "Super Mario Odyssey": {
+  "cat": "Super Mario Odyssey"
+ },
+ "Persona 5": {
+  "cat": "Persona 5"
+ },
+ "Cuphead": {
+  "cat": "Cuphead"
+ },
+ "They Are Billions": {
+  "cat": "They Are Billions"
+ },
+ "Shadow of the Colossus": {
+  "cat": "Shadow of the Colossus"
+ },
+ "Emily Is Away Too": {
+  "cat": "Emily Is Away Too"
+ },
+ "Ni no Kuni II: Revenant Kingdom": {
+  "cat": "Ni no Kuni II: Revenant Kingdom"
+ },
+ "God of War (2018)": {
+  "cat": "God of War"
+ },
+ "Dark Souls": {
+  "cat": "Dark Souls"
+ },
+ "Detroit: Become Human": {
+  "cat": "Detroit: Become Human"
+ },
+ "The Awesome Adventures of Captain Spirit": {
+  "cat": "The Awesome Adventures of Captain Spirit"
+ },
+ "Nioh": {
+  "cat": "Nioh"
+ },
+ "Octopath Traveler": {
+  "cat": "OCTOPATH TRAVELER"
+ },
+ "Subnautica": {
+  "cat": "Subnautica"
+ },
+ "Two Point Hospital": {
+  "cat": "Two Point Hospital"
+ },
+ "Marvel's Spider-Man": {
+  "cat": "Marvel's Spider-Man"
+ },
+ "Little Nightmares": {
+  "cat": "Little Nightmares"
+ },
+ "Visage": {
+  "cat": "Visage"
+ },
+ "Jurassic World Evolution": {
+  "cat": "Jurassic World Evolution"
+ },
+ "Dreams": {
+  "cat": "Dreams"
+ },
+ "The Legend of Zelda: Breath of the Wild": {
+  "cat": "The Legend of Zelda: Breath of the Wild"
+ },
+ "The Sims 4": {
+  "cat": "The Sims 4"
+ },
+ "Blair Witch": {
+  "cat": "Blair Witch"
+ },
+ "Dark Souls III": {
+  "cat": "DARK SOULS III"
+ },
+ "Outer Wilds": {
+  "cat": "Outer Wilds"
+ },
+ "Final Fantasy VII Remake": {
+  "cat": "FINAL FANTASY VII REMAKE"
+ },
+ "Hades": {
+  "cat": "Hades"
+ },
+ "Demon's Souls": {
+  "cat": "Demon's Souls"
+ },
+ "Mortal Kombat 11": {
+  "cat": "Mortal Kombat 11"
+ },
+ "Bugsnax": {
+  "cat": "Bugsnax"
+ },
+ "Stray": {
+  "cat": "Stray"
+ },
+ "The Mortuary Assistant": {
+  "cat": "The Mortuary Assistant"
+ },
+ "Theatrhythm Final Bar Line": {
+  "cat": "THEATRHYTHM FINAL BAR LINE"
+ },
+ "Final Fantasy XVI": {
+  "cat": "FINAL FANTASY XVI"
+ },
+ "The Quarry": {
+  "cat": "The Quarry"
+ },
+ "Metaphor: ReFantazio": {
+  "cat": "Metaphor: ReFantazio"
+ },
+ "Dispatch": {
+  "cat": "Dispatch"
+ },
+ "Pragmata": {
+  "cat": "PRAGMATA"
+ },
+ "The Legend of Zelda: Ocarina of Time (2026)": {
+  "cat": "The Legend of Zelda: Ocarina of Time",
+  "slug": "The_Legend_of_Zelda_ocarina_of_Time_2067181260"
+ },
+ "TLoZ: Ocarina of Time (2026)": {
+  "cat": "The Legend of Zelda: Ocarina of Time",
+  "slug": "The_Legend_of_Zelda_ocarina_of_Time_2067181260"
+ },
+ "Castlevania: Belmont's Curse": {
+  "cat": "Castlevania: Belmont's Curse"
+ }
+}
