@@ -209,6 +209,11 @@ li.playing .play .s{display:block}
 .toast.on{pointer-events:auto}
 .toast a{flex:0 0 auto;padding:7px 12px;border-radius:9px;background:var(--teal);color:#071220;font-weight:700;text-decoration:none}
 
+/* the app never zooms (Andrew 2026-12-25): no pinch, no double tap, and 16px text in every field, because iPhones zoom in on
+   smaller ones (the profile's medal, shop and viewer searches are 12-13px on the Dashboard) */
+html,body,body *{touch-action:pan-x pan-y!important}
+#v-me input[type=search]{font-size:16px}
+
 /* phone on its side: a shorter bar, so the lists keep some room */
 @media (max-height:430px){
   .top{height:calc(42px + env(safe-area-inset-top))} .top .logo{height:28px}

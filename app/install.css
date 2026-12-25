@@ -37,6 +37,7 @@ html.daic-on .fab{display:none}
 .getapp-m{display:none!important}
 @media (max-width:1099px) and (pointer:coarse){.getapp-m{display:inline-flex!important}}
 html.inapp [data-getapp]{display:none!important}
+html.inapp,html.inapp body,html.inapp body *{touch-action:pan-x pan-y!important}   /* no zooming inside the app */
 .daic-back{position:fixed;z-index:31;left:calc(12px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px 0 12px;border-radius:23px;background:#25d6c8;color:#071220;font:700 16px/1 Outfit,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.55)}
 .daic-back svg{width:20px;height:20px}
 body.twm-open .daic-back,body.wr-open .daic-back{display:none}

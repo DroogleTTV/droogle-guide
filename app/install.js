@@ -25,6 +25,12 @@
   var DOTS = 'M5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z', VDOTS = 'M12 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
     SHARE = 'M12 15V3M8 6.500l4-3.500 4 3.500M7 10H5.500v11h13V10H17', PLUS = 'M7 3.500h10A3.500 3.500 0 0 1 20.500 7v10a3.500 3.500 0 0 1-3.500 3.500H7A3.500 3.500 0 0 1 3.500 17V7A3.500 3.500 0 0 1 7 3.500zM12 8v8M8 12h8', TICK = 'M5 12.500l4.500 4.500L19 7.500';
 
+  /* ---------- the app never zooms (Andrew 2026-12-25): the app page, and the Dashboard when it's opened inside the app ---------- */
+  if (ONAPP || INAPP) {
+    var vp = document.querySelector('meta[name="viewport"]'); if (vp && !/user-scalable/.test(vp.content)) vp.content = vp.content.replace(/,\s*maximum-scale=[\d.]+/, '') + ',maximum-scale=1,user-scalable=no';
+    ['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });   // iPhones ignore user-scalable for pinches
+  }
+
   /* ---------- the install itself ---------- */
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (sheet) drawSheet(); });   // also keeps the browser's own banner away
   window.addEventListener('appinstalled', function () { set({ done: 1 }); ask = null; closeCard(); if (sheet) drawSheet('done'); });
