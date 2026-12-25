@@ -48,7 +48,7 @@
   root.appendChild(det);
   search.addEventListener('input', function () { q = search.value.trim().toLowerCase(); render(); });
 
-  fetch('codex/codex.json?v=m6').then(function (r) { return r.json(); }).then(function (j) {
+  fetch('codex/codex.json?v=m7').then(function (r) { return r.json(); }).then(function (j) {
     D = j.entries; D.forEach(function (e) { BY[e.id] = e; });
     sub.textContent = D.length + ' spells, items, statuses and summons: what each one costs, what it does and what counters it.';
     render(); show(BY.bomb_core, true); fromHash();
@@ -103,16 +103,17 @@
   function stats(e) {
     var s = [];
     if (e.dmg) s.push(['Damage', n(e.dmg[0]) + '–' + n(e.dmg[1])]);
+    if (e.calc && e.calc.pct) s.push(['Damage', e.calc.pct[0] + '–' + (e.calc.pct[0] + e.calc.pct[1] * e.calc.pct[2]) + '% of his HP'], ['Each !boost', '+' + e.calc.pct[1] + '%'], ['Max boosts', e.calc.pct[2]]);
     if (e.dur) s.push(['Lasts', e.dur]);
     if (e.mp) s.push(['MP', e.mp]);
     if (e.calc && e.calc.boost) s.push(['Each !boost', '+' + e.calc.boost[0] + (e.calc.boost[1] !== e.calc.boost[0] ? ' (+' + e.calc.boost[1] + ' weak)' : '')], ['Max boosts', e.calc.boost[2]]);
-    else if (e.boost) s.push(['Boost', '!boost']);
+    else if (e.boost && !(e.calc && e.calc.pct)) s.push(['Boost', '!boost']);
     if (!s.length) return null;
     return h('div', { class: 'cxstats' }, s.map(function (x) { return h('div', { class: 'cxstat' }, [h('span', { text: x[0] }), h('b', { text: String(x[1]) })]); }));
   }
   function calc(e) {
     var C = e.calc; if (!C) return null;
-    var el = C.el, mode = 'normal', shield = false, hp = 9999, boosts = C.boost ? C.boost[2] : 0;
+    var el = C.el, mode = 'normal', shield = false, hp = 9999, maxB = C.boost ? C.boost[2] : C.pct ? C.pct[2] : 0, boosts = maxB;
     var box = h('div', { class: 'cxcalc' }, [h('h5', { text: 'Damage calculator' })]);
     if (el) {
       box.appendChild(h('div', null, [h('span', { style: 'font-size:13.5px;color:#c7d2e8;margin-right:8px',
@@ -127,8 +128,8 @@
       box.appendChild(seg);
     }
     if (C.shield) { var cb = h('input', { type: 'checkbox' }); cb.onchange = function () { shield = cb.checked; upd(); }; box.appendChild(h('label', { class: 'cxtog' }, [cb, 'Carbuncle’s shield is up'])); }
-    if (C.boost) {
-      var br = h('input', { type: 'range', min: '0', max: String(C.boost[2]), value: String(boosts), 'aria-label': 'Boosts' }), bo = h('output', { text: String(boosts) });
+    if (maxB) {
+      var br = h('input', { type: 'range', min: '0', max: String(maxB), value: String(boosts), 'aria-label': 'Boosts' }), bo = h('output', { text: String(boosts) });
       br.oninput = function () { boosts = +br.value; bo.textContent = boosts; upd(); };
       box.appendChild(h('div', { class: 'cxhp' }, ['!boost', br, bo]));
     }
@@ -140,9 +141,11 @@
     box.appendChild(h('div', { class: 'cxres' }, [h('div', null, [h('span', { text: 'Hits for' }), r1]), d2, d3]));
     box.appendChild(hint);
     /* SAMMI's math. Attack / Meteor / attack items: /4 under the shield, then /2 through a Ward or x1.5 into a weakness.
-       Summons: (base roll + boosts), then the same /4 shield, /2 Ward or x1.5 weakness on the whole hit. Graviball: half (a quarter) of his HP. */
+       Summons: (base roll + boosts), then the same /4 shield, /2 Ward or x1.5 weakness on the whole hit. Graviball: half (a quarter) of his HP.
+       Diablos: 50% of his HP + 1% per boost, /4 under the shield, never his last HP. */
     function f(x) {
       if (C.grav) return Math.ceil(hp / (shield ? 4 : 2));
+      if (C.pct) return Math.min(Math.ceil(hp * (C.pct[0] + boosts * C.pct[1]) / (shield ? 400 : 100)), hp - 1);
       if (C.boost) {
         var m = mode === 'ward' ? 0.5 : mode === 'weak' ? 1.5 : 1;
         return Math.ceil((x + boosts * C.boost[0]) * m / (shield ? 4 : 1));
@@ -158,7 +161,7 @@
       var gateOk = !C.gate || hp < C.gate, ok = gateOk && hi >= OVERKILL * hp;
       r3.textContent = ok ? 'Yes!' : 'No'; d3.className = ok ? 'ok' : '';
       var okHp = Math.floor(hi / OVERKILL); if (C.gate) okHp = Math.min(okHp, C.gate - 1);
-      hint.textContent = C.grav ? 'Graviball only ever takes part of what’s left, so it can’t KO or Overkill.'
+      hint.textContent = C.pct ? e.name + ' only ever takes part of what’s left, so it can’t KO or Overkill.' : C.grav ? 'Graviball only ever takes part of what’s left, so it can’t KO or Overkill.'
         : ok ? 'A big enough roll here is an OVERKILL: bonus nuts for the attacker.'
         : 'Overkill needs ' + OVERKILL + '× his HP in one hit: Droogle at ' + n(okHp) + ' HP or less with this setup' + (C.gate ? ' (summons only below 1,000 HP).' : '.');
     }
