@@ -1,0 +1,28 @@
+{
+  "id": "/droogle-guide/app/",
+  "name": "Droogle",
+  "short_name": "Droogle",
+  "description": "Your profile and medals, the weekly quests, special alerts, SFX and completed games from the Droogle stream.",
+  "start_url": "/droogle-guide/app/",
+  "scope": "/droogle-guide/",
+  "display": "standalone",
+  "background_color": "#0b1322",
+  "theme_color": "#0b1322",
+  "lang": "en",
+  "categories": ["entertainment", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "icons/shot-alerts.jpg", "sizes": "824x1784", "type": "image/jpeg", "form_factor": "narrow", "label": "Every special alert, with icons and amounts" },
+    { "src": "icons/shot-sfx.jpg", "sizes": "824x1784", "type": "image/jpeg", "form_factor": "narrow", "label": "Search, play and copy every SFX command" },
+    { "src": "icons/shot-games.jpg", "sizes": "824x1784", "type": "image/jpeg", "form_factor": "narrow", "label": "Every game Droogle has beaten, with scores" }
+  ],
+  "shortcuts": [
+    { "name": "Quests", "url": "/droogle-guide/app/#quests" },
+    { "name": "Alerts", "url": "/droogle-guide/app/#alerts" },
+    { "name": "SFX", "url": "/droogle-guide/app/#sfx" }
+  ]
+}

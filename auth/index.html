@@ -18,6 +18,9 @@ a{color:#25d6c8}
   var p = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
   var want = '', back = SITE + '#me';
   try { want = sessionStorage.getItem('dgTwState') || ''; var b = sessionStorage.getItem('dgTwBack') || ''; if (b.indexOf(SITE) === 0) back = b; sessionStorage.removeItem('dgTwState'); } catch (e) {}
+  // the phone app can come back from Twitch in a new page session: the same one-time code, kept for 15 minutes
+  try { var L = JSON.parse(localStorage.getItem('dgTwLogin') || 'null'); localStorage.removeItem('dgTwLogin');
+    if (!want && L && Date.now() - L.t < 9e5 && typeof L.s === 'string') { want = L.s; if (String(L.b).indexOf(SITE) === 0) back = L.b; } } catch (e) {}
   var tok = p.get('access_token'), st = p.get('state') || q.get('state');
   history.replaceState(null, '', location.pathname);           // the token never stays in the address bar or history
   if (tok && st && want && st === want && /^[a-z0-9]{10,60}$/i.test(tok)) {

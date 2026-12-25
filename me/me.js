@@ -18,6 +18,7 @@
   try { if (dev) sessionStorage.setItem('dgTwDev', '1'); else if (sessionStorage.getItem('dgTwDev') === '1') dev = true; } catch (e) {}
   if (!CLIENT_ID && !dev) return;
   var CID = CLIENT_ID || 'dev-client-id';
+  var APP = window.DROO_APP || null;   /* the phone app (app/, 2026-12-25): the profile fills its Me tab instead of a card */
   var $ = function (id) { return document.getElementById(id); };
 
   var TWITCH = 'M4.3 2 3 5.3v13.4h4.6V21h2.6l2.4-2.3h3.7L21 13.9V2zm15.1 11.1-2.9 2.9h-4.6l-2.4 2.4V16H5.6V3.6h13.8zM16.5 6.9h-1.6v4.8h1.6zm-4.4 0h-1.6v4.8h1.6z';
@@ -60,7 +61,7 @@
   var PROF = window.DroogleProfile({ site: SITE, img: SITE + 'me/img/', cls: { foot: 'mfoot', card: 'qcard', chips: 'mchips' }, tierFilter: true, rpg: true, medalJump: true, rankList: true, collect: true, visit: true,   /* visit: look up other viewers' Display Cases (Andrew 2026-12-18); rankList: the rank badge opens every Adventurer Rank (Andrew 2026-11-23); the medal tier dropdown and the Battle Levels card (Andrew 2026-11-14); Recent Medals jump to the medal (2026-11-15) */
     api: { base: 'https://droogle-shop.drooglettv.workers.dev', auth: function () { return TOKEN ? { Authorization: 'OAuth ' + TOKEN } : null; } },   /* Item Shop, collectibles and Showcase picks (order server, Andrew 2026-12-17) */
     box: function () { return BOX(); }, scroll: function () { return SCR(); }, share: shareCard,
-    qb: function (u) { if (!window.DroogleQB) return; closeCard(); if (!window.DroogleQB.open(u)) window.DroogleQB.find(u.n); } });   /* the Queen's Blood collection page (qb.js) */
+    qb: function (u) { if (APP) { location.href = '../#qb-' + encodeURIComponent(ME.who.login); return; } if (!window.DroogleQB) return; closeCard(); if (!window.DroogleQB.open(u)) window.DroogleQB.find(u.n); } });   /* the Queen's Blood collection page (qb.js) */
   function drawMe() { if (BOX() && ME) PROF.draw(ME); }
 
   /* ---------- "Save as image": a 1200x630 card to post anywhere ---------- */
@@ -122,9 +123,15 @@
       try {
         c.toBlob(function (b) {
           if (!b) throw new Error('blob');
+          var back = function () { btn.textContent = old; btn.disabled = false; }, f = null;
+          if (APP && navigator.canShare) { try { f = new File([b], 'droogle-profile-' + d.who.login + '.png', { type: 'image/png' }); if (!navigator.canShare({ files: [f] })) f = null; } catch (e) { f = null; } }
+          if (f) { navigator.share({ files: [f] }).then(back, function (e) { if (e && e.name === 'AbortError') back(); else save(); }); return; }   /* the phone's own share sheet */
+          save();
+          function save() {
           var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'droogle-profile-' + d.who.login + '.png';
           document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
           btn.textContent = 'Saved! Look in your downloads'; setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 3000);
+          }
         }, 'image/png');
       } catch (e) { btn.textContent = 'Your browser couldn’t save the image'; setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 3000); }
     });
@@ -143,7 +150,9 @@
   function rnd() { var a = new Uint8Array(16); crypto.getRandomValues(a); return [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function login() {
     var st = rnd();
-    try { sessionStorage.setItem('dgTwState', st); sessionStorage.setItem('dgTwBack', location.href.split('#')[0] + (location.hash === '#me' ? '' : location.hash) + '#me'); } catch (e) {}
+    var back = (APP ? location.origin + location.pathname : location.href.split('#')[0] + (location.hash === '#me' ? '' : location.hash)) + '#me';
+    try { sessionStorage.setItem('dgTwState', st); sessionStorage.setItem('dgTwBack', back); } catch (e) {}
+    store('dgTwLogin', JSON.stringify({ s: st, b: back, t: Date.now() }));   /* an installed app can come back from Twitch in a new page session (2026-12-25) */
     location.href = 'https://id.twitch.tv/oauth2/authorize?client_id=' + encodeURIComponent(CID) + '&redirect_uri=' + encodeURIComponent(REDIRECT) +
       '&response_type=token&scope=&state=' + st;
   }
@@ -191,6 +200,7 @@
     return b;
   }
   function chips() {
+    if (APP) { APP.account(whoNow()); return; }
     var side = document.querySelector('.side .slogo'), top = document.querySelector('.topnav');
     document.querySelectorAll('.twchip').forEach(function (e) { e.remove(); });
     if (side) side.insertAdjacentElement('afterend', chipFor('side'));
@@ -198,9 +208,10 @@
   }
 
   /* ---------- the profile card ---------- */
-  function BOX() { return $('twm-body'); }
-  function SCR() { return $('twm-scroll'); }
+  function BOX() { return $(APP ? 'me' : 'twm-body'); }
+  function SCR() { return $(APP ? 'mscroll' : 'twm-scroll'); }
   function openCard() {
+    if (APP) { APP.show('me'); return; }
     if (MODAL) return;
     MODAL = h('div', 'twm'); MODAL.setAttribute('role', 'dialog'); MODAL.setAttribute('aria-modal', 'true'); MODAL.setAttribute('aria-label', 'Your Droogle profile');
     var card = h('div', 'twm-card'), bar = h('div', 'twm-bar'), x = h('button', 'twm-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
@@ -217,7 +228,7 @@
   }
   function esc(e) { if (e.key === 'Escape') closeCard(); }
   function closeCard() {
-    if (!MODAL) return; MODAL.remove(); MODAL = null; document.body.classList.remove('twm-open'); document.removeEventListener('keydown', esc);
+    if (!MODAL || APP) return; MODAL.remove(); MODAL = null; document.body.classList.remove('twm-open'); document.removeEventListener('keydown', esc);
     if (location.hash === '#me') history.replaceState(null, '', location.pathname + location.search);
   }
   function msg(title, text, btn) {
@@ -229,8 +240,9 @@
   }
   function renderCard() {
     if (!MODAL) return;
-    $('twm-out').hidden = !TOKEN;
+    if ($('twm-out')) $('twm-out').hidden = !TOKEN;
     var w = whoNow();
+    if (!w && APP && TOKEN && CHECKING) { msg('Your profile', 'Loading your profile…'); return; }
     if (!w) {
       msg('Your Droogle profile', 'See your Moogle Medals, Adventurer Rank, attendance, nuts, hours watched, chocobos, items and Queen’s Blood cards.', {
         label: 'Log in with Twitch', on: login,
@@ -247,14 +259,25 @@
           lv: shard && Array.isArray(shard.lv) ? shard.lv.slice(0, 60).map(num) : [], t: str(shard && shard.t, 40) };
         if (MODAL) drawMe();
       });
-    }).catch(function () { msg('Your profile', 'Your profile couldn’t be loaded right now. Close this and try again in a moment.'); });
+    }).catch(function () { msg('Your profile', 'Your profile couldn’t be loaded right now. ' + (APP ? 'Check your connection, then tap Refresh in the menu.' : 'Close this and try again in a moment.')); });
   }
 
   /* ---------- start ---------- */
+  var CHECKING = !!load(TOK);
   TOKEN = load(TOK);
   chips();
   var go = function () { if (location.hash === '#me') openCard(); };
-  validate().then(function () { chips(); go(); }, function () { go(); });
-  window.addEventListener('hashchange', function () { if (location.hash === '#me') openCard(); });
+  if (APP) {       /* the app: the Me tab is always there, so it shows the profile (or the log in button) straight away */
+    MODAL = true;
+    var checked = function () { CHECKING = false; chips(); if (!ME) renderCard(); };
+    var sync = function () { var t = load(TOK); if (t === TOKEN) return; TOKEN = t; ME = null; CHECKING = !!t; chips(); renderCard(); validate().then(checked, checked); };   /* signed in or out in another window */
+    APP.auth = { login: login, logout: logout, sync: sync };
+    window.addEventListener('storage', function (e) { if (e.key === TOK) sync(); }); window.addEventListener('focus', sync); window.addEventListener('pageshow', sync);
+    renderCard();
+    validate().then(checked, checked);
+  } else {
+    validate().then(function () { chips(); go(); }, function () { go(); });
+    window.addEventListener('hashchange', function () { if (location.hash === '#me') openCard(); });
+  }
   setInterval(function () { validate().then(function () { chips(); }, function () {}); }, 36e5);
 })();

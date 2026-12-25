@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Droogle</title>
+<meta name="description" content="The Droogle app: your profile and medals, the weekly quests, special alerts, SFX and completed games.">
+<meta name="theme-color" content="#0b1322">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Droogle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.dgAsk=e})</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="stylesheet" href="../me/me.css?v=1ea946e9"><link rel="stylesheet" href="../me/profile_extra.css?v=9a2c9895"><link rel="stylesheet" href="../me/collect.css?v=cb682aa0">
+<link rel="stylesheet" href="app.css?v=538526b3"><link rel="stylesheet" href="install.css?v=2d79cd2d">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0" stop-color="#6ff5ea"/><stop offset=".55" stop-color="#25d6c8"/><stop offset="1" stop-color="#a98bff"/></linearGradient></defs></svg>
+<header class="top">
+  <img class="logo" src="../img/logo_nav.png" alt="Droogle" width="260" height="110">
+  <a class="live" id="livep" href="https://www.twitch.tv/droogle" target="_blank" rel="noopener"><i></i><span>twitch.tv/droogle</span></a>
+  <button type="button" class="mbtn" id="mbtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></button>
+  <div class="menu" id="menu" hidden>
+    <a href="https://www.twitch.tv/droogle" target="_blank" rel="noopener">Watch on Twitch</a>
+    <a href="../">Full Dashboard</a>
+    <button type="button" id="mget" hidden>Add to home screen</button>
+    <button type="button" id="mref">Refresh</button>
+    <button type="button" id="mout" hidden>Log out</button>
+    <a class="dim" href="../privacy/">Privacy</a>
+  </div>
+</header>
+
+
+<section class="view" id="v-quests" role="tabpanel" aria-labelledby="tab-quests" hidden>
+  <div class="qhead" id="qhead"></div>
+  <div class="scroll" id="qscroll"><ul class="qlist" id="qlist"></ul><div class="msg" id="qmsg" hidden></div><div class="foot" id="qfoot"></div></div>
+</section>
+
+<section class="view" id="v-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+  <div class="tools">
+    <div class="row"><label class="search grow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3.5a6.5 6.5 0 0 1 5.2 10.4l4.9 4.9-1.3 1.3-4.9-4.9A6.5 6.5 0 1 1 10 3.5zm0 1.8a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4z"/></svg>
+      <input type="search" id="aq" placeholder="Search alerts or a Bits amount" aria-label="Search alerts" autocomplete="off" spellcheck="false"></label></div>
+    <div class="chips" id="achips" role="group" aria-label="Show">
+      <button type="button" data-f="all" class="on" aria-pressed="true">All</button><button type="button" data-f="new" aria-pressed="false">New</button><button type="button" data-f="b" aria-pressed="false">Bits</button><button type="button" data-f="g" aria-pressed="false">Gift Subs</button>
+    </div>
+  </div>
+  <div class="scroll" id="ascroll"><p class="lede" id="alede"></p><ul class="alist" id="alist"></ul><div class="msg" id="amsg" hidden></div><div class="foot" id="afoot"></div></div>
+</section>
+
+<section class="view" id="v-sfx" role="tabpanel" aria-labelledby="tab-sfx" hidden>
+  <div class="tools">
+    <div class="row srow"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3.5a6.5 6.5 0 0 1 5.2 10.4l4.9 4.9-1.3 1.3-4.9-4.9A6.5 6.5 0 1 1 10 3.5zm0 1.8a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4z"/></svg>
+      <input type="search" id="sq" placeholder="Search commands or quotes" aria-label="Search SFX" autocomplete="off" spellcheck="false"></label>
+      <label class="tog" id="smatl" title="Show the Mature SFX" hidden><input type="checkbox" id="smat" checked> Mature</label></div>
+    <div class="row">
+      <div class="chips" id="schips" role="group" aria-label="Show">
+        <button type="button" data-f="all" class="on" aria-pressed="true">All</button><button type="button" data-f="new" aria-pressed="false">Newest</button><button type="button" data-f="rand" aria-pressed="false">Random</button>
+      </div>
+    </div>
+  </div>
+  <div class="scroll" id="sscroll"><p class="lede" id="slede"></p><ul class="slist" id="slist"></ul><div class="msg" id="smsg" hidden></div><div class="more" id="smore"></div><div class="foot" id="sfoot"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</section>
+
+<section class="view" id="v-games" role="tabpanel" aria-labelledby="tab-games" hidden>
+  <div class="tools">
+    <div class="row">
+      <label class="search grow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3.5a6.5 6.5 0 0 1 5.2 10.4l4.9 4.9-1.3 1.3-4.9-4.9A6.5 6.5 0 1 1 10 3.5zm0 1.8a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4z"/></svg>
+        <input type="search" id="gq" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false"></label>
+      <select id="gsort" aria-label="Sort games">
+        <option value="-d">Newest</option><option value="-s">Top rated</option><option value="s">Lowest</option><option value="i">Order beaten</option><option value="n">A&ndash;Z</option>
+      </select>
+    </div>
+    <div class="chips scrollx" id="gchips" role="group" aria-label="Score"></div>
+  </div>
+  <div class="scroll" id="gscroll"><p class="lede" id="glede"></p><ul class="glist" id="glist"></ul><div class="msg" id="gmsg" hidden></div><div class="more" id="gmore"></div><div class="foot" id="gfoot"></div></div>
+</section>
+
+<section class="view twm" id="v-me" role="tabpanel" aria-labelledby="tab-me">
+  <div class="scroll" id="mscroll"><div id="me"></div></div>
+</section>
+
+<nav class="tabs" role="tablist" aria-label="Droogle app">
+  <button type="button" role="tab" id="tab-me" aria-controls="v-me" aria-selected="true" data-v="me" aria-label="Me" title="Me">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zM3.8 20.8c.4-4.3 3.9-7 8.2-7s7.8 2.7 8.2 7z"/></svg><span class="tl">Me</span></button>
+  <button type="button" role="tab" id="tab-quests" aria-controls="v-quests" aria-selected="false" data-v="quests" aria-label="Quests" title="Quests">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 2v4.1l-9.4 9.4-4.1-4.1L17.9 2zM7.1 9.5l7.4 7.4-2 2-2.2-2.2-2.6 2.6a2.3 2.3 0 1 1-3.4-3.4l2.6-2.6-1.8-1.8z"/></svg><span class="tl">Quests</span></button>
+  <button type="button" role="tab" id="tab-alerts" aria-controls="v-alerts" aria-selected="false" data-v="alerts" aria-label="Alerts" title="Alerts">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 1.8h6.8l-1.2 12.7H9.8zM12 16.5a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8z"/></svg><span class="tl">Alerts</span></button>
+  <button type="button" role="tab" id="tab-sfx" aria-controls="v-sfx" aria-selected="false" data-v="sfx" aria-label="SFX" title="SFX">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.8 8.4h4.6l6.4-5.6v18.400l-6.400-5.600H1.800zM15.800 7.700a6 6 0 0 1 0 8.600l-1.600-1.600a3.800 3.800 0 0 0 0-5.400zM19 4.500a10.500 10.500 0 0 1 0 15l-1.600-1.600a8.300 8.300 0 0 0 0-11.800z"/></svg><span class="tl">SFX</span></button>
+  <button type="button" role="tab" id="tab-games" aria-controls="v-games" aria-selected="false" data-v="games" aria-label="Games" title="Games">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.0 1.6L14.8 9.1L22.7 9.4L16.5 14.4L18.6 22.0L12.0 17.6L5.4 22.0L7.5 14.4L1.3 9.4L9.2 9.1z"/></svg><span class="tl">Games</span></button>
+</nav>
+<svg class="defs" aria-hidden="true" focusable="false">
+ <symbol id="i-main" viewBox="0 0 24 24"><path fill="currentColor" d="M9.6 2.5h4.8l-.9 12.6h-3zM12 17.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></symbol>
+ <symbol id="i-side" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8c-3.9 0-6.6 2.3-6.8 5.8h3.9c.2-1.6 1.3-2.6 2.8-2.6 1.6 0 2.7.9 2.7 2.3 0 1.2-.6 1.9-2.1 2.8-1.9 1.1-2.6 2.4-2.5 4.5v.9h3.8v-.7c0-1.3.4-1.9 2-2.8 1.8-1.1 3-2.6 3-4.9 0-3.3-2.8-5.3-6.8-5.3zM12.1 17.4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol>
+ <symbol id="i-hunt" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2c-5 0-8.6 3.4-8.6 8 0 2.8 1.3 4.8 3.2 6v2.9c0 .8.6 1.4 1.4 1.4h1v-2.1h1.6v2.1h2.8v-2.1H15v2.1h1c.8 0 1.4-.6 1.4-1.4v-2.9c1.9-1.2 3.2-3.2 3.2-6 0-4.6-3.6-8-8.6-8zM8.3 9.2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zm7.4 0a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM12 13.4l1.3 2.4h-2.6z"/></symbol>
+ <symbol id="i-boss" viewBox="0 0 24 24"><path fill="currentColor" d="M3 2.5l3.6 4.1A8.6 8.6 0 0 1 12 4.8c2 0 3.9.7 5.4 1.8L21 2.5l-.6 6.2c.5 1 .8 2.1.8 3.3 0 2.6-1.2 4.5-3 5.6v2.6c0 .8-.6 1.3-1.3 1.3h-1v-2h-1.5v2h-2.8v-2H9v2H8c-.7 0-1.3-.5-1.3-1.3v-2.6c-1.8-1.1-3-3-3-5.6 0-1.2.3-2.3.8-3.3zM8.6 10.4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6.8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
+ <symbol id="i-gold" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.6l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.1l-6.3 3.7 1.6-7.1-5.4-4.8 7.2-.7z"/></symbol>
+ <symbol id="i-choco" viewBox="0 0 24 24"><path fill="currentColor" d="M20.6 2.2c-6.9.3-12.2 4.6-13.8 11l-.7 2.9-2.8 4.5 1.3.9 2.9-4.3 2.9-.8c6.2-1.7 10-6.8 10.2-14.2zM9.4 13.6c1.6-3.4 4.2-6.1 7.6-7.9-2.6 2.2-4.6 4.8-6 8z"/></symbol>
+ <symbol id="i-chest" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4.2h14c1.5 0 2.6 1.1 2.6 2.6v3.4H2.4V6.8C2.4 5.3 3.5 4.2 5 4.2zM2.4 11.6h7.8v1.9c0 .9.8 1.7 1.8 1.7s1.8-.8 1.8-1.7v-1.9h7.8v6.6c0 .9-.7 1.6-1.6 1.6H4c-.9 0-1.6-.7-1.6-1.6z"/></symbol>
+</svg>
+<script src="../me/collect.js?v=2b737c1c"></script>
+<script src="../me/profile.js?v=65425529"></script>
+<script src="app.js?v=e5efaec1"></script>
+<script src="../me/me.js?v=b3c6bddf"></script>
+<script src="install.js?v=387b058b"></script>
+</body>
+</html>
