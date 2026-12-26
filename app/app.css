@@ -184,6 +184,11 @@ li.playing .play .s{display:block}
 .top .live.on{color:#fff;border-color:rgba(255,77,99,.75);background:rgba(255,77,99,.18)}
 .mbtn{width:44px;height:44px;padding:0;border:0;background:none;color:var(--muted);display:grid;place-items:center}
 .mbtn svg{width:24px;height:24px}
+.bell{position:relative;margin-right:-8px}
+.bell path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bell.on{color:var(--teal)}
+.bell.on path:not(.c){fill:currentColor}
+.bell.new::after{content:"";position:absolute;right:9px;top:9px;width:9px;height:9px;border-radius:50%;background:#ee4f9e;box-shadow:0 0 0 2px #0e182c}   /* until the viewer has looked at it once */
 .menu{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(100% + 4px);min-width:210px;padding:6px;border-radius:14px;background:#14213b;border:1px solid #33507f;box-shadow:0 18px 44px rgba(0,0,0,.6)}
 .menu a,.menu button{display:block;width:100%;min-height:44px;padding:11px 14px;border:0;border-radius:9px;background:none;color:var(--text);font-size:16px;font-weight:600;line-height:22px;text-align:left;text-decoration:none}
 .menu a:active,.menu button:active{background:rgba(37,214,200,.16)}
@@ -208,6 +213,21 @@ li.playing .play .s{display:block}
 .toast{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .toast.on{pointer-events:auto}
 .toast a{flex:0 0 auto;padding:7px 12px;border-radius:9px;background:var(--teal);color:#071220;font-weight:700;text-decoration:none}
+
+/* ---------- notifications: two switches, in the same sheet as the install guide ---------- */
+.dpn-l{display:grid;gap:10px;margin:18px 0 4px}
+.daig .dpn-r{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 14px;border-radius:14px;background:#0a1529;border:1px solid #24345a;text-align:left}
+.dpn-t{flex:1 1 auto;min-width:0}
+.dpn-t b{display:block;font-size:17px;font-weight:700;color:#fff}
+.dpn-t span{display:block;margin-top:2px;font-size:15px;font-weight:400;color:#b9c5dc}
+.dpn-s{flex:0 0 auto;position:relative;width:54px;height:32px;border-radius:16px;background:#33466f;transition:background .18s}
+.dpn-s::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .18s}
+[aria-checked=true] .dpn-s{background:var(--teal)}
+[aria-checked=true] .dpn-s::after{transform:translateX(22px)}
+.dpn-s.wait::after{transform:translateX(11px);opacity:.7}
+.daig .dpn-n{margin:12px 2px 0;font-size:15px;color:#9aa8c4}
+.daig .dpn-l + .dpn-n{text-align:center;min-height:21px}
+.daig .dpn-n.bad{color:#ffb3bd}
 
 /* the app never zooms (Andrew 2026-12-25): no pinch, no double tap, and 16px text in every field, because iPhones zoom in on
    smaller ones (the profile's medal, shop and viewer searches are 12-13px on the Dashboard) */

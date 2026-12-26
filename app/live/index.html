@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Droogle is live</title>
+<meta name="description" content="Opens Droogle's stream in the Twitch app.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1322">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<link rel="icon" type="image/png" href="../../img/favicon.png">
+<style>
+@font-face{font-family:Outfit;font-weight:400;src:url(../../outfit-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Outfit;font-weight:700;src:url(../../outfit-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Anton;src:url(../../anton-latin-400-normal.woff2) format('woff2')}
+*{box-sizing:border-box}
+html,body{height:100%}
+html,body,body *{touch-action:pan-x pan-y}
+body{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+  background:radial-gradient(90% 60% at 50% 30%,#1a2b50,#0b1322 75%);color:#e9eef8;font:17px/1.45 Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+img{width:min(34vh,150px);height:auto;border-radius:24%;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+h1{margin:24px 0 6px;font:400 34px/1.1 Anton,Impact,sans-serif;letter-spacing:.02em}
+p{margin:0;color:#b9c5dc;max-width:21em}
+[hidden]{display:none!important}
+a{display:block;text-decoration:none;color:inherit}
+.b{width:100%;max-width:360px;margin-top:26px;padding:16px;border-radius:14px;background:#25d6c8;color:#071220;font-size:19px;font-weight:700}
+.b:active{background:#4fe6da}
+.l{margin-top:8px;padding:13px 16px;color:#b9c5dc}
+.b:focus-visible,.l:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-height:430px){img{width:70px}h1{margin-top:12px;font-size:26px}.b{margin-top:14px;padding:12px}.l{margin-top:2px;padding:9px}}
+</style>
+</head>
+<body>
+<img src="../icons/icon-192.png" alt="" width="192" height="192">
+<h1>Droogle is live!</h1>
+<p>Opening the stream in Twitch. If nothing happens, tap the button.</p>
+<a class="b" id="go" href="https://www.twitch.tv/droogle">Watch on Twitch</a>
+<a class="l" id="web" href="https://www.twitch.tv/droogle" target="_blank" rel="noopener">Watch in the browser instead</a>
+<a class="l" href="../">Back to the app</a>
+<script>
+/* Where a tap on the "Droogle is live" notification lands (Andrew 2026-12-25: open the Twitch app right to his channel).
+   A notification can only open its own app, so this page passes it on: twitch://stream/<channel> is Twitch's own link
+   for the app. Android falls back to the website by itself when the Twitch app isn't there. */
+(function () {
+  'use strict';
+  var ua = navigator.userAgent, WEB = 'https://www.twitch.tv/droogle', go = document.getElementById('go'), web = document.getElementById('web'), KEY = 'dgTwWeb';
+  var IOS = /iPhone|iPod|iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(ua);
+  var url = ANDROID ? 'intent://stream/droogle#Intent;scheme=twitch;package=tv.twitch.android.app;S.browser_fallback_url=' + encodeURIComponent(WEB) + ';end' : IOS ? 'twitch://stream/droogle' : WEB;
+  var pref = ''; try { pref = localStorage.getItem(KEY) || ''; } catch (e) {}
+  go.href = url;
+  if (pref) {                                // no Twitch app here (they picked the browser before): don't try it by itself
+    document.querySelector('p').textContent = 'The stream just started. Come hang out, kupo!';
+    go.href = WEB; go.target = '_blank'; go.rel = 'noopener'; web.textContent = 'Open the Twitch app instead'; web.href = url; web.removeAttribute('target');
+  }
+  web.addEventListener('click', function () { try { if (pref) localStorage.removeItem(KEY); else localStorage.setItem(KEY, '1'); } catch (e) {} });
+  if (!ANDROID && !IOS) web.hidden = true;
+  var left = false;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) left = true; else if (left) location.replace('../'); });   // back from Twitch: the app, not this page
+  var back = false; try { back = performance.getEntriesByType('navigation')[0].type === 'back_forward'; } catch (e) {}
+  if (!pref && !back) setTimeout(function () { if (!document.hidden) location.href = url; }, 300);
+})();
+</script>
+</body>
+</html>
