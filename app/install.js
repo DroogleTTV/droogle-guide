@@ -23,7 +23,7 @@
     s.appendChild(p); return s;
   }
   var DOTS = 'M5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z', VDOTS = 'M12 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
-    SHARE = 'M12 15V3M8 6.500l4-3.500 4 3.500M7 10H5.500v11h13V10H17', PLUS = 'M7 3.500h10A3.500 3.500 0 0 1 20.500 7v10a3.500 3.500 0 0 1-3.500 3.500H7A3.500 3.500 0 0 1 3.500 17V7A3.500 3.500 0 0 1 7 3.500zM12 8v8M8 12h8', TICK = 'M5 12.500l4.500 4.500L19 7.500';
+    SHARE = 'M12 15V3M8 6.500l4-3.500 4 3.500M7 10H5.500v11h13V10H17', PLUS = 'M7 3.500h10A3.500 3.500 0 0 1 20.500 7v10a3.500 3.500 0 0 1-3.500 3.500H7A3.500 3.500 0 0 1 3.500 17V7A3.500 3.500 0 0 1 7 3.500zM12 8v8M8 12h8', TICK = 'M5 12.500l4.500 4.500L19 7.500', LINES = 'M4.500 7h15M4.500 12h15M4.500 17h15';
 
   /* ---------- the app never zooms (Andrew 2026-12-25): the app page, and the Dashboard when it's opened inside the app ---------- */
   if (ONAPP || INAPP) {
@@ -62,14 +62,20 @@
     if (IOS) {
       if (/CriOS|FxiOS|EdgiOS/.test(ua)) step(ol, 1, [[SHARE, 1]], ['Tap the ', 'Share', ' button next to the address.']);
       else if (IPAD) step(ol, 1, [[SHARE, 1]], ['Tap the ', 'Share', ' button at the top of Safari.']);
-      else step(ol, 1, [[DOTS], [SHARE, 1]], ['Tap the ', 'three dots', ' by the address, then ', 'Share', '. On older iPhones, Share is right there at the bottom.']);
-      step(ol, 2, [[PLUS, 1]], ['Scroll down and tap ', 'Add to Home Screen', '.']);
+      else {                                 // Apple moved the button: iOS 27 three lines (Page Menu), iOS 26 three dots (More), older ones show Share (checked 2026-12-25)
+        var V = +(/Version\/(\d+)/.exec(ua) || [])[1] || 0;
+        if (V >= 27) step(ol, 1, [[LINES, 1], [SHARE, 1]], ['Tap the ', 'three lines', ' at the left of the address, then ', 'Share', '.']);
+        else if (V === 26) step(ol, 1, [[DOTS], [SHARE, 1]], ['Tap the ', 'three dots', ' at the right of the address, then ', 'Share', '.']);
+        else if (V) step(ol, 1, [[SHARE, 1]], ['Tap ', 'Share', ' at the bottom of Safari.']);
+        else step(ol, 1, [[SHARE, 1]], ['In Safari, tap ', 'Share', '. It may be behind the three lines or three dots by the address.']);
+      }
+      step(ol, 2, [[PLUS, 1]], ['Tap ', 'Add to Home Screen', '. Not there? Tap ', 'View More', ' or scroll down.']);
       step(ol, 3, [[TICK, 1]], ['Leave ', 'Open as Web App', ' on if you see it, then tap ', 'Add', '.']);
       box.appendChild(ol); box.appendChild(h('p', 'daig-f', 'No “Add to Home Screen”? You’re probably inside another app. Copy the link and open it in Safari.'));
       copyBtn(box);
     } else if (ANDROID) {
       step(ol, 1, [[VDOTS]], ['Open your browser’s ', 'menu', '.']);
-      step(ol, 2, [[PLUS, 1]], ['Tap ', 'Install app', ' or ', 'Add to Home screen', '.']);
+      step(ol, 2, [[PLUS, 1]], ['Tap ', 'Install', ' or ', 'Add to Home screen', ', whichever you see.']);
       step(ol, 3, [[TICK, 1]], ['Tap ', 'Install', '.']);
       box.appendChild(ol); box.appendChild(h('p', 'daig-f', 'Don’t see it? You’re probably inside another app. Copy the link and open it in Chrome.'));
       copyBtn(box);
