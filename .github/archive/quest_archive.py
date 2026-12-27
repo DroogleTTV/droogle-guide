@@ -7,6 +7,8 @@ Status in a finished week: "done" or "fail" (anything still open when the week r
   python3 quest_archive.py LIVE_DIR OUT_FILE"""
 import json, subprocess, sys, time
 live, out = sys.argv[1], sys.argv[2]
+# weeks that don't count: 2026-12-21 was reset after the Sunday stream was cancelled (Andrew 2026-12-27), its quests start over the week after
+VOID = {'2026-12-21'}
 git = lambda *a: subprocess.run(['git', '-C', live] + list(a), capture_output=True, text=True, check=True).stdout
 weeks = {}                                     # week -> (commit time, state)
 for line in git('log', '--format=%H %ct', '--', 'quest_state.json').split('\n'):
@@ -15,7 +17,7 @@ for line in git('log', '--format=%H %ct', '--', 'quest_state.json').split('\n'):
     try: d = json.loads(git('show', h + ':quest_state.json'))
     except Exception: continue
     w = d.get('week') or ''
-    if len(w) != 10 or not d.get('quests'): continue
+    if len(w) != 10 or w in VOID or not d.get('quests'): continue
     if w not in weeks or int(t) > weeks[w][0]: weeks[w] = (int(t), d)
 order = sorted(weeks, reverse=True)
 res = []
