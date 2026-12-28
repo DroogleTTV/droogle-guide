@@ -92,6 +92,7 @@
   function etToUtc(w) { var g = w; for (var i = 0; i < 3; i++) g -= (wall(g) - w); return g; }
   function startOf(week) { return etToUtc(Date.parse(week + 'T00:00:00Z') + 8 * 36e5); }
   function resetAfter(week) { return etToUtc(Date.parse(week + 'T00:00:00Z') + 7 * 864e5 + 8 * 36e5); }
+  function nextAt(S) { return S.next ? startOf(S.next) : resetAfter(S.week); }   /* a week off: the engine names the Monday after it (2026-12-27) */
   function dur(ms) { ms = Math.max(0, ms); var m = Math.floor(ms / 6e4), d = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60; return d ? d + 'd ' + hh + 'h' : hh ? hh + 'h ' + mm + 'm' : mm + 'm'; }
   function dayName(week, addDays) { return new Date(Date.parse(week + 'T12:00:00Z') + addDays * 864e5).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }); }
   function hash(s) { var x = 2166136261 >>> 0; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
@@ -126,7 +127,7 @@
           stages: Array.isArray(q.stages) ? q.stages.slice(0, 5).map(function (s) { return s === 'done' || s === 'fail' ? s : ''; }) : null };
       });
     if (!qs.length) return null;
-    return { week: d.week, live: !!d.live, stream: Math.max(0, Math.round(num(d.stream))), quests: qs };
+    return { week: d.week, next: /^\d{4}-\d{2}-\d{2}$/.test(String(d.next)) && d.next > d.week ? d.next : '', live: !!d.live, stream: Math.max(0, Math.round(num(d.stream))), quests: qs };
   }
   function loadQuests() {
     clearTimeout(qTimer);
@@ -178,7 +179,7 @@
     var h2 = h('div', 'qh2'), l = h('span'), r = h('span');
     add(l, h('b', null, done + ' of ' + S.quests.length), document.createTextNode(' cleared' + (earned ? ' · ' + fmt(earned) + ' nuts paid' : '')));
     var before = now < startOf(S.week);
-    add(r, document.createTextNode(before ? 'Starts in ' : 'New quests in '), h('b', null, dur((before ? startOf(S.week) : resetAfter(S.week)) - now)));
+    add(r, document.createTextNode(before ? 'Starts in ' : 'New quests in '), h('b', null, dur((before ? startOf(S.week) : nextAt(S)) - now)));
     add(h2, l, r);
     var m = h('div', 'meter'), mi = h('i'); mi.style.width = (done / S.quests.length * 100).toFixed(1) + '%'; m.appendChild(mi);
     add(head, h1, h2, m);

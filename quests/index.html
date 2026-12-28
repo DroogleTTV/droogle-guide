@@ -223,6 +223,8 @@ function etToUtc(wallMs){var g=wallMs;for(var i=0;i<3;i++){g-= (wall(g)-wallMs)}
 function iso(ms){return new Date(ms).toISOString().slice(0,10)}
 function weekKey(ms){var w=wall(ms)-8*36e5;var d=new Date(w);var back=(d.getUTCDay()+6)%7;return iso(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-back*864e5)}
 function resetAfter(week){return etToUtc(Date.parse(week+'T00:00:00Z')+7*864e5+8*36e5)}
+/* the next board: normally a week later; S.next (from the engine) when a week off comes first (2026-12-27) */
+function nextAt(S){return /^\d{4}-\d\d-\d\d$/.test(S.next||'')&&S.next>S.week?startOf(S.next):resetAfter(S.week)}
 function startOf(week){return etToUtc(Date.parse(week+'T00:00:00Z')+8*36e5)}
 function dur(ms){ms=Math.max(0,ms);var m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?d+'d '+h+'h':h?h+'h '+mm+'m':mm+'m'}
 function dayName(week,add){return new Date(Date.parse(week+'T12:00:00Z')+add*864e5).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})}
@@ -316,7 +318,7 @@ function render(){
   var now=Date.now(),wb=[];
   wb.push('<span>Week of <b>'+dayName(S.week,0)+' &ndash; '+dayName(S.week,7)+'</b></span>');
   if(now<startOf(S.week))wb.push('<span>Quests go up in <b>'+dur(startOf(S.week)-now)+'</b></span>');
-  else wb.push('<span>New quests in <b>'+dur(resetAfter(S.week)-now)+'</b></span>');
+  else wb.push('<span>New quests in <b>'+dur(nextAt(S)-now)+'</b></span>');
   if(!S.demo)wb.push(S.live?'<span class="live"><i></i>Live &middot; stream '+(S.stream||1)+' of the week</span>':'<span class="live off"><i></i>Offline'+(S.stream?' &middot; '+S.stream+' stream'+(S.stream>1?'s':'')+' so far':'')+'</span>');
   $('weekbar').innerHTML=wb.join('');
   var pv=$('preview');

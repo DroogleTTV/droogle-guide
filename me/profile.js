@@ -510,7 +510,7 @@
       var st = h('div', 'mstats'), nuts = P.p != null ? P.p : P.g;        /* nuts and gil are the same purse: one tile */
       var tiles = [['Nuts / Gil', nuts != null ? fmt(nuts) : null, spot(P.pr, ME.np)], ['Hours Watched', P.h != null ? fmt(P.h) : null, spot(P.hr, ME.nh)]];
       /* the seasonal Activity Score: a tile with an (i) for the details (Andrew 2026-12-17 17:47; "Soon" until Season 01 starts) */
-      var A = P.ac, an = A ? A.n : (ME && ME.acs) || 0, started = an > 0 && streamDay() >= ACT_S1;
+      var A = P.ac, an = A ? A.n : (ME && ME.acs) || 0, started = an > 0 && streamDay() >= actFirst();
       tiles.push(['Activity Rank', !started ? 'Soon' : A && A.r ? '#' + fmt(A.r) : '–', !started ? '' : A && A.r ? (ME.nac ? 'of ' + fmt(ME.nac) + ' · ' : '') + fmt(A.s) + ' pts' : 'no points yet', 'act']);   /* Andrew 19:46: a rank tile; the (i) has the score details */
       if (P.fd) tiles.push(['Following', followAge(P.fd), 'since ' + new Date(P.fd * 864e5).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', year: 'numeric' })]);
       tiles.forEach(function (x) {
@@ -524,16 +524,18 @@
       });
       if (st.firstChild) { st.classList.add('n' + st.children.length); box.appendChild(st); }
     }
-    /* ---------- Activity Score (Andrew 2026-12-17 17:10): the seasonal Score from Jan 1, 2027; no nuts in it ----------
+    /* ---------- Activity Score (Andrew 2026-12-17 17:10): the seasonal Score from Season 01 on; no nuts in it ----------
        10 a stream attended, 2 an hour watched, 1 per 10 chat messages (up to 10 a stream), 1 a redemption (up to 10 a stream),
-       5 a medal earned and 15 a quest helped this season. Seasons are calendar quarters; Season 01 = Jan 1 – Mar 31, 2027. */
+       5 a medal earned and 15 a quest helped this season. Seasons are calendar quarters; Season 01 starts later (Jan 11, 2027; the engine sends the day as acf). */
     var ACT_HOW = [['Streams attended', '10', 'per stream'], ['Hours watched', '2', 'per hour'], ['Chat messages', '1', 'per 10 messages, up to 10 a stream'],
       ['Channel point redemptions', '1', 'each, up to 10 a stream'], ['Moogle Medals earned', '5', 'each'], ['Quests helped', '15', 'each']];
-    var ACT_S1 = 20819;   /* 2027-01-01 (days since 1970) */
+    var ACT_S1 = 20829;   /* 2027-01-11 (days since 1970), until the engine's own date (acf) has loaded */
+    function actFirst() { return ME && ME.acf > 15000 ? ME.acf : ACT_S1; }
+    function actDay(d, long) { return new Date(d * 864e5).toLocaleDateString('en-US', { timeZone: 'UTC', month: long ? 'long' : 'short', day: 'numeric' }); }
     function actName(n) { return 'Season ' + (n < 10 ? '0' : '') + n; }
     function actRange(n) {
-      var f = ME && ME.acf > 15000 ? ME.acf : ACT_S1, d0 = new Date(f * 864e5), y = d0.getUTCFullYear(), m = Math.floor(d0.getUTCMonth() / 3) * 3 + 3 * (n - 1);
-      var a = new Date(Date.UTC(y, m, 1)), b = new Date(Date.UTC(y, m + 3, 0)), o = { timeZone: 'UTC', month: 'short', day: 'numeric' };
+      var f = actFirst(), d0 = new Date(f * 864e5), y = d0.getUTCFullYear(), m = Math.floor(d0.getUTCMonth() / 3) * 3 + 3 * (n - 1);
+      var a = n === 1 ? d0 : new Date(Date.UTC(y, m, 1)), b = new Date(Date.UTC(y, m + 3, 0)), o = { timeZone: 'UTC', month: 'short', day: 'numeric' };
       return a.toLocaleDateString('en-US', o) + ' – ' + b.toLocaleDateString('en-US', o) + ', ' + b.getUTCFullYear();
     }
     var ACT_SHORT = [['10', 'each stream attended'], ['2', 'each hour watched'], ['1', 'per 10 chat messages (max 10 a stream)'], ['1', 'per redemption (max 10 a stream)'], ['5', 'each Moogle Medal earned'], ['15', 'each quest helped']];
@@ -563,7 +565,7 @@
       var A = P.ac, n = A ? A.n : (ME && ME.acs) || 1;
       var pop = h('div', 'actpop'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Activity Rank');
       var x = h('button', 'actx', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
-      var hd = h('div', 'actph'); add(hd, h('b', null, started ? actName(n) + ' Activity Rank' : 'Activity Rank'), h('span', null, started ? actRange(n) : 'Season 01 starts Jan 1, 2027'), x);
+      var hd = h('div', 'actph'); add(hd, h('b', null, started ? actName(n) + ' Activity Rank' : 'Activity Rank'), h('span', null, started ? actRange(n) : 'Season 01 starts ' + actDay(actFirst()) + ', 2027'), x);
       pop.appendChild(hd);
       if (!started) pop.appendChild(h('p', 'actnote', 'Your Score will count what you do on stream, not the nuts you hold. It starts over every season.'));
       else if (!A) pop.appendChild(h('p', 'actnote', 'No points yet this season.'));
@@ -590,9 +592,9 @@
     function drawActivity(box, P) {
       var A = P.ac, n = A ? A.n : (ME && ME.acs) || 0;
       if (!n) {   /* before Season 01 starts */
-        if (streamDay() >= ACT_S1) return;
-        var t0 = section('Activity Score', 'Season 01 starts Jan 1', 'actsec');
-        t0.appendChild(h('p', 'actnote', 'From January 1, 2027 your Score is all about what you do on stream, not the nuts you hold, so spend away. It starts over every season, and Season 01 runs ' + actRange(1) + '. Here’s how you earn points:'));
+        if (streamDay() >= actFirst()) return;
+        var t0 = section('Activity Score', 'Season 01 starts ' + actDay(actFirst()), 'actsec');
+        t0.appendChild(h('p', 'actnote', 'From ' + actDay(actFirst(), true) + ', 2027 your Score is all about what you do on stream, not the nuts you hold, so spend away. It starts over every season, and Season 01 runs ' + actRange(1) + '. Here’s how you earn points:'));
         actHow(t0); box.appendChild(t0); return;
       }
       var s = section(actName(n) + ' Activity', actRange(n), 'actsec');

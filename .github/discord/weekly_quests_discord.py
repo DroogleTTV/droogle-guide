@@ -75,10 +75,13 @@ for q in qs:
                    'image': {'url': SITE + 'discord/spacer.png'}})   # a wide transparent strip makes every card full width (Andrew 2026-11-23 16:04)
 # no footer line (Andrew 2026-11-23 16:07)
 tot = sum(int(q.get('exp') or 0) for q in qs)
+# one-time opening lines, by week (approved by Andrew 2026-12-27 19:01); every other week keeps the usual line
+FIRST = {'2026-12-28': 'Sunday\'s stream was cancelled, so 5 of last week\'s quests are back from zero, plus 4 new ones.'}
+first = FIRST.get(mon.isoformat(), '%d new quests are pinned on the world map.' % len(qs))
 content = ('@here 📜 **Droo\'s Weekly Quests are up! · %s**\n'
-           '%d new quests are pinned on the world map. Clear them together on stream and **everyone in chat** earns the EXP as nuts: up to **%s nuts** this week, kupo!\n'
+           '%s Clear them together on stream and **everyone in chat** earns the EXP as nuts: up to **%s nuts** this week, kupo!\n'
            '🗺️ Follow live progress on the [Droogle Dashboard](<%squests/>) · type `!quests` in chat for a quick summary\n'
-           '📅 Droogle is live Monday, Wednesday and Sunday at 8 PM ET') % (WEEK, len(qs), format(tot, ','), SITE)
+           '📅 Droogle is live Monday, Wednesday and Sunday at 8 PM ET') % (WEEK, first, format(tot, ','), SITE)
 msg1 = {'content': content, 'embeds': [{'color': 0x25D6C8, 'image': {'url': IMG}}], 'allowed_mentions': {'parse': ['everyone']}}
 msg2 = {'embeds': embeds[:10], 'allowed_mentions': {'parse': []}}
 json.dump({'week': mon.isoformat(), 'week_label': WEEK, 'messages': [msg1, msg2]}, open(os.path.join(OUT, 'payload.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
