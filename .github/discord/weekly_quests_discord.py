@@ -17,6 +17,8 @@ try:
 except Exception:
     now = datetime.datetime.utcnow() - datetime.timedelta(hours=5)
 mon = (now - datetime.timedelta(days=now.weekday())).date()
+if d.get('week', '') < mon.isoformat() < str(d.get('next') or ''):   # a week off (Droogle isn't streaming): the engine names the next Monday with quests
+    print('WEEK OFF: no new quests until %s. Nothing to post this week, and no need to try again.' % d['next']); sys.exit(3)
 if d.get('week') != mon.isoformat():
     print('quest_state week is %s, expected %s' % (d.get('week'), mon)); sys.exit(3)
 nxt = mon + datetime.timedelta(days=7)
