@@ -367,7 +367,7 @@ function detail(id,quiet){
    '<div class="big"><i style="width:'+(p*100).toFixed(1)+'%"></i></div>'+
    (prog&&q.status!=='done'?'<div class="pl">'+lab+'</div><div class="prog">'+emo(esc(prog))+'</div>':'')+'</div>';
   if(q.stages){
-    h+='<div class="box" style="--c:'+t.c+'"><div class="k"><span>Three streams this week</span></div><div class="stages">'+
+    h+='<div class="box" style="--c:'+t.c+'"><div class="k"><span>'+(['','One stream','Two streams','Three streams'][q.stages.length]||q.stages.length+' streams')+' this week</span></div><div class="stages" style="grid-template-columns:repeat('+q.stages.length+',1fr)">'+
      q.stages.map(function(s,i){var now=S.live&&(S.stream||1)===i+1&&!s;return '<div class="stg '+(s||'')+(now?' now':'')+'"><b>'+(s==='done'?'Cleared':s==='fail'?'Missed':now?'Tonight':'To do')+'</b>Stream '+(i+1)+'</div>'}).join('')+'</div></div>';
   }
   if(q.emote)h+='<p class="note emonote">Emote of the week: '+emo(esc(q.emote))+' <b>'+esc(q.emote)+'</b></p>';
