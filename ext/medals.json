@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1740,
+1770,
 "Moogle Monarch"
 ]
 ],
@@ -5010,7 +5010,165 @@
 ],
 "h":"Jg0NFxEIRRocDVMmFwYdHQoaARZFPQANHwUGFA4BBlIXCgwAWg==",
 "a":"2026-12-22"
+},
+{
+"id":"goodbadkupo",
+"c":"riddle",
+"t":"s",
+"n":"Good Kupo, Bad Kupo",
+"d":"Play both sides",
+"r":[
+[
+"good_bad_kupo",
+1
+]
+],
+"h":"LCBPIBAOCwwZFU8GAQtEABMNBRJQBw4CTwYDAg9LHB5PEwcKRBEACQ5VAxsVCg4J",
+"a":"2026-12-31"
+},
+{
+"id":"rikkulous",
+"c":"rpg",
+"t":"s",
+"n":"Rikku-lous!",
+"d":"Use 6 different attack items in one stream",
+"r":[
+[
+"atk_items_night",
+6
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"omniprices",
+"c":"rpg",
+"t":"s",
+"n":"Omnislashed Prices",
+"d":"Lose nuts to Droogle’s Omnislash 10 times",
+"r":[
+[
+"omni_lost",
+10
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"biodegradable",
+"c":"rpg",
+"t":"s",
+"n":"Bio-degradable",
+"d":"Have your Poison be what KOs Droogle",
+"r":[
+[
+"poison_ko",
+1
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"curajavu",
+"c":"rpg",
+"t":"g",
+"n":"Curaja Vu",
+"d":"Cast Curaja at 5 different streams",
+"r":[
+[
+"curaja_streams",
+5
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"secondnanaki",
+"c":"choco",
+"t":"b",
+"n":"Second to Nanaki",
+"d":"Finish 2nd in 3 chocobo races",
+"r":[
+[
+"race_2nd",
+3
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"turkstrade",
+"c":"qb",
+"t":"g",
+"n":"Turks of the Trade",
+"d":"Own the Reno, Rude, Elena and Tseng cards",
+"r":[
+[
+"qb_turks",
+1
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"mogseven",
+"c":"loyal",
+"t":"s",
+"n":"Mognificent Seven",
+"d":"Earn 7 medals in one stream",
+"r":[
+[
+"medals_night",
+7
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"mooglepay",
+"c":"items",
+"t":"b",
+"n":"Moogle Pay",
+"d":"Buy 10 items through the app, the panel or the Dashboard",
+"r":[
+[
+"app_items",
+10
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"relictant",
+"c":"items",
+"t":"b",
+"n":"Relic-tant Spender",
+"d":"Buy 3 seasonal collectibles",
+"r":[
+[
+"coll_bought",
+3
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"makowish",
+"c":"season",
+"t":"s",
+"n":"Mako Wish",
+"d":"Chat at the stream on Final Fantasy VII’s birthday, January 31",
+"r":[
+[
+"ff7_birthday",
+1
+]
+],
+"from":"01-31",
+"until":"01-31",
+"s":1,
+"a":"2026-12-31"
 }
 ],
-"max":1938
+"max":1976
 }
