@@ -82,5 +82,13 @@
 "img": "me/img/coll/s1/triforce.webp"
 }
 ]
+},
+"earned": [
+{
+"id": "venus_sigil",
+"n": "Venus Sigil",
+"g": "Final Fantasy X",
+"img": "me/img/coll/earned/venus_sigil.webp"
 }
+]
 }

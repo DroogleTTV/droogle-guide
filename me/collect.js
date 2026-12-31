@@ -2,7 +2,7 @@
    seasonal shop. First build is the "coming soon" foundation: the Display Case (3 favorite pedestals) opens the full
    Collectible Case (one glass shelf per season), and the shop shows the season, its dates and sealed teaser cards with
    price and stock rows. Everything comes from ext/collectibles.json:
-     { currency, season: { id, n, theme, from, to, teasers, items: [ { id, n, img, price, stock, left, tag } ] } }
+     { currency, season: { id, n, theme, from, to, teasers, items: [ { id, n, img, price, stock, left, tag } ] }, earned: [ { id, n, g, img } ] }
    and, later, the viewer's own pieces from their profile ("cl": { own: [ids], fav: [ids] }). Text is placed with
    textContent only. */
 (function () {
@@ -19,7 +19,11 @@
   function dayText(d, yr) { return new Date(d * 864e5).toLocaleDateString('en-US', yr ? { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' } : { timeZone: 'UTC', month: 'short', day: 'numeric' }); }
 
   function clean(r) {
-    var o = { currency: str(r && r.currency, 12) || 'Gil', season: null };
+    var o = { currency: str(r && r.currency, 12) || 'Gil', season: null, earned: [] };
+    /* earned pieces (Andrew 2026-12-31): won on stream, tied to no season, never sold. Only a case that holds one shows them. */
+    if (r && Array.isArray(r.earned)) r.earned.slice(0, 200).forEach(function (it) {
+      if (it && typeof it === 'object' && /^[a-z0-9_]{1,30}$/.test(String(it.id))) o.earned.push({ id: it.id, n: str(it.n, 50), g: str(it.g, 50), img: /^[a-z0-9_\-\/]+\.(png|webp|jpg)$/i.test(String(it.img || '')) ? it.img : '' });
+    });
     var s = r && r.season;
     if (s && typeof s === 'object') {
       o.season = { id: str(s.id, 20), n: str(s.n, 40) || 'Season', theme: str(s.theme, 60), from: isoDay(s.from), to: isoDay(s.to), teasers: Math.max(3, Math.min(12, num(s.teasers) || 6)), items: [] };
@@ -183,15 +187,21 @@
       }
       return row;
     }
+    /* earned pieces come first, on their own shelf */
+    var ern = DATA.earned.filter(function (x) { return own.indexOf(x.id) >= 0; });
+    if (ern.length) {
+      win.appendChild(plaque('Earned on Stream', 'never sold in the shop', 'first'));
+      for (var e = 0; e < ern.length; e += 4) win.appendChild(shelf(ern.slice(e, e + 4), false));
+    }
     if (S) {
-      win.appendChild(plaque(S.n, S.theme || seasonDates(S), 'first'));
+      win.appendChild(plaque(S.n, S.theme || seasonDates(S), ern.length ? '' : 'first'));
       /* shop pieces fill the season's shelves; special pieces get a shelf only in a case that holds one */
       var reg = S.items.filter(function (x) { return !x.special; }), spc = S.items.filter(function (x) { return x.special && own.indexOf(x.id) >= 0; });
       var n = reg.length || 12;
       for (var i = 0; i < n; i += 4) win.appendChild(shelf(reg.slice(i, i + 4), false));
       if (spc.length) win.appendChild(shelf(spc.length === 1 ? [null, spc[0]] : spc, false));
     }
-    win.appendChild(plaque('Future seasons', 'a new shelf every season', 'future' + (S ? '' : ' first')));
+    win.appendChild(plaque('Future seasons', 'a new shelf every season', 'future' + (S || ern.length ? '' : ' first')));
     win.appendChild(shelf([], true));
     add(win, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe9'), h('i', 'clacc top'), h('i', 'clacc bot'));
     sec.appendChild(win);
@@ -200,7 +210,7 @@
   }
 
   /* ---------- favorites: the 3 pieces on the Display Case (Andrew 2026-12-17) ---------- */
-  function pieceById(id) { var S = DATA && DATA.season; return S ? S.items.filter(function (x) { return x.id === id; })[0] || null : null; }
+  function pieceById(id) { var S = DATA && DATA.season; return (S ? S.items : []).concat(DATA ? DATA.earned : []).filter(function (x) { return x.id === id; })[0] || null; }
   function favPieces(ctx, own, favs) {     // their picks they still own, topped up with their other pieces
     var fav = (favs || ctx.favs || []).filter(function (id) { return own.indexOf(id) >= 0; });
     own.forEach(function (id) { if (fav.length < 3 && fav.indexOf(id) < 0) fav.push(id); });
