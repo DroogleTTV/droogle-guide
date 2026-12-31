@@ -5188,11 +5188,11 @@
 "c":"events",
 "t":"g",
 "n":"The Sound and the Fira",
-"d":"Find 3 Secret Sounds",
+"d":"Find 10 Secret Sounds",
 "r":[
 [
 "secret_found",
-3
+10
 ]
 ],
 "a":"2026-12-31"
@@ -5202,11 +5202,11 @@
 "c":"events",
 "t":"p",
 "n":"Sir Auron’d Sound",
-"d":"Find 10 Secret Sounds",
+"d":"Find 20 Secret Sounds",
 "r":[
 [
 "secret_found",
-10
+20
 ]
 ],
 "a":"2026-12-31"
