@@ -101,11 +101,10 @@
 .twm .clacc{position:absolute;left:50%;z-index:7;width:16.12cqw;aspect-ratio:480/130;transform:translateX(-50%);pointer-events:none;background:center/100% 100% no-repeat}
 .twm .clacc.top{top:0;background-image:url("img/case_accent_top.webp?v=98c264")}
 .twm .clacc.bot{bottom:0;background-image:url("img/case_accent_bot.webp?v=8c8f48")}
-.twm .clshelfimg{position:relative;aspect-ratio:4/1;container-type:inline-size;
-  background:#0b1530 image-set(url("img/case_shelf_800.jpg") 1x,url("img/case_shelf_1600.jpg") 2x) center/cover no-repeat}
-.twm .clshelfimg .clspot{width:19%;height:64%;padding-bottom:0}
-.twm .clshelfimg.off{filter:brightness(.3) saturate(.45)}
-/* a brass plaque names each season's shelves */
+.twm .clshelfimg{position:relative;aspect-ratio:3/1;container-type:inline-size;
+  background:#0b1530 image-set(url("img/case_shelf3_600.jpg") 1x,url("img/case_shelf3_1200.jpg") 2x) center/cover no-repeat}
+.twm .clshelfimg .clspot{width:25.3%;height:64%;padding-bottom:0}
+/* the brass plaque names what's on the shelves, and is the drop-down that changes it (Andrew 2026-12-31) */
 .twm .clplaq{position:relative;z-index:1;display:flex;justify-content:center;padding:2.2cqw 0 1.8cqw;
   background:linear-gradient(180deg,#081126,#0b1633)}
 .twm .clplaq.first{padding-top:2.2cqw}
@@ -114,8 +113,18 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 0 0 1px #5a3d0c,0 3px 8px rgba(0,0,0,.55)}
 .twm .clplate b{font:15px/1 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.04em;color:#2b1b02}
 .twm .clplate span{font-size:11px;font-weight:600;color:#3d2705}
-.twm .clplaq.future .clplate{background:linear-gradient(180deg,#6b7896,#3a4562);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px #1c2438,0 3px 8px rgba(0,0,0,.55)}
-.twm .clplaq.future .clplate b,.twm .clplaq.future .clplate span{color:#e6ecf8}
+.twm .cldd{border:0;margin:0;min-height:34px;align-items:center;cursor:pointer;font-family:inherit;transition:filter .15s}
+.twm .cldd:hover,.twm .cldd[aria-expanded=true]{filter:brightness(1.08)}
+.twm .cldd:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.twm .clcaret{flex:none;width:11px;height:7px;margin-left:2px;background:#2b1b02;clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .15s}
+.twm .cldd[aria-expanded=true] .clcaret{transform:rotate(180deg)}
+.twm .clcwrap{position:relative}
+.twm .clddm{right:auto;left:50%;transform:translateX(-50%);z-index:9;min-width:min(270px,86%);max-width:94%;max-height:300px}
+.twm .clddm .mdopt{display:flex;width:100%;min-height:42px;align-items:center;gap:9px;padding:5px 10px 5px 8px;border:0;border-radius:7px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.twm .clddm .mdopt:hover,.twm .clddm .mdopt:focus-visible{background:#13234a;outline:none}
+.twm .clddm .mdn b{display:block;font-size:13.5px;font-weight:700}
+.twm .clddm .mdn small{display:block;margin-top:1px;font-size:11.5px;color:var(--muted)}
+.twm .clddm .mdx{white-space:nowrap}
 .twm .clnote{margin:10px 4px 2px;font-size:12px;color:var(--muted);text-align:center}
 .twm .clnote:empty{display:none}
 

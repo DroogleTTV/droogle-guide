@@ -1,13 +1,13 @@
 /* Collectibles tab of the Dashboard profile (Andrew 2026-12-14 11:50): a trophy case for seasonal collectibles plus the
    seasonal shop. First build is the "coming soon" foundation: the Display Case (3 favorite pedestals) opens the full
-   Collectible Case (one glass shelf per season), and the shop shows the season, its dates and sealed teaser cards with
+   Collectible Case (a drop-down picks a season or the Questibles), and the shop shows the season, its dates and sealed teaser cards with
    price and stock rows. Everything comes from ext/collectibles.json:
-     { currency, season: { id, n, theme, from, to, teasers, items: [ { id, n, img, price, stock, left, tag } ] }, earned: [ { id, n, g, img } ] }
+     { currency, season: { id, n, theme, from, to, teasers, items: [ { id, n, img, price, stock, left, tag } ] }, past: [ older seasons, same shape ], questibles: [ { id, n, g, img } ] }
    and, later, the viewer's own pieces from their profile ("cl": { own: [ids], fav: [ids] }). Text is placed with
    textContent only. */
 (function () {
   'use strict';
-  var TZ = 'America/New_York', DATA = null, LOADING = false, VIEW = 'home', PICK = [], PMSG = '';
+  var TZ = 'America/New_York', DATA = null, LOADING = false, VIEW = 'home', PICK = [], PMSG = '', SHELF = '';   /* SHELF: what the full case shows: a season id or 'quest'; '' = the newest season */
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
   function num(x) { var n = +x; return isFinite(n) ? n : 0; }
@@ -18,23 +18,29 @@
   function isoDay(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null; }
   function dayText(d, yr) { return new Date(d * 864e5).toLocaleDateString('en-US', yr ? { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' } : { timeZone: 'UTC', month: 'short', day: 'numeric' }); }
 
-  function clean(r) {
-    var o = { currency: str(r && r.currency, 12) || 'Gil', season: null, earned: [] };
-    /* earned pieces (Andrew 2026-12-31): won on stream, tied to no season, never sold. Only a case that holds one shows them. */
-    if (r && Array.isArray(r.earned)) r.earned.slice(0, 200).forEach(function (it) {
-      if (it && typeof it === 'object' && /^[a-z0-9_]{1,30}$/.test(String(it.id))) o.earned.push({ id: it.id, n: str(it.n, 50), g: str(it.g, 50), img: /^[a-z0-9_\-\/]+\.(png|webp|jpg)$/i.test(String(it.img || '')) ? it.img : '' });
+  var IDRE = /^[a-z0-9_]{1,30}$/;
+  function imgOf(x) { return /^[a-z0-9_\-\/]+\.(png|webp|jpg)$/i.test(String(x || '')) ? x : ''; }
+  function cleanSeason(s) {
+    if (!s || typeof s !== 'object') return null;
+    var S = { id: str(s.id, 20), n: str(s.n, 40) || 'Season', theme: str(s.theme, 60), from: isoDay(s.from), to: isoDay(s.to), teasers: Math.max(3, Math.min(12, num(s.teasers) || 6)), items: [] };
+    if (Array.isArray(s.items)) s.items.slice(0, 40).forEach(function (it) {
+      if (!it || typeof it !== 'object' || !IDRE.test(String(it.id))) return;
+      S.items.push({ id: it.id, n: str(it.n, 50), g: str(it.g, 50), img: imgOf(it.img), price: it.price == null ? null : num(it.price),
+        stock: it.stock == null ? null : Math.max(0, num(it.stock)), left: it.left == null ? null : Math.max(0, num(it.left)), tag: str(it.tag, 24), special: it.special ? 1 : 0, note: str(it.note, 40) });
     });
-    var s = r && r.season;
-    if (s && typeof s === 'object') {
-      o.season = { id: str(s.id, 20), n: str(s.n, 40) || 'Season', theme: str(s.theme, 60), from: isoDay(s.from), to: isoDay(s.to), teasers: Math.max(3, Math.min(12, num(s.teasers) || 6)), items: [] };
-      if (Array.isArray(s.items)) s.items.slice(0, 40).forEach(function (it) {
-        if (!it || typeof it !== 'object' || !/^[a-z0-9_]{1,30}$/.test(String(it.id))) return;
-        o.season.items.push({ id: it.id, n: str(it.n, 50), g: str(it.g, 50), img: /^[a-z0-9_\-\/]+\.(png|webp|jpg)$/i.test(String(it.img || '')) ? it.img : '', price: it.price == null ? null : num(it.price),
-          stock: it.stock == null ? null : Math.max(0, num(it.stock)), left: it.left == null ? null : Math.max(0, num(it.left)), tag: str(it.tag, 24), special: it.special ? 1 : 0, note: str(it.note, 40) });
-      });
-    }
+    return S;
+  }
+  function clean(r) {
+    var o = { currency: str(r && r.currency, 12) || 'Gil', season: cleanSeason(r && r.season), past: [], quest: [] };
+    /* older seasons: out of the shop, still in the case and the Display Case */
+    if (r && Array.isArray(r.past)) o.past = r.past.slice(0, 60).map(cleanSeason).filter(function (s) { return s; }).sort(function (a, b) { return num(b.from) - num(a.from); });
+    /* Questibles (Andrew 2026-12-31): earned from quests on stream, tied to no season, never sold. A piece shows only in a case that holds it. */
+    if (r && Array.isArray(r.questibles)) r.questibles.slice(0, 200).forEach(function (it) {
+      if (it && typeof it === 'object' && IDRE.test(String(it.id))) o.quest.push({ id: it.id, n: str(it.n, 50), g: str(it.g, 50), img: imgOf(it.img) });
+    });
     return o;
   }
+  function seasons() { return (DATA.season ? [DATA.season] : []).concat(DATA.past); }   /* newest first */
   function load(site, done) {
     if (DATA || LOADING) return; LOADING = true;
     fetch(site + 'ext/collectibles.json', { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -152,13 +158,42 @@
       .forEach(function (x) { var li = h('li'); add(li, h('b', null, x[0]), h('span', null, x[1])); ul.appendChild(li); });
     how.appendChild(ul); box.appendChild(how);
 
-    var toCase = function () { VIEW = 'case'; ctx.redraw(); };
+    var toCase = function () { VIEW = 'case'; SHELF = ''; ctx.redraw(); };
     cab.addEventListener("click", toCase);
   }
 
-  /* ---------- the full Collectible Case: one shelf per season ---------- */
+  /* ---------- the full Collectible Case ----------
+     One season at a time (Andrew 2026-12-31 13:35): the brass plaque is a drop-down. It opens on the newest season; older seasons and the
+     Questibles are in the menu. */
+  function shelfDrop(sec, cur, opts, onPick) {
+    var row = h('div', 'clplaq first'), b = h('button', 'clplate cldd'); b.type = 'button';
+    b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Showing ' + cur.n + '. Pick a season or Questibles');
+    add(b, h('b', null, cur.n), cur.sub ? h('span', null, cur.sub) : null, h('i', 'clcaret')); row.appendChild(b);
+    var m = null;
+    function off(e) { if (m && !(e && (m.contains(e.target) || b.contains(e.target)))) shut(); }
+    function shut() { if (!m) return; m.remove(); m = null; b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', off, true); }
+    b.addEventListener('click', function () {
+      if (m) { shut(); return; }
+      m = h('div', 'mdmenu clddm'); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Seasons and Questibles');
+      opts.forEach(function (o) {
+        var on = o.id === cur.id, it = h('button', 'mdopt' + (on ? ' sel' : '')); it.type = 'button'; it.setAttribute('role', 'menuitemradio'); it.setAttribute('aria-checked', on ? 'true' : 'false');
+        add(it, h('i', 'mdchk'), add(h('span', 'mdn'), h('b', null, o.n), o.sub ? h('small', null, o.sub) : null), o.c ? h('span', 'mdx', o.c + ' collected') : null);
+        it.addEventListener('click', function () { shut(); onPick(o.id); var nb = document.querySelector('.cldd'); if (nb) nb.focus({ preventScroll: true }); });
+        m.appendChild(it);
+      });
+      m.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.stopPropagation(); shut(); b.focus(); return; }   /* closes the menu, not the profile */
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault();
+        var its = [].slice.call(m.querySelectorAll('.mdopt')), i = its.indexOf(document.activeElement); its[(i + (e.key === 'ArrowDown' ? 1 : its.length - 1)) % its.length].focus();
+      });
+      sec.appendChild(m); b.setAttribute('aria-expanded', 'true');
+      var br = b.getBoundingClientRect(), sr = sec.getBoundingClientRect(); m.style.top = ((br.bottom - sr.top) / (sr.width / sec.offsetWidth || 1) + 6) + 'px';   /* the card is zoomed on big screens (me.css) */
+      (m.querySelector('.sel') || m.firstChild).focus({ preventScroll: true }); document.addEventListener('click', off, true);
+    });
+    return row;
+  }
   function drawCase(box, ctx, who) {   /* who: another viewer's case entry (visits), else your own */
-    var S = DATA.season, own = who ? who.o : (ctx.p && ctx.p.cl && Array.isArray(ctx.p.cl.own)) ? ctx.p.cl.own : [];
+    var own = who ? who.o : (ctx.p && ctx.p.cl && Array.isArray(ctx.p.cl.own)) ? ctx.p.cl.own : [];
     var bar = h('div', 'clcbar');
     var back = h('button', 'clback', who ? '‹ ' + who.n + '’s Display Case' : '‹ Collectibles'); back.type = 'button';
     back.addEventListener('click', function () { VIEW = who ? 'other' : 'home'; ctx.redraw(); });
@@ -167,50 +202,42 @@
     var sec = h('section', 'msec clsec clcwrap');
     var hd = h('div', 'mh'); add(hd, h('h3', null, who ? who.n + '’s Collectible Case' : 'Collectible Case'), who ? null : h('span', null, 'every piece you own, season by season')); sec.appendChild(hd);
 
-    /* the same kind of window as the Display Case, as tall as it needs: a brass plaque per season,
-       then shelves of four lit pedestals (me/img/case_shelf_*.jpg). SHELF = pedestal centres (x %), top (y %). */
-    var SHELF = [13.4, 37.5, 62.5, 86.6], TOP = 79.5;
+    /* the same kind of window as the Display Case: the brass plaque, then shelves of three lit pedestals
+       (me/img/case_shelf3_*.jpg; 3 across and 4 rows, Andrew 2026-12-31 13:38). PED = pedestal centres (x %), TOP = their top (y %). */
+    var PED = [17.9, 50, 82.1], TOP = 79.5;
     var win = h('div', 'clwin');
-    function plaque(title, sub, cls) {
-      var row = h('div', 'clplaq' + (cls ? ' ' + cls : ''));
-      add(row, add(h('div', 'clplate'), h('b', null, title), sub ? h('span', null, sub) : null));
-      return row;
-    }
-    function shelf(pieces, off) {
-      var row = h('div', 'clshelfimg' + (off ? ' off' : ''));
-      for (var k = 0; k < 4; k++) {
+    function shelf(pieces) {
+      var row = h('div', 'clshelfimg');
+      for (var k = 0; k < 3; k++) {
         var spot = h('div', 'clspot');
-        spot.style.left = SHELF[k] + '%'; spot.style.bottom = (100 - TOP) + '%';
+        spot.style.left = PED[k] + '%'; spot.style.bottom = (100 - TOP) + '%';
         var it = pieces[k];
         if (it && it.img && own.indexOf(it.id) >= 0) { var im = h('img'); im.src = ctx.site + it.img; im.alt = it.n || ''; im.title = it.n || ''; spot.appendChild(im); }
         row.appendChild(spot);
       }
       return row;
     }
-    /* earned pieces come first, on their own shelf */
-    var ern = DATA.earned.filter(function (x) { return own.indexOf(x.id) >= 0; });
-    if (ern.length) {
-      win.appendChild(plaque('Earned on Stream', 'never sold in the shop', 'first'));
-      for (var e = 0; e < ern.length; e += 4) win.appendChild(shelf(ern.slice(e, e + 4), false));
-    }
+    var has = function (x) { return own.indexOf(x.id) >= 0; }, all = seasons(), qs = DATA.quest.filter(has);
+    var opts = all.map(function (s) { return { id: s.id, n: s.n, sub: s.theme || seasonDates(s), c: s.items.filter(has).length, s: s }; });
+    opts.push({ id: 'quest', n: 'Questibles', sub: 'earned from quests', c: qs.length });
+    var cur = opts.filter(function (o) { return o.id === SHELF; })[0] || opts[0], S = cur.s, i;
+    win.appendChild(shelfDrop(sec, cur, opts, function (id) { SHELF = id; ctx.redraw(); }));
     if (S) {
-      win.appendChild(plaque(S.n, S.theme || seasonDates(S), ern.length ? '' : 'first'));
       /* shop pieces fill the season's shelves; special pieces get a shelf only in a case that holds one */
-      var reg = S.items.filter(function (x) { return !x.special; }), spc = S.items.filter(function (x) { return x.special && own.indexOf(x.id) >= 0; });
-      var n = reg.length || 12;
-      for (var i = 0; i < n; i += 4) win.appendChild(shelf(reg.slice(i, i + 4), false));
-      if (spc.length) win.appendChild(shelf(spc.length === 1 ? [null, spc[0]] : spc, false));
-    }
-    win.appendChild(plaque('Future seasons', 'a new shelf every season', 'future' + (S || ern.length ? '' : ' first')));
-    win.appendChild(shelf([], true));
+      var reg = S.items.filter(function (x) { return !x.special; }), spc = S.items.filter(function (x) { return x.special && has(x); });
+      for (i = 0; i < Math.max(12, reg.length); i += 3) win.appendChild(shelf(reg.slice(i, i + 3)));
+      for (i = 0; i < spc.length; i += 3) win.appendChild(shelf(spc.length === 1 ? [null, spc[0]] : spc.slice(i, i + 3)));
+    } else for (i = 0; i < Math.max(12, qs.length); i += 3) win.appendChild(shelf(qs.slice(i, i + 3)));   /* the same four shelves, filled from the first spot */
     add(win, add(h('i', 'clpane'), h('i', 'clglare')), h('i', 'clframe9'), h('i', 'clacc top'), h('i', 'clacc bot'));
     sec.appendChild(win);
-    sec.appendChild(h('p', 'clnote', own.length || who ? '' : 'Your case is empty for now. The first collectibles go on sale when ' + (S ? S.n + ' opens' + (S.from != null ? ' on ' + dayText(S.from, true) : '') : 'the first season opens') + '.'));
+    var early = S && S === DATA.season && S.from != null && S.from > etDay(Date.now());
+    sec.appendChild(h('p', 'clnote', !S ? (qs.length ? '' : who ? who.n + ' hasn’t earned any Questibles yet.' : 'No Questibles yet. You earn them from special quests on stream, and they’re never sold in the shop.')
+      : own.length || who ? '' : 'Your case is empty for now. ' + (early ? 'The first collectibles go on sale when ' + S.n + ' opens on ' + dayText(S.from, true) + '.' : 'Collectibles from ' + S.n + ' show up here.')));
     box.appendChild(sec);
   }
 
   /* ---------- favorites: the 3 pieces on the Display Case (Andrew 2026-12-17) ---------- */
-  function pieceById(id) { var S = DATA && DATA.season; return (S ? S.items : []).concat(DATA ? DATA.earned : []).filter(function (x) { return x.id === id; })[0] || null; }
+  function pieceById(id) { return !DATA ? null : seasons().reduce(function (l, s) { return l.concat(s.items); }, DATA.quest).filter(function (x) { return x.id === id; })[0] || null; }
   function favPieces(ctx, own, favs) {     // their picks they still own, topped up with their other pieces
     var fav = (favs || ctx.favs || []).filter(function (id) { return own.indexOf(id) >= 0; });
     own.forEach(function (id) { if (fav.length < 3 && fav.indexOf(id) < 0) fav.push(id); });
@@ -309,7 +336,7 @@
     add(bar, back, h('span', null, x.o.length + ' collected')); box.appendChild(bar);
     var sec = h('section', 'msec clsec'), top = h('div', 'mh clcabtop'); add(top, h('h3', null, x.n + '’s Display Case'));
     var cab = vitrine(ctx, favPieces(ctx, x.o, x.f), x.n + '’s Display Case, ' + x.o.length + ' collected. Open their full Collectible Case');
-    cab.addEventListener('click', function () { VIEW = 'othercase'; ctx.redraw(); });
+    cab.addEventListener('click', function () { VIEW = 'othercase'; SHELF = ''; ctx.redraw(); });
     var names = favPieces(ctx, x.o, x.f).map(function (pc) { return pc.n; }).filter(function (n) { return n; });
     add(sec, top, cab, h('div', 'clcabfoot', names.length ? 'On display: ' + names.join(', ') : x.o.length + ' collected'));
     box.appendChild(sec);
