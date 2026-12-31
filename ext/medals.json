@@ -102,7 +102,7 @@
 "Crystal Guardian"
 ],
 [
-1770,
+1840,
 "Moogle Monarch"
 ]
 ],
@@ -5168,7 +5168,77 @@
 "until":"01-31",
 "s":1,
 "a":"2026-12-31"
+},
+{
+"id":"ultrosound",
+"c":"events",
+"t":"s",
+"n":"Ultros-ound",
+"d":"Find a Secret Sound",
+"r":[
+[
+"secret_found",
+1
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"soundfira",
+"c":"events",
+"t":"g",
+"n":"The Sound and the Fira",
+"d":"Find 3 Secret Sounds",
+"r":[
+[
+"secret_found",
+3
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"auronsound",
+"c":"events",
+"t":"p",
+"n":"Sir Auron’d Sound",
+"d":"Find 10 Secret Sounds",
+"r":[
+[
+"secret_found",
+10
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"cluelessstrife",
+"c":"events",
+"t":"p",
+"n":"Clueless Strife",
+"d":"Find a Secret Sound before Droo gives the first clue",
+"r":[
+[
+"secret_noclue",
+1
+]
+],
+"a":"2026-12-31"
+},
+{
+"id":"silencegilden",
+"c":"events",
+"t":"g",
+"n":"Silence Is Gil-den",
+"d":"Find a Secret Sound worth 500 Gil or more",
+"r":[
+[
+"secret_prize500",
+1
+]
+],
+"a":"2026-12-31"
 }
 ],
-"max":1976
+"max":2049
 }
