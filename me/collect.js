@@ -285,7 +285,7 @@
     /* yours: public (default) or private */
     var pv = h('div', 'clpriv' + (ctx.priv ? ' on' : ''));
     add(pv, add(h('div', 'clprivt'), h('b', null, ctx.priv ? 'Your Display Case is private' : 'Your Display Case is public'),
-      h('span', null, ctx.priv ? 'No one else can find or visit it.' : 'Anyone on the Dashboard can find and visit it.')));
+      h('span', null, ctx.priv ? 'No one else can find or visit it.' : 'Anyone can find and visit it.')));
     if (ctx.setPriv) {
       var sw = h('button', 'clsw' + (ctx.priv ? ' on' : '')); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', ctx.priv ? 'true' : 'false');
       sw.setAttribute('aria-label', 'Make my Display Case private'); add(sw, h('i'), h('span', null, 'Private')); sw.disabled = PRIVBUSY;
